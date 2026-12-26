@@ -57,16 +57,25 @@ def free_port():
         return s.getsockname()[1]
 
 
-def monitor(command):
-    with socket.socket(socket.AF_UNIX) as s:
-        s.connect(tmp + "/monitor")
-        s.settimeout(1)
-        s.sendall(command.encode() + b"\n")
-        try:
-            while s.recv(4096):
-                pass
-        except TimeoutError:
-            pass
+class Glass(threading.Thread):
+    """The emulated display waits until somebody looks at it, and with no window nobody does: this looks fifty times a second."""
+
+    def run(self):
+        with socket.socket(socket.AF_UNIX) as s:
+            s.connect(tmp + "/monitor")
+            threading.Thread(target=lambda: [None for _ in iter(lambda: s.recv(4096), b"")], daemon=True).start()
+            try:
+                while True:
+                    s.sendall(f"screendump {tmp}/new.ppm\n".encode())
+                    time.sleep(0.02)
+                    if not self.kept and Path(tmp, "new.ppm").exists():
+                        os.replace(tmp + "/new.ppm", tmp + "/face.ppm")
+            except OSError:
+                pass  # the test is over
+
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.kept = False
 
 
 class Wire(threading.Thread):
@@ -125,6 +134,9 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
                 break
             except OSError:
                 time.sleep(0.05)
+        glass = Glass()
+        if MODEL == "dial":
+            glass.start()
         app = names["etere"] = start(["node", HERE / "scripts/fake-etere.mjs", tmp + "/etere.sock"])
         wait(app, "ready")
         port = free_port()
@@ -159,8 +171,8 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         print("ok ", wait(app, r"^/scan\?do=start$"))
         time.sleep(1)
         if len(sys.argv) > 2:
-            monitor(f"screendump {tmp}/a.ppm")
-            subprocess.run(["sips", "-s", "format", "png", tmp + "/a.ppm", "--out", sys.argv[2]], check=True, stdout=subprocess.DEVNULL)
+            glass.kept = True
+            subprocess.run(["sips", "-s", "format", "png", tmp + "/face.ppm", "--out", sys.argv[2]], check=True, stdout=subprocess.DEVNULL)
         wire.press(scan)
         print("ok ", wait(app, r"^/scan\?do=stop$"))
         if MODEL == "dial":
