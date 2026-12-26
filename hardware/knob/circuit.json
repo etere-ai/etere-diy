@@ -1,0 +1,22 @@
+{
+  "build": "knob",
+  "title": "Etere Knob",
+  "author": "Andrea Piani",
+  "licence": "CERN-OHL-P-2.0",
+  "pins_section": "Knob",
+  "parts": {
+    "U1": {"module": "esp32-c3-supermini", "label": "ESP32-C3 SuperMini"},
+    "ENC1": {"module": "ec11-push", "label": "EC11 encoder with push"},
+    "SW1": {"module": "push-button", "label": "Key 1"},
+    "SW2": {"module": "push-button", "label": "Key 2"}
+  },
+  "nets": [
+    {"name": "GND", "function": "Ground", "colour": "#222222", "colour_name": "black", "pins": ["U1.GND", "ENC1.C", "ENC1.E", "SW1.2", "SW2.2"]},
+    {"name": "ENC_A", "function": "Encoder A", "colour": "#1f6fd6", "colour_name": "blue", "pins": ["U1.GPIO3", "ENC1.A"]},
+    {"name": "ENC_B", "function": "Encoder B", "colour": "#1d9a50", "colour_name": "green", "pins": ["U1.GPIO4", "ENC1.B"]},
+    {"name": "ENC_PUSH", "function": "Encoder push", "colour": "#e08a00", "colour_name": "orange", "pins": ["U1.GPIO5", "ENC1.D"]},
+    {"name": "KEY1", "function": "Key 1", "colour": "#8a4bc9", "colour_name": "violet", "pins": ["U1.GPIO6", "SW1.1"]},
+    {"name": "KEY2", "function": "Key 2", "colour": "#d2388c", "colour_name": "pink", "pins": ["U1.GPIO7", "SW2.1"]}
+  ],
+  "unconnected": {"U1": ["5V", "3V3", "GPIO0", "GPIO1", "GPIO2", "GPIO8", "GPIO9", "GPIO10", "GPIO20", "GPIO21"]}
+}

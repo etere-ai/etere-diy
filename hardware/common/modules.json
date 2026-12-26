@@ -1,0 +1,76 @@
+{
+  "about": "Real pin order of the bought modules, as printed on the boards. Used by both netlists. Licence: CERN-OHL-P-2.0, Andrea Piani.",
+  "esp32-c3-supermini": {
+    "view": "component side, USB at the top",
+    "sources": [
+      "https://mischianti.org/esp32-c3-super-mini-high-resolution-pinout-datasheet-and-specs/",
+      "https://www.espboards.dev/esp32/esp32-c3-super-mini/"
+    ],
+    "left": [
+      {"id": "GPIO5", "print": "5"}, {"id": "GPIO6", "print": "6"}, {"id": "GPIO7", "print": "7"}, {"id": "GPIO8", "print": "8"},
+      {"id": "GPIO9", "print": "9"}, {"id": "GPIO10", "print": "10"}, {"id": "GPIO20", "print": "20"}, {"id": "GPIO21", "print": "21"}
+    ],
+    "right": [
+      {"id": "5V", "print": "5V"}, {"id": "GND", "print": "G"}, {"id": "3V3", "print": "3.3"}, {"id": "GPIO4", "print": "4"},
+      {"id": "GPIO3", "print": "3"}, {"id": "GPIO2", "print": "2"}, {"id": "GPIO1", "print": "1"}, {"id": "GPIO0", "print": "0"}
+    ]
+  },
+  "esp32-s3-devkitc-1": {
+    "view": "component side, USB at the bottom. left is header J1, right is header J3, both from pin 1",
+    "sources": [
+      "https://docs.espressif.com/projects/esp-idf/en/v5.1/esp32s3/hw-reference/esp32s3/user-guide-devkitc-1.html",
+      "https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf",
+      "https://dl.espressif.com/dl/SCH_ESP32-S3-DEVKITC-1_V1_20210312C.pdf"
+    ],
+    "left": [
+      {"id": "3V3.1", "print": "3V3"}, {"id": "3V3.2", "print": "3V3"}, {"id": "RST", "print": "RST"}, {"id": "GPIO4", "print": "4"},
+      {"id": "GPIO5", "print": "5"}, {"id": "GPIO6", "print": "6"}, {"id": "GPIO7", "print": "7"}, {"id": "GPIO15", "print": "15"},
+      {"id": "GPIO16", "print": "16"}, {"id": "GPIO17", "print": "17"}, {"id": "GPIO18", "print": "18"}, {"id": "GPIO8", "print": "8"},
+      {"id": "GPIO3", "print": "3"}, {"id": "GPIO46", "print": "46"}, {"id": "GPIO9", "print": "9"}, {"id": "GPIO10", "print": "10"},
+      {"id": "GPIO11", "print": "11"}, {"id": "GPIO12", "print": "12"}, {"id": "GPIO13", "print": "13"}, {"id": "GPIO14", "print": "14"},
+      {"id": "5V", "print": "5V"}, {"id": "GND.J1", "print": "G"}
+    ],
+    "right": [
+      {"id": "GND.J3.1", "print": "G"}, {"id": "GPIO43", "print": "TX"}, {"id": "GPIO44", "print": "RX"}, {"id": "GPIO1", "print": "1"},
+      {"id": "GPIO2", "print": "2"}, {"id": "GPIO42", "print": "42"}, {"id": "GPIO41", "print": "41"}, {"id": "GPIO40", "print": "40"},
+      {"id": "GPIO39", "print": "39"}, {"id": "GPIO38", "print": "38"}, {"id": "GPIO37", "print": "37"}, {"id": "GPIO36", "print": "36"},
+      {"id": "GPIO35", "print": "35"}, {"id": "GPIO0", "print": "0"}, {"id": "GPIO45", "print": "45"}, {"id": "GPIO48", "print": "48"},
+      {"id": "GPIO47", "print": "47"}, {"id": "GPIO21", "print": "21"}, {"id": "GPIO20", "print": "20"}, {"id": "GPIO19", "print": "19"},
+      {"id": "GND.J3.21", "print": "G"}, {"id": "GND.J3.22", "print": "G"}
+    ]
+  },
+  "ili9341-2.8-spi": {
+    "view": "back of the board, header at the right, pin 1 at the top",
+    "sources": [
+      "http://www.lcdwiki.com/2.8inch_SPI_Module_ILI9341_SKU:MSP2807",
+      "https://www.lcdwiki.com/res/MSP2807/MSP2807-2.8-SPI.pdf",
+      "https://www.lcdwiki.com/res/MSP2807/MSP2807_Size.pdf"
+    ],
+    "right": [
+      {"id": "VCC", "print": "VCC"}, {"id": "GND", "print": "GND"}, {"id": "CS", "print": "CS"}, {"id": "RESET", "print": "RESET"},
+      {"id": "DC", "print": "DC/RS"}, {"id": "SDI", "print": "SDI(MOSI)"}, {"id": "SCK", "print": "SCK"}, {"id": "LED", "print": "LED"},
+      {"id": "SDO", "print": "SDO(MISO)"}, {"id": "T_CLK", "print": "T_CLK"}, {"id": "T_CS", "print": "T_CS"}, {"id": "T_DIN", "print": "T_DIN"},
+      {"id": "T_DO", "print": "T_DO"}, {"id": "T_IRQ", "print": "T_IRQ"}
+    ]
+  },
+  "ec11-push": {
+    "view": "three pins A C B on one side, two pins D E of the push switch on the other",
+    "sources": [
+      "https://www.bourns.com/docs/Product-Datasheets/PEC11R.pdf",
+      "https://www.f5kav.fr/wp-content/uploads/simple-file-list/F5RCT/Realisations/Squirrely/Module-PLL/ALPS_EC11.pdf"
+    ],
+    "right": [
+      {"id": "A", "print": "A"}, {"id": "C", "print": "C"}, {"id": "B", "print": "B"}, {"id": "D", "print": "D"}, {"id": "E", "print": "E"}
+    ]
+  },
+  "push-button": {
+    "view": "two lugs, either way round",
+    "sources": [],
+    "right": [{"id": "1", "print": "1"}, {"id": "2", "print": "2"}]
+  },
+  "resistor": {
+    "view": "either way round",
+    "sources": [],
+    "right": [{"id": "1", "print": "1"}, {"id": "2", "print": "2"}]
+  }
+}

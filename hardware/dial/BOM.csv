@@ -1,0 +1,13 @@
+ref,quantity,part,notes,price_seen,price_source,price_date
+U1,1,"ESP32-S3-DevKitC-1, any flash size",with the pin headers soldered,15.95 USD (N8),https://www.adafruit.com/product/5312,2026-12-26
+DS1,1,"2.8 inch 320 x 240 SPI display, ILI9341, red board with 14 pins","MSP2807 (touch) or MSP2806 (no touch), 86 x 50 mm",,,
+ENC1,1,"EC11 rotary encoder with push switch, bare part","M7 x 0.75 threaded bushing with nut and washer, 20 mm D shaft (6 mm, 4.5 mm over the flat)",4.50 USD,https://www.adafruit.com/product/377,2026-12-26
+"SW1,SW2,SW3,SW4",4,"Push button PBS-33B or alike, 12 mm hole, normally open, momentary","head up to 17.5 mm, no more than 28 mm behind the panel",2.95 USD each,https://alpha3dlab.com/products/waterproof-momentary-push-button-switch,2026-12-26
+R1,1,"Resistor 220 ohm, 1/4 W",in the display LED wire,,,
+W1,1,"Jumper wires with female ends, 20 cm","15 on the ESP32 board side, 8 on the display side, cut the other end where it is soldered",,,
+H1,4,"M3 x 10 pan head screw",back plate,,,
+H2,4,"M2.5 x 6 pan head screw for plastic",display,,,
+H3,1,"Cable tie, 2.5 mm wide",holds the board,,,
+H4,4,"Stick-on rubber foot, 8 to 10 mm",,,,
+H5,1,USB data cable,"Micro-USB on the Espressif board, USB-C on most copies",,,
+P1,1,"Printed parts: shell, back plate, knob",about 200 g of PLA or PETG,,,
