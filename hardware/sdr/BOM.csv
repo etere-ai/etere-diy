@@ -1,0 +1,36 @@
+quantity,value,kind,references,note
+1,ESP32-S3-DevKitC-1,module,U1,"Use the socket marked USB, not UART"
+1,"Si5351A module, 25 MHz crystal",module,U2,Power from 3.3 V so its I2C pull-ups never reach 5 V
+1,SN74CBTLV3253 (SOIC-16),ic,U3,Both halves in parallel
+1,MCP6022 (DIP-8),ic,U4,
+1,PCM1808 module,module,U5,Module pinout and strapping not checked on a real board
+1,SN74LVC74A (SOIC-14),ic,U6,"Divides by 4, two phases"
+1,Antenna connector,connector,J1,
+1,2 pole 3 way switch,switch,SW1,"Low-pass choice, by hand"
+2,1N4148,diode,D1 D2,Back to back clamp
+1,100k,resistor,R1,Static bleed
+2,10k,resistor,R2 R4,
+1,15k,resistor,R3,
+4,220R 1%,resistor,R5 R6 R9 R10,"Provisional, waits for the simulation"
+4,10k 1%,resistor,R7 R8 R11 R12,"Provisional, waits for the simulation"
+2,100R,resistor,R13 R14,
+2,33R,resistor,R15 R16,At the Si5351 end
+1,10R,resistor,R18,
+1,4.7R,resistor,R19,
+2,100n,capacitor,C1 C11,
+2,100p C0G,capacitor,C2 C4,
+1,180p C0G,capacitor,C3,
+2,330p C0G,capacitor,C5 C7,
+1,560p C0G,capacitor,C6,
+2,1n C0G,capacitor,C8 C10,
+1,1.8n C0G,capacitor,C9,
+1,47u,capacitor,C12,
+4,100n,capacitor,C13 C25 C27 C28,Next to the chip
+4,10n C0G or film,capacitor,C14 C15 C16 C17,"Provisional, waits for the simulation"
+4,150p C0G,capacitor,C18 C19 C20 C21,"Provisional, waits for the simulation"
+2,1u film,capacitor,C22 C23,
+1,100u,capacitor,C24,
+1,10u,capacitor,C26,
+2,0.33uH,inductor,L1 L2,
+2,1.0uH,inductor,L3 L4,
+2,3.3uH,inductor,L5 L6,

@@ -1,0 +1,595 @@
+{
+ "title": "Etere DIY SDR",
+ "status": "partial design, not simulated, not built",
+ "author": "Andrea Piani",
+ "licence": "CERN-OHL-P-2.0",
+ "parts": {
+  "U1": {
+   "value": "ESP32-S3-DevKitC-1",
+   "kind": "module",
+   "note": "Use the socket marked USB, not UART"
+  },
+  "U2": {
+   "value": "Si5351A module, 25 MHz crystal",
+   "kind": "module",
+   "note": "Power from 3.3 V so its I2C pull-ups never reach 5 V"
+  },
+  "U3": {
+   "value": "SN74CBTLV3253 (SOIC-16)",
+   "kind": "ic",
+   "note": "Both halves in parallel"
+  },
+  "U4": {
+   "value": "MCP6022 (DIP-8)",
+   "kind": "ic",
+   "note": ""
+  },
+  "U5": {
+   "value": "PCM1808 module",
+   "kind": "module",
+   "note": "Module pinout and strapping not checked on a real board"
+  },
+  "U6": {
+   "value": "SN74LVC74A (SOIC-14)",
+   "kind": "ic",
+   "note": "Divides by 4, two phases"
+  },
+  "J1": {
+   "value": "Antenna connector",
+   "kind": "connector",
+   "note": ""
+  },
+  "SW1": {
+   "value": "2 pole 3 way switch",
+   "kind": "switch",
+   "note": "Low-pass choice, by hand"
+  },
+  "D1": {
+   "value": "1N4148",
+   "kind": "diode",
+   "note": "Back to back clamp"
+  },
+  "D2": {
+   "value": "1N4148",
+   "kind": "diode",
+   "note": "Back to back clamp"
+  },
+  "R1": {
+   "value": "100k",
+   "kind": "resistor",
+   "note": "Static bleed"
+  },
+  "R2": {
+   "value": "10k",
+   "kind": "resistor",
+   "note": ""
+  },
+  "R3": {
+   "value": "15k",
+   "kind": "resistor",
+   "note": ""
+  },
+  "R4": {
+   "value": "10k",
+   "kind": "resistor",
+   "note": ""
+  },
+  "R5": {
+   "value": "220R 1%",
+   "kind": "resistor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "R6": {
+   "value": "220R 1%",
+   "kind": "resistor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "R9": {
+   "value": "220R 1%",
+   "kind": "resistor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "R10": {
+   "value": "220R 1%",
+   "kind": "resistor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "R7": {
+   "value": "10k 1%",
+   "kind": "resistor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "R8": {
+   "value": "10k 1%",
+   "kind": "resistor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "R11": {
+   "value": "10k 1%",
+   "kind": "resistor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "R12": {
+   "value": "10k 1%",
+   "kind": "resistor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "R13": {
+   "value": "100R",
+   "kind": "resistor",
+   "note": ""
+  },
+  "R14": {
+   "value": "100R",
+   "kind": "resistor",
+   "note": ""
+  },
+  "R15": {
+   "value": "33R",
+   "kind": "resistor",
+   "note": "At the Si5351 end"
+  },
+  "R16": {
+   "value": "33R",
+   "kind": "resistor",
+   "note": "At the Si5351 end"
+  },
+  "R18": {
+   "value": "10R",
+   "kind": "resistor",
+   "note": ""
+  },
+  "R19": {
+   "value": "4.7R",
+   "kind": "resistor",
+   "note": ""
+  },
+  "C1": {
+   "value": "100n",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C11": {
+   "value": "100n",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C2": {
+   "value": "100p C0G",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C4": {
+   "value": "100p C0G",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C3": {
+   "value": "180p C0G",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C5": {
+   "value": "330p C0G",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C7": {
+   "value": "330p C0G",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C6": {
+   "value": "560p C0G",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C8": {
+   "value": "1n C0G",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C10": {
+   "value": "1n C0G",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C9": {
+   "value": "1.8n C0G",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C12": {
+   "value": "47u",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C13": {
+   "value": "100n",
+   "kind": "capacitor",
+   "note": "Next to the chip"
+  },
+  "C25": {
+   "value": "100n",
+   "kind": "capacitor",
+   "note": "Next to the chip"
+  },
+  "C27": {
+   "value": "100n",
+   "kind": "capacitor",
+   "note": "Next to the chip"
+  },
+  "C28": {
+   "value": "100n",
+   "kind": "capacitor",
+   "note": "Next to the chip"
+  },
+  "C14": {
+   "value": "10n C0G or film",
+   "kind": "capacitor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "C15": {
+   "value": "10n C0G or film",
+   "kind": "capacitor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "C16": {
+   "value": "10n C0G or film",
+   "kind": "capacitor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "C17": {
+   "value": "10n C0G or film",
+   "kind": "capacitor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "C18": {
+   "value": "150p C0G",
+   "kind": "capacitor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "C19": {
+   "value": "150p C0G",
+   "kind": "capacitor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "C20": {
+   "value": "150p C0G",
+   "kind": "capacitor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "C21": {
+   "value": "150p C0G",
+   "kind": "capacitor",
+   "note": "Provisional, waits for the simulation"
+  },
+  "C22": {
+   "value": "1u film",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C23": {
+   "value": "1u film",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C24": {
+   "value": "100u",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "C26": {
+   "value": "10u",
+   "kind": "capacitor",
+   "note": ""
+  },
+  "L1": {
+   "value": "0.33uH",
+   "kind": "inductor",
+   "note": ""
+  },
+  "L2": {
+   "value": "0.33uH",
+   "kind": "inductor",
+   "note": ""
+  },
+  "L3": {
+   "value": "1.0uH",
+   "kind": "inductor",
+   "note": ""
+  },
+  "L4": {
+   "value": "1.0uH",
+   "kind": "inductor",
+   "note": ""
+  },
+  "L5": {
+   "value": "3.3uH",
+   "kind": "inductor",
+   "note": ""
+  },
+  "L6": {
+   "value": "3.3uH",
+   "kind": "inductor",
+   "note": ""
+  }
+ },
+ "nets": {
+  "ANT": [
+   "J1.1",
+   "R1.1",
+   "C1.1"
+  ],
+  "RFIN": [
+   "C1.2",
+   "D1.A",
+   "D2.K",
+   "C2.1",
+   "L1.1"
+  ],
+  "LPF30_MID": [
+   "L1.2",
+   "C3.1",
+   "L2.1"
+  ],
+  "LPF30_OUT": [
+   "L2.2",
+   "C4.1",
+   "SW1.A"
+  ],
+  "DIRECT": [
+   "SW1.A1",
+   "SW1.B1"
+  ],
+  "LPF11_IN": [
+   "SW1.A2",
+   "C5.1",
+   "L3.1"
+  ],
+  "LPF11_MID": [
+   "L3.2",
+   "C6.1",
+   "L4.1"
+  ],
+  "LPF11_OUT": [
+   "L4.2",
+   "C7.1",
+   "SW1.B2"
+  ],
+  "LPF3_IN": [
+   "SW1.A3",
+   "C8.1",
+   "L5.1"
+  ],
+  "LPF3_MID": [
+   "L5.2",
+   "C9.1",
+   "L6.1"
+  ],
+  "LPF3_OUT": [
+   "L6.2",
+   "C10.1",
+   "SW1.B3"
+  ],
+  "RFSEL": [
+   "SW1.B",
+   "C11.1"
+  ],
+  "DET_IN": [
+   "C11.2",
+   "R2.1",
+   "U3.7",
+   "U3.9"
+  ],
+  "VREF": [
+   "R2.2",
+   "R3.2",
+   "R4.1",
+   "C12.1",
+   "C13.1",
+   "R7.2",
+   "R11.2",
+   "C19.2",
+   "C21.2"
+  ],
+  "DET_0": [
+   "U3.6",
+   "U3.10",
+   "C14.1",
+   "R5.1"
+  ],
+  "DET_90": [
+   "U3.5",
+   "U3.11",
+   "C15.1",
+   "R9.1"
+  ],
+  "DET_270": [
+   "U3.4",
+   "U3.12",
+   "C16.1",
+   "R10.1"
+  ],
+  "DET_180": [
+   "U3.3",
+   "U3.13",
+   "C17.1",
+   "R6.1"
+  ],
+  "I_NEG": [
+   "R5.2",
+   "R8.1",
+   "C18.1",
+   "U4.2"
+  ],
+  "I_POS": [
+   "R6.2",
+   "R7.1",
+   "C19.1",
+   "U4.3"
+  ],
+  "I_AMP": [
+   "U4.1",
+   "R8.2",
+   "C18.2",
+   "R13.1"
+  ],
+  "Q_NEG": [
+   "R9.2",
+   "R12.1",
+   "C20.1",
+   "U4.6"
+  ],
+  "Q_POS": [
+   "R10.2",
+   "R11.1",
+   "C21.1",
+   "U4.5"
+  ],
+  "Q_AMP": [
+   "U4.7",
+   "R12.2",
+   "C20.2",
+   "R14.1"
+  ],
+  "I_OUT": [
+   "R13.2",
+   "C22.1"
+  ],
+  "Q_OUT": [
+   "R14.2",
+   "C23.1"
+  ],
+  "I_ADC": [
+   "C22.2",
+   "U5.LIN"
+  ],
+  "Q_ADC": [
+   "C23.2",
+   "U5.RIN"
+  ],
+  "CLK4X_SRC": [
+   "U2.CLK0",
+   "R15.1"
+  ],
+  "CLK4X": [
+   "R15.2",
+   "U6.3",
+   "U6.11"
+  ],
+  "S0": [
+   "U6.5",
+   "U6.12",
+   "U3.14"
+  ],
+  "S1": [
+   "U6.9",
+   "U3.2"
+  ],
+  "NQ2": [
+   "U6.8",
+   "U6.2"
+  ],
+  "MCLK_SRC": [
+   "U2.CLK2",
+   "R16.1"
+  ],
+  "MCLK": [
+   "R16.2",
+   "U5.SCK"
+  ],
+  "SDA": [
+   "U1.GPIO1",
+   "U2.SDA"
+  ],
+  "SCL": [
+   "U1.GPIO2",
+   "U2.SCL"
+  ],
+  "I2S_BCK": [
+   "U1.GPIO42",
+   "U5.BCK"
+  ],
+  "I2S_WS": [
+   "U1.GPIO41",
+   "U5.LRC"
+  ],
+  "I2S_DATA": [
+   "U1.GPIO40",
+   "U5.OUT"
+  ],
+  "+5V": [
+   "U1.5V",
+   "R18.1"
+  ],
+  "+5VA": [
+   "R18.2",
+   "C24.1",
+   "C25.1",
+   "U4.8",
+   "R3.1",
+   "U5.5V"
+  ],
+  "+3V3": [
+   "U1.3V3",
+   "U2.VIN",
+   "U5.3V3",
+   "U5.MD0",
+   "U5.MD1",
+   "R19.1"
+  ],
+  "+3V3A": [
+   "R19.2",
+   "C26.1",
+   "C27.1",
+   "C28.1",
+   "U3.16",
+   "U6.14",
+   "U6.1",
+   "U6.4",
+   "U6.10",
+   "U6.13"
+  ],
+  "GND": [
+   "J1.2",
+   "R1.2",
+   "D1.K",
+   "D2.A",
+   "R4.2",
+   "U1.GND",
+   "U2.GND",
+   "U3.1",
+   "U3.8",
+   "U3.15",
+   "U4.4",
+   "U5.GND",
+   "U5.FMT",
+   "U6.7",
+   "C2.2",
+   "C3.2",
+   "C4.2",
+   "C5.2",
+   "C6.2",
+   "C7.2",
+   "C8.2",
+   "C9.2",
+   "C10.2",
+   "C12.2",
+   "C13.2",
+   "C14.2",
+   "C15.2",
+   "C16.2",
+   "C17.2",
+   "C24.2",
+   "C25.2",
+   "C26.2",
+   "C27.2",
+   "C28.2"
+  ]
+ },
+ "unconnected": [
+  "U2.CLK1",
+  "U6.6"
+ ]
+}
