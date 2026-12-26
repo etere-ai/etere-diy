@@ -1,6 +1,11 @@
 menu "Etere DIY"
+    config ETERE_SDR
+        bool "Receiver build (SDR)"
+        depends on IDF_TARGET_ESP32S3
+        default n
     config ETERE_DIAL
         bool "Display build (Dial)"
+        depends on !ETERE_SDR
         default y if IDF_TARGET_ESP32S3
         help
             ESP32-S3 with a 320x240 ILI9341. Off: the Knob, no display.

@@ -23,7 +23,6 @@ jobs:
         shell: bash
         run: |
           . $IDF_PATH/export.sh
-          python $IDF_PATH/tools/idf_tools.py install qemu-xtensa qemu-riscv32
           apt-get update -qq && apt-get install -y -qq libsdl2-2.0-0 libslirp0 libpixman-1-0 libgcrypt20 libglib2.0-0
           scripts/build.sh ${{ matrix.model }} --emulated
           python scripts/emulator.py ${{ matrix.model }}

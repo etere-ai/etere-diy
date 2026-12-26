@@ -50,15 +50,14 @@ static void hello(void) { link_print("H 1 %s %s", MODEL, esp_app_get_description
 
 static void obey(const control_t *c, spin_t *spin)
 {
-    const int64_t now = esp_timer_get_time();
     if (c->clicks) {
-        const int32_t hz = radio_turn(&radio, c->clicks * spin_gain(spin, now), now);
+        const int32_t hz = radio_turn(&radio, c->clicks * spin_gain(spin, c->at_us), c->at_us);
         if (hz) link_print("T %ld", (long)hz);
     } else if (c->key == PUSH_KEY) {
         radio_next_step(&radio);
 #if !CONFIG_ETERE_DIAL
         told.winks = radio.step + 1;
-        told.from_us = now;
+        told.from_us = c->at_us;
 #endif
     } else {
         const action_t *k = &keys[c->key - 1];
@@ -84,7 +83,7 @@ void app_main(void)
     control_t c;
     while (true) {
         while (controls_next(&c)) obey(&c, &spin);
-        if (link_read(line, sizeof line)) {
+        if (link_read(line, sizeof line, 5)) {
 #if CONFIG_ETERE_EMULATED
             if (line[0] == '!') controls_move(line);
             else

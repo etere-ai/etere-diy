@@ -15,7 +15,7 @@
     "SW4": {"module": "push-button", "label": "Key 4"}
   },
   "nets": [
-    {"name": "GND", "function": "Ground", "colour": "#222222", "colour_name": "black", "pins": ["U1.GND.J3.1", "ENC1.C", "ENC1.E", "SW1.2", "SW2.2", "SW3.2", "SW4.2", "DS1.GND"]},
+    {"name": "GND", "function": "Ground", "colour": "#222222", "colour_name": "black", "pins": ["U1.GND.J1", "ENC1.C", "ENC1.E", "SW1.2", "SW2.2", "SW3.2", "SW4.2", "DS1.GND"]},
     {"name": "3V3", "function": "3.3 V supply", "colour": "#d8262c", "colour_name": "red", "pins": ["U1.3V3.1", "DS1.VCC"]},
     {"name": "ENC_A", "function": "Encoder A", "colour": "#1f6fd6", "colour_name": "blue", "pins": ["U1.GPIO4", "ENC1.A"]},
     {"name": "ENC_B", "function": "Encoder B", "colour": "#1d9a50", "colour_name": "green", "pins": ["U1.GPIO5", "ENC1.B"]},
@@ -33,7 +33,7 @@
     {"name": "LCD_RESET", "function": "Display RESET", "colour": "#1d9a50", "colour_name": "green", "pins": ["U1.GPIO14", "DS1.RESET"]}
   ],
   "unconnected": {
-    "U1": ["3V3.2", "RST", "GPIO18", "GPIO8", "GPIO3", "GPIO46", "5V", "GND.J1", "GPIO43", "GPIO44", "GPIO1", "GPIO2", "GPIO42", "GPIO41", "GPIO40", "GPIO39", "GPIO38", "GPIO37", "GPIO36", "GPIO35", "GPIO0", "GPIO45", "GPIO48", "GPIO47", "GPIO21", "GPIO20", "GPIO19", "GND.J3.21", "GND.J3.22"],
+    "U1": ["3V3.2", "RST", "GPIO18", "GPIO8", "GPIO3", "GPIO46", "5V", "GND.J3.1", "GPIO43", "GPIO44", "GPIO1", "GPIO2", "GPIO42", "GPIO41", "GPIO40", "GPIO39", "GPIO38", "GPIO37", "GPIO36", "GPIO35", "GPIO0", "GPIO45", "GPIO48", "GPIO47", "GPIO21", "GPIO20", "GPIO19", "GND.J3.21", "GND.J3.22"],
     "DS1": ["SDO", "T_CLK", "T_CS", "T_DIN", "T_DO", "T_IRQ"]
   }
 }

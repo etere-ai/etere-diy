@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """The whole chain without hardware: the firmware in QEMU, etere-diy on its serial line, a make-believe Etere.AI.
 
-    scripts/emulator.py knob|dial [picture.png]
+    scripts/emulator.py knob|dial|sdr [picture.png]
 
-Turns the encoder and presses the keys at the contacts, and looks at what Etere.AI was asked.
+Turns the encoder and presses the keys at the contacts, and looks at what Etere.AI was asked. The SDR has a station of its
+own on 7100 kHz in place of the aerial, and scripts/listen.mjs looks for it.
 Needs the build made by scripts/build.sh --emulated.
 """
 import os
@@ -17,10 +18,11 @@ import threading
 import time
 from pathlib import Path
 
+import qemu
+
 HERE = Path(__file__).resolve().parent.parent
 MODEL = sys.argv[1]
-CHIP, QEMU = {"knob": ("esp32c3", "qemu-riscv32/*/qemu/bin/qemu-system-riscv32"),
-              "dial": ("esp32s3", "qemu-xtensa/*/qemu/bin/qemu-system-xtensa")}[MODEL]
+CHIP, CPU = {"knob": ("esp32c3", "riscv32"), "dial": ("esp32s3", "xtensa"), "sdr": ("esp32s3", "xtensa")}[MODEL]
 running = []
 
 
@@ -82,9 +84,12 @@ class Wire(threading.Thread):
             while data := mac.recv(1000):
                 self.chip.sendall(data)
         threading.Thread(target=down, daemon=True).start()
-        while data := self.chip.recv(1000):
-            self.heard.append(data)
-            mac.sendall(data)
+        try:
+            while data := self.chip.recv(1000):
+                self.heard.append(data)
+                mac.sendall(data)
+        except OSError:
+            pass  # the test is over
 
     def move(self, *lines, pause=0.012):
         for line in lines:
@@ -110,10 +115,9 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         build = HERE / f"build-{MODEL}-emulated"
         subprocess.run([sys.executable, "-m", "esptool", "--chip", CHIP, "merge_bin", "--fill-flash-size", "4MB", "-o", flash, "@flash_args"],
                        cwd=build, check=True, stdout=subprocess.DEVNULL)
-        tools = Path(os.environ.get("IDF_TOOLS_PATH", Path.home() / ".espressif")) / "tools"
-        qemu = sorted(tools.glob(QEMU))[-1]
+        emulator = qemu.find(CPU)
         serial = free_port()
-        chip = names["qemu"] = start([qemu, "-M", CHIP, "-display", "none", "-drive", f"file={flash},if=mtd,format=raw",
+        chip = names["qemu"] = start([emulator, "-M", CHIP, "-display", "none", "-drive", f"file={flash},if=mtd,format=raw",
                                       "-serial", f"tcp:127.0.0.1:{serial},server,nowait", "-monitor", f"unix:{tmp}/monitor,server,nowait"])
         for _ in range(100):
             try:
@@ -126,10 +130,17 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         port = free_port()
         wire = Wire(line, port)
         wire.start()
-        mac = names["etere-diy"] = start(["node", HERE / "mac/etere-diy.mjs", "--port", f"tcp:127.0.0.1:{port}", "--verbose"],
+        mac = names["etere-diy"] = start(["node", HERE / "mac/etere-diy.mjs", "--port", f"tcp:127.0.0.1:{port}", "--listen", "0", "--verbose"],
                                          env={**os.environ, "ETERE_SOCKET": tmp + "/etere.sock"})
         print("ok ", wait(mac, rf"Etere {MODEL} \d"))
         time.sleep(1.5)
+
+        if MODEL == "sdr":
+            spy = wait(mac, r"sdr://localhost:\d+").rsplit(":", 1)[1]
+            print("ok ", "the station is where it should be, and moves with the dial:")
+            subprocess.run(["node", HERE / "scripts/listen.mjs", spy], check=True, timeout=60)
+            print("sdr: ok")
+            sys.exit()
 
         wire.turn(1)
         print("ok ", "one click up, onto the round figure:", wait(app, r"^/tune\?khz=14075$"))
@@ -169,3 +180,4 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
     finally:
         for p in running:
             p.kill()
+            p.wait()

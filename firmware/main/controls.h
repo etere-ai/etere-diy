@@ -8,6 +8,7 @@ typedef struct {
     int8_t clicks;  // of the encoder, or
     uint8_t key;    // a key
     press_t press;
+    int64_t at_us;  // when the hand did it: the display may be drawing by the time it is read
 } control_t;
 
 void controls_start(void);

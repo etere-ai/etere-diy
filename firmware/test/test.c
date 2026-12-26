@@ -1,4 +1,5 @@
 // The parts without hardware, run on a computer: scripts/test.sh.
+#include "../main/clock.h"
 #include "../main/knob.h"
 #include "../main/radio.h"
 #include <assert.h>
@@ -93,8 +94,33 @@ static void lines(void)
     assert(r.mac && !r.app);
 }
 
+// The registers read back the way the chip does (AN619): what comes out, in hertz.
+static double hertz(const clock_plan_t *c)
+{
+    double ratio[2];
+    const uint8_t *r = c->pll;
+    for (int i = 0; i < 2; ++i, r = c->out) {
+        const double p3 = (r[5] >> 4) << 16 | r[0] << 8 | r[1], p1 = (r[2] & 3) << 16 | r[3] << 8 | r[4], p2 = (r[5] & 15) << 16 | r[6] << 8 | r[7];
+        ratio[i] = (p1 + p2 / p3 + 512) / 128;
+    }
+    return 25e6 * ratio[0] / ratio[1];
+}
+
+static void synthesizer(void)
+{
+    for (uint32_t hz = 500000; hz <= 30000000; hz += 1237) {
+        const clock_plan_t c = clock_for_tuning(hz);
+        assert(c.vco_hz >= 600000000 && c.vco_hz <= 900000000 && c.divider % 2 == 0 && c.divider >= 6 && c.divider <= 900);
+        const double off = hertz(&c) / 4 - hz;
+        assert(off < 0.01 && off > -1.1);
+    }
+    const clock_plan_t fast = clock_for_adc(96000), slow = clock_for_adc(48000);
+    assert(hertz(&fast) > 24575999.9 && hertz(&fast) < 24576000.1 && hertz(&slow) > 12287999.9 && hertz(&slow) < 12288000.1);
+}
+
 int main(void)
 {
+    synthesizer();
     contacts();
     lines();
     puts("firmware logic: ok");

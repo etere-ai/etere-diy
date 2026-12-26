@@ -5,6 +5,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
+#include "freertos/task.h"
 #include <stdio.h>
 
 static const uint8_t outer_keys[] = PIN_KEYS;
@@ -29,6 +30,8 @@ void controls_move(const char *line)
     } else if (sscanf(line, "!K %d %d", &x, &y) == 2 && x >= 0 && x < KEYS) {
         closed[x] = y;
     }
+    // Lines arrive in bunches, a hand does not: each position lasts long enough to be seen.
+    vTaskDelay(pdMS_TO_TICKS(3));
 }
 #else
 static int pin_of(int k) { return k == PUSH_KEY ? PIN_ENC_PUSH : outer_keys[k - 1]; }
@@ -37,18 +40,24 @@ static bool read_b(void) { return gpio_get_level(PIN_ENC_B); }
 static bool read_key(int k) { return !gpio_get_level(pin_of(k)); }
 #endif
 
+static void tell(control_t c)
+{
+    c.at_us = esp_timer_get_time();
+    xQueueSend(queue, &c, 0);
+}
+
 // Twice a millisecond: an EC11 spun by hand changes level four hundred times a second.
 static void look(void *unused)
 {
     (void)unused;
     static bool odd;
     const int clicks = encoder_read(&encoder, read_a(), read_b());
-    if (clicks) xQueueSend(queue, &(control_t){ .clicks = (int8_t)clicks }, 0);
+    if (clicks) tell((control_t){ .clicks = (int8_t)clicks });
     odd = !odd;
     if (odd) return;
     for (int k = 0; k < KEYS; ++k) {
         const press_t p = key_read(&keys[k], read_key(k));
-        if (p != PRESS_NONE) xQueueSend(queue, &(control_t){ .key = (uint8_t)k, .press = p }, 0);
+        if (p != PRESS_NONE) tell((control_t){ .key = (uint8_t)k, .press = p });
     }
 }
 

@@ -34,12 +34,12 @@ for ref, count in chip_pins.items():
             errors.append(f"{pin} is left open and not declared")
 
 text = (here.parents[1] / "docs" / "pins.md").read_text()
-listed = re.search(r"Free for the SDR build: GPIO([^.]*)\.", text).group(1)
+listed = re.search(r"The SDR build takes (.*)", text).group(1)
 free = set()
-for a, b in re.findall(r"(\d+)(?: to (\d+))?", listed):
+for a, b in re.findall(r"\b(\d+)(?: to (\d+))?\b", listed.replace("GPIO", "")):
     free.update(range(int(a), int(b or a) + 1))
 used = sorted(int(p[7:]) for p in seen if p.startswith("U1.GPIO"))
-errors += [f"GPIO{n} is not free for the SDR build" for n in used if n not in free]
+errors += [f"GPIO{n} is not the SDR's in docs/pins.md" for n in used if n not in free]
 
 if errors:
     sys.exit("\n".join(errors))

@@ -6,7 +6,7 @@
   "author": "Andrea Piani",
   "type": "module",
   "bin": { "etere-diy": "mac/etere-diy.mjs" },
-  "files": ["mac"],
+  "files": ["mac/*.mjs", "!mac/test.mjs"],
   "engines": { "node": ">=18" },
   "os": ["darwin"],
   "repository": { "type": "git", "url": "git+https://github.com/etere-ai/etere-diy.git" }

@@ -33,4 +33,6 @@ that it is alone.
 | `R <samples per second> <bits>` | from the build | What the samples are, before the first ones |
 
 With samples on, the build sends binary frames between lines: `A5 5A`, sequence (1 byte), number of I/Q pairs (2 bytes,
-little endian), then the pairs, 16 bit signed little endian, I first.
+little endian), then the pairs, 16 bit signed little endian, I first. The sequence counts the frames that did not leave
+too: a jump is a hole. `R` can come again: when the cable does not carry 96000 the build goes down to 48000 by itself.
+`E <text>` says what is wrong with the board.

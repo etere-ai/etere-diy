@@ -28,5 +28,7 @@ GPIO2, 8 and 9 decide how the chip starts: nothing outside the board is wired to
 | GPIO4, 5, 6 | Encoder A, B, push |
 | GPIO7, 15, 16, 17 | Keys 1 to 4 |
 
-Keys and encoder close to GND, with the chip's own pull-ups. Free for the SDR build: GPIO1, 2, 8, 18, 21, 38 to 42, 47.
-Not to be used: 0, 3, 45, 46 (start-up), 19, 20 (USB), 26 to 37 (flash and PSRAM), 43, 44 (serial), 48 (LED).
+Keys and encoder close to GND, with the chip's own pull-ups. Free: GPIO1, 2, 8, 18, 21, 39 to 42.
+The SDR build takes GPIO1, 2 (I2C) and 40, 41, 42 (I2S).
+Not to be used: 0, 3, 45, 46 (start-up), 19, 20 (USB), 26 to 37 (flash and PSRAM), 43, 44 (serial), 38 and 48 (the RGB LED: 38 on board v1.1,
+48 on v1.0), 47 (1.8 V on some modules).

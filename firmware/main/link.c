@@ -2,6 +2,9 @@
 #include "radio.h"
 #include "sdkconfig.h"
 #include "freertos/FreeRTOS.h"
+#ifndef CONFIG_ETERE_SDR
+#define CONFIG_ETERE_SDR 0
+#endif
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -11,12 +14,12 @@
 #include "driver/usb_serial_jtag.h"
 #endif
 
-static int read_byte(char *c)
+static int read_byte(char *c, int wait_ms)
 {
 #if CONFIG_ETERE_EMULATED
-    return uart_read_bytes(UART_NUM_0, c, 1, pdMS_TO_TICKS(5));
+    return uart_read_bytes(UART_NUM_0, c, 1, pdMS_TO_TICKS(wait_ms));
 #else
-    return usb_serial_jtag_read_bytes(c, 1, pdMS_TO_TICKS(5));
+    return usb_serial_jtag_read_bytes(c, 1, pdMS_TO_TICKS(wait_ms));
 #endif
 }
 
@@ -30,18 +33,18 @@ void link_start(void)
     ESP_ERROR_CHECK(uart_driver_install(UART_NUM_0, 1024, 0, 0, NULL, 0));
     ESP_ERROR_CHECK(uart_param_config(UART_NUM_0, &line));
 #else
-    usb_serial_jtag_driver_config_t line = { .rx_buffer_size = 1024, .tx_buffer_size = 1024 };
+    usb_serial_jtag_driver_config_t line = { .rx_buffer_size = 1024, .tx_buffer_size = CONFIG_ETERE_SDR ? 16384 : 1024 };
     ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&line));
 #endif
 }
 
-bool link_read(char *line, int size)
+bool link_read(char *line, int size, int wait_ms)
 {
     static char kept[LINE_MAX_BYTES + 1];
     static int length;
     static bool too_long;
     char c;
-    while (read_byte(&c) == 1) {
+    while (read_byte(&c, wait_ms) == 1) {
         if (c == '\r') continue;
         if (c != '\n') {
             if (length < LINE_MAX_BYTES) kept[length++] = c;
@@ -75,5 +78,14 @@ void link_print(const char *format, ...)
 #else
     // With no Mac on the cable nobody empties the buffer: better a lost line than a stuck knob.
     usb_serial_jtag_write_bytes(line, n, pdMS_TO_TICKS(20));
+#endif
+}
+
+bool link_write(const void *bytes, int n)
+{
+#if CONFIG_ETERE_EMULATED
+    return uart_write_bytes(UART_NUM_0, bytes, n) == n;
+#else
+    return usb_serial_jtag_write_bytes(bytes, n, pdMS_TO_TICKS(2)) == n;
 #endif
 }

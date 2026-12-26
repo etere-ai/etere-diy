@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Between a Knob or a Dial on the USB cable and Etere.AI on this Mac.
+// Between a Knob, a Dial or an SDR on the USB cable and Etere.AI on this Mac.
 //
-//   etere-diy [--port /dev/cu.usbmodem1101 | tcp:localhost:5555] [--verbose]
+//   etere-diy [--port /dev/cu.usbmodem1101 | tcp:localhost:4000] [--listen 5555] [--swap] [--verbose]
 //
-// It talks to the socket Etere.AI opens with Settings > Terminal. No network, no dependencies.
+// Knob and Dial: it talks to the socket Etere.AI opens with Settings > Terminal. SDR: it is a SpyServer, for this Mac only.
+// No dependencies.
 import { execFile } from 'node:child_process';
 import { constants, open, close, readdirSync } from 'node:fs';
 import http from 'node:http';
@@ -13,15 +14,19 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { ReadStream } from 'node:tty';
 import { promisify, parseArgs } from 'node:util';
+import { SpyServer, Splitter } from './sdr.mjs';
 
 const socketPath = process.env.ETERE_SOCKET ?? path.join(os.homedir(), 'Library/Containers/com.andreapiani.etere/Data/etere.sock');
 const POLL = 330;
 const TUNE_EVERY = 120;
 const MODES = ['USB', 'LSB', 'CW', 'AM', 'SAM', 'FM'];
 
-const { values: options } = parseArgs({ options: { port: { type: 'string' }, verbose: { type: 'boolean' }, help: { type: 'boolean' } } });
+const { values: options } = parseArgs({ options: { port: { type: 'string' }, listen: { type: 'string', default: '5555' }, swap: { type: 'boolean' }, verbose: { type: 'boolean' }, help: { type: 'boolean' } } });
 if (options.help) {
-  console.log('etere-diy [--port /dev/cu.usbmodem...] [--verbose]\nConnects an Etere Knob or Etere Dial to Etere.AI on this Mac.');
+  console.log(`etere-diy [--port /dev/cu.usbmodem...] [--listen 5555] [--swap] [--verbose]
+Connects an Etere Knob, Dial or SDR to Etere.AI on this Mac.
+  --listen  the SDR's port, for Etere.AI's "my receivers"
+  --swap    the SDR has I and Q the other way round: stations are mirrored`);
   process.exit(0);
 }
 const say = (...words) => console.log(new Date().toLocaleTimeString('en-GB'), ...words);
@@ -105,6 +110,7 @@ class Desk {
       if (rest[0] !== '1') say(`This build speaks protocol ${rest[0]}, newer than this program: update etere-diy`);
       if (!this.model) say(`Etere ${rest[1]} ${rest[2]} on ${this.name}`);
       this.model = rest[1];
+      if (this.model === 'sdr' && !this.server) this.serve();
       this.shown = ['', ''];
     } else if (kind === 'T') {
       const hz = Number(rest[0]);
@@ -113,9 +119,21 @@ class Desk {
       const from = Date.now() - this.asked.at < 1500 ? this.asked.hz : this.state.dialHz;
       this.target = (this.target ?? from) + hz;
       this.turn();
+    } else if (kind === 'R') {
+      this.server?.setRate(Number(rest[0]));
+    } else if (kind === 'E') {
+      say(`The build says: ${rest.join(' ')}`);
     } else if (kind === 'A') {
       this.press(rest[0]).catch((e) => chat('refused:', e.message));
     }
+  }
+
+  serve() {
+    this.server = new SpyServer({ order: (text) => this.send(text), say, port: Number(options.listen), swap: options.swap });
+    this.server.open().then(
+      (port) => say(`In Etere.AI add the receiver sdr://localhost:${port}`),
+      (e) => { say(`Port ${options.listen} is taken (${e.code}): choose another with --listen`); process.exit(1); },
+    );
   }
 
   /** Only the last place the knob got to, a few times a second. */
@@ -164,23 +182,24 @@ class Desk {
   }
 
   async run() {
-    let kept = '';
+    const bytes = new Splitter((text) => this.hear(text), (n, body) => this.server?.frame(n, body));
     const over = new Promise((resolve) => {
-      this.line.on('data', (bytes) => {
-        kept += bytes.toString('latin1');
-        const whole = kept.split('\n');
-        kept = whole.pop().slice(-200);
-        for (const l of whole) if (l.trim()) this.hear(l.trim());
-      });
+      this.line.on('data', (b) => bytes.feed(b));
       for (const end of ['error', 'close', 'end']) this.line.on(end, resolve);
     });
-    over.then(() => { this.up = false; });
+    over.then(() => { this.up = false; this.server?.close(); });
     const start = Date.now();
     while (this.up) {
       if (!this.model) {
         if (Date.now() - start > 4000) return false;
         this.send('?');
         await Promise.race([sleep(500), over]);
+        continue;
+      }
+      if (this.server) {
+        const { holes } = this.server;
+        await Promise.race([sleep(5000), over]);
+        if (this.server.holes > holes) say(`${this.server.holes - holes} holes in the samples: try another USB port`);
         continue;
       }
       try { this.show(await ask('/state')); } catch { this.gone(); }
@@ -231,7 +250,7 @@ while (true) {
     if (used) waiting = false;
   }
   if (!used && !waiting) {
-    say('Waiting for a Knob or a Dial on USB');
+    say('Waiting for a Knob, a Dial or an SDR on USB');
     waiting = true;
   }
   await sleep(1000);
