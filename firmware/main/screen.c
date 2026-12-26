@@ -4,6 +4,8 @@
 #include "face.h"
 #include "esp_err.h"
 #include "esp_lcd_panel_ops.h"
+#include "nvs.h"
+#include "nvs_flash.h"
 #include <string.h>
 #if CONFIG_ETERE_EMULATED
 #include "esp_lcd_qemu_rgb.h"
@@ -20,6 +22,8 @@
 // In the chip's own memory: works on every ESP32-S3, with PSRAM or without.
 static uint16_t page[FACE_WIDTH * FACE_HEIGHT];
 static esp_lcd_panel_handle_t panel;
+static uint8_t turned;
+static bool again;
 
 #if CONFIG_ETERE_EMULATED
 
@@ -74,9 +78,8 @@ static void open_panel(void)
     ESP_ERROR_CHECK(esp_lcd_new_panel_ili9341(io, &c, &panel));
     ESP_ERROR_CHECK(esp_lcd_panel_reset(panel));
     ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
-    // Landscape, with the row of pins on the left.
     ESP_ERROR_CHECK(esp_lcd_panel_swap_xy(panel, true));
-    ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, false, false));
+    ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, turned, turned));
     ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(panel, true));
 }
 
@@ -97,7 +100,31 @@ _Static_assert(FACE_HEIGHT % STRIP == 0, "strips cover the display");
 
 #endif
 
-void screen_start(void) { open_panel(); }
+void screen_start(void)
+{
+    // A memory it cannot read is an empty one: the display starts the usual way up.
+    if (nvs_flash_init() != ESP_OK && nvs_flash_erase() == ESP_OK) nvs_flash_init();
+    nvs_handle_t kept;
+    if (nvs_open("screen", NVS_READONLY, &kept) == ESP_OK) {
+        nvs_get_u8(kept, "turned", &turned);
+        nvs_close(kept);
+    }
+    open_panel();
+}
+
+void screen_turn(void)
+{
+    turned = !turned;
+    again = true;
+#if !CONFIG_ETERE_EMULATED
+    ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, turned, turned));
+#endif
+    nvs_handle_t kept;
+    if (nvs_open("screen", NVS_READWRITE, &kept) != ESP_OK) return;
+    nvs_set_u8(kept, "turned", turned);
+    nvs_commit(kept);
+    nvs_close(kept);
+}
 
 void screen_show(const radio_t *r, int64_t now_us)
 {
@@ -107,8 +134,9 @@ void screen_show(const radio_t *r, int64_t now_us)
     // The clocks inside do not show.
     radio_t now = *r;
     now.heard_us = now.turned_us = 0;
-    if (drawn_us && memcmp(&now, &drawn, sizeof now) == 0) return;
+    if (drawn_us && !again && memcmp(&now, &drawn, sizeof now) == 0) return;
     drawn = now;
+    again = false;
     drawn_us = now_us;
     face_draw(page, r);
     push();

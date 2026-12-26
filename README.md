@@ -1,0 +1,65 @@
+# Etere DIY
+
+Radio controls you build yourself for [Etere.AI](https://etereai.com) on the Mac: cheap ESP32 boards, a few wires, a printed case.
+Schematics, firmware, cases and the Mac program are all here, all open source.
+
+| | | Parts |
+|---|---|---|
+| [**Etere Knob**](hardware/knob) | A real tuning knob and two keys. No display | ESP32-C3 SuperMini, one encoder, two buttons |
+| [**Etere Dial**](hardware/dial) | The same with a 2.8 inch display: frequency, mode, receiver, S meter, and four keys | ESP32-S3-DevKitC-1, ILI9341 display, one encoder, four buttons |
+| [**Etere SDR**](hardware/sdr) | A shortwave receiver, 0.5 to 30 MHz, that Etere.AI listens to through the Mac | ESP32-S3-DevKitC-1, Si5351, detector, op-amp, ADC. For those who already solder |
+
+![The Dial's display, from the emulator](docs/dial.png)
+
+## What is proven, and what is not
+
+**Nobody has built one of these yet.** This is what stands behind them today:
+
+- The Knob's and the Dial's firmware runs in Espressif's emulator, from the contacts of the encoder to the orders that reach the
+  Mac, with a make-believe Etere.AI at the other end (`scripts/emulator.py`).
+- The SDR's receiving path works in an ngspice simulation ([results](hardware/sdr/RESULTS.md)). Its firmware runs in the emulator with a
+  station of its own in place of the aerial, and the Mac program finds that station where it should be.
+- The wiring drawings are made from the netlists, and a script compares these with the firmware's pins.
+- Real boards, cables, printed cases and the USB port itself: not tried. The emulator does not have that USB port.
+
+If you build one, [tell us](https://github.com/etere-ai/etere-diy/issues) how it went. The first ones go on this page.
+
+None of them transmits, and there is no order in the protocol that could.
+
+## Build and connect
+
+1. Build it: each folder has the parts, the wiring and the case.
+2. Load the firmware. The `.bin` files are in [Releases](https://github.com/etere-ai/etere-diy/releases). With Python:
+
+   ```sh
+   pip install esptool
+   esptool.py --chip esp32c3 write_flash 0 etere-knob-0.1.0.bin     # Knob
+   esptool.py --chip esp32s3 write_flash 0 etere-dial-0.1.0.bin     # Dial
+   ```
+
+   If the board is not found, hold BOOT, press RESET, let BOOT go, and try again.
+3. On the Mac, with [Node 18](https://nodejs.org) or later:
+
+   ```sh
+   npx github:etere-ai/etere-diy
+   ```
+
+   Leave it running. For the Knob and the Dial, open Etere.AI (3.0 or later) and switch on Settings > Terminal. For the SDR, add
+   `sdr://localhost:5555` to your own receivers (Etere.AI 3.2 or later).
+
+The Mac program has no dependencies. It talks to Etere.AI on this Mac only, and sends nothing to the network.
+
+## Change it
+
+- `firmware/`: C, for ESP-IDF 5.5. `scripts/build.sh knob|dial|sdr`, and with `--emulated` the build for QEMU.
+- `mac/`: the program on the Mac, plain JavaScript.
+- `docs/protocol.md`: the lines that travel on the cable. Any board that speaks them works, an Arduino too.
+- `docs/pins.md`: one table of pins for the firmware and the schematics.
+- `scripts/test.sh` needs a C compiler and Node. `python3 hardware/draw.py` checks the netlists and draws them again.
+
+## Licence
+
+Code: [MIT](LICENSE). Hardware (`hardware/`): [CERN-OHL-P-2.0](hardware/LICENSE). The letters on the display are IBM Plex, SIL Open Font
+License. You may build them, change them and sell them. "Etere.AI" stays the name of the app: give yours its own.
+
+© 2026 Andrea Piani

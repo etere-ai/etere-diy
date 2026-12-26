@@ -11,8 +11,8 @@ quantity,value,kind,references,note
 1,100k,resistor,R1,Static bleed
 2,10k,resistor,R2 R4,
 1,15k,resistor,R3,
-4,220R 1%,resistor,R5 R6 R9 R10,"Provisional, waits for the simulation"
-4,10k 1%,resistor,R7 R8 R11 R12,"Provisional, waits for the simulation"
+4,220R 1%,resistor,R5 R6 R9 R10,
+4,10k 1%,resistor,R7 R8 R11 R12,
 2,100R,resistor,R13 R14,
 2,33R,resistor,R15 R16,At the Si5351 end
 1,10R,resistor,R18,
@@ -26,8 +26,8 @@ quantity,value,kind,references,note
 1,1.8n C0G,capacitor,C9,
 1,47u,capacitor,C12,
 4,100n,capacitor,C13 C25 C27 C28,Next to the chip
-4,10n C0G or film,capacitor,C14 C15 C16 C17,"Provisional, waits for the simulation"
-4,150p C0G,capacitor,C18 C19 C20 C21,"Provisional, waits for the simulation"
+4,10n C0G or film,capacitor,C14 C15 C16 C17,
+4,150p C0G,capacitor,C18 C19 C20 C21,
 2,1u film,capacitor,C22 C23,
 1,100u,capacitor,C24,
 1,10u,capacitor,C26,

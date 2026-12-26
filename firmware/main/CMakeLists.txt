@@ -1,6 +1,6 @@
 set(needs esp_timer esp_driver_gpio esp_driver_uart esp_driver_usb_serial_jtag esp_app_format)
 if(IDF_TARGET STREQUAL "esp32s3")
-    list(APPEND needs esp_lcd esp_driver_spi esp_driver_i2c esp_driver_i2s)
+    list(APPEND needs esp_lcd esp_driver_spi esp_driver_i2c esp_driver_i2s nvs_flash)
 endif()
 if(CONFIG_ETERE_SDR)
     set(srcs sdr.c clock.c link.c)

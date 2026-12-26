@@ -1,11 +1,4 @@
-# Where the SDR build stands (26 December 2026)
-
-Work stopped early at a usage limit. The design choices are made, the numbers are not proven.
-
-## Done
-
-- `circuit.json`: full first netlist. `check_netlist.py` checks it (single pins, doubles, open chip pins, `docs/pins.md`) and writes `BOM.csv`.
-- `PRIOR-ART.md`.
+# SDR: where the numbers come from
 
 ## Read in datasheets
 
@@ -21,31 +14,18 @@ Work stopped early at a usage limit. The design choices are made, the numbers ar
 | ESP32-S3 I2S as slave needs a module clock of at least 8 times BCK | ESP32-S3 Technical Reference Manual, I2S chapter |
 | GPIO1, 2, 42, 41, 40 are neighbours on header J3. GPIO38 is the RGB LED on board v1.1, GPIO48 on v1.0. GPIO47 can be 1.8 V on some modules | Espressif DevKitC-1 guides v1.0 and v1.1, ESP32-S3 datasheet |
 
-## Choices (made by Claude, not confirmed by Andrea)
+## Choices
 
-- 4x clock and divider instead of the Si5351 phase register: one method over the whole range, no phase trick below 4.72 MHz.
-- The Si5351 also makes the ADC clock and the PCM1808 is I2S master, so the ESP32-S3 needs only 5 pins and its own clock does not reach the ADC.
-- 96 kHz wanted, 48 kHz as the fallback.
-
-## Firmware needs
-
-- I2C: SDA GPIO1, SCL GPIO2, Si5351 at 0x60.
-- CLK0 = 4 x F from PLLA: even integer divider, VCO 600 to 900 MHz, fractional PLL. Above 112.5 MHz on the output use divider 6. Phase offset 0.
-- CLK2 = 256 x fs from PLLB: 24.576 MHz for 96 kHz, 12.288 MHz for 48 kHz. Never reset PLLB when tuning. CLK1 off.
-- I2S receive, slave, standard format, 32 bit slots, 24 bit data, stereo: BCK GPIO42, WS GPIO41, DIN GPIO40, no MCLK pin. Keep the top 16 bits. Left is I.
-- USB on the native port. 96 kHz needs 384 kB/s plus headers, 48 kHz 192 kB/s. A serial bridge chip is too slow.
+- A clock four times as fast and a divider, not the phase register of the Si5351: one way for the whole range.
+- The Si5351 also makes the ADC's clock and the PCM1808 is the I2S master: the ESP32-S3 needs only five pins, and its own clock
+  never reaches the ADC.
+- 96 kHz of band, or 48 when the USB cable does not carry it. The firmware goes down by itself.
 
 ## Not verified
 
 - USB: 384 kB/s fits the 12 Mbit/s bus on paper, but no measured rate was found. One Espressif issue reports 50 KiB/s with TinyUSB, from computer to board (espressif/idf-extra-components, issue 311). Measure board to Mac before anything else.
-- I2S slave in ESP-IDF was not checked, only the chip manual.
+- The ADC as master and the ESP32-S3 as slave: compiled with ESP-IDF, never run with a real ADC.
 - Module boards: supply pins, input capacitors, and whether MD0/MD1 are tied to ground. Measure before wiring them to 3.3 V: a hard tie would be a short.
 - The PCM1808 may see less than 4.5 V after the board's diode and R18.
-- Gain (about 45), detector capacitors and filter values are hand calculations. The filters assume 50 ohm at both ends, which the detector does not promise.
-- Sign and order of I and Q.
-
-## Missing
-
-1. `simulate.py` with results and plot. ngspice 47 is installed; no simulation has been run.
-2. `schematic.svg` and the script that draws it.
-3. Final values, prices (none collected), build and bring-up steps in the README.
+- Noise and overload are not in the simulation.
+- Sign and order of I and Q: if stations are mirrored, start `etere-diy --swap`.

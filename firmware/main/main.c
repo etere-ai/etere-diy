@@ -53,6 +53,10 @@ static void obey(const control_t *c, spin_t *spin)
     if (c->clicks) {
         const int32_t hz = radio_turn(&radio, c->clicks * spin_gain(spin, c->at_us), c->at_us);
         if (hz) link_print("T %ld", (long)hz);
+#if CONFIG_ETERE_DIAL
+    } else if (c->key == PUSH_KEY && c->press == PRESS_LONG) {
+        screen_turn();
+#endif
     } else if (c->key == PUSH_KEY) {
         radio_next_step(&radio);
 #if !CONFIG_ETERE_DIAL
