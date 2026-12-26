@@ -1,0 +1,32 @@
+# Pins
+
+One table for every build. A change here is a change in `firmware/main/board.h` and in the schematics.
+
+## Knob: ESP32-C3 SuperMini
+
+| Pin | Goes to |
+|---|---|
+| GPIO3 | Encoder A |
+| GPIO4 | Encoder B |
+| GPIO5 | Encoder push |
+| GPIO6 | Key 1 |
+| GPIO7 | Key 2 |
+| GPIO8 | The board's own blue LED, lit when low |
+
+GPIO2, 8 and 9 decide how the chip starts: nothing outside the board is wired to them.
+
+## Dial: ESP32-S3-DevKitC-1
+
+| Pin | Goes to |
+|---|---|
+| GPIO12 | Display SCK |
+| GPIO11 | Display MOSI (SDI) |
+| GPIO10 | Display CS |
+| GPIO9 | Display DC (RS) |
+| GPIO14 | Display RESET |
+| GPIO13 | Display LED |
+| GPIO4, 5, 6 | Encoder A, B, push |
+| GPIO7, 15, 16, 17 | Keys 1 to 4 |
+
+Keys and encoder close to GND, with the chip's own pull-ups. Free for the SDR build: GPIO1, 2, 8, 18, 21, 38 to 42, 47.
+Not to be used: 0, 3, 45, 46 (start-up), 19, 20 (USB), 26 to 37 (flash and PSRAM), 43, 44 (serial), 48 (LED).

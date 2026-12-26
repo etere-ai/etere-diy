@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Draws the characters of the Dial's display into firmware/main/glyphs.c.
+
+    scripts/glyphs.py IBMPlexSansCondensed-SemiBold.ttf
+
+The words are IBM Plex Sans Condensed (SIL Open Font License, firmware/main/OFL-IBMPlex.txt), the figures of the
+frequency are seven segments drawn here. Four bits a pixel, two pixels a byte. Needs Pillow; only for who changes them.
+"""
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+OUT = Path(__file__).resolve().parent.parent / "firmware/main"
+W, H, FINE, SLANT = 27, 50, 8, 0.09
+LIT = {0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg"}
+
+
+def digit(n):
+    thick, gap, w, h = 5.2, 0.7, 20.0, 48.0
+    half, mid = thick / 2, h / 2
+    x0, x1 = half, w - half
+
+    def bar(x, y, long, upright):
+        a, b = gap, long - gap
+        pts = [(a, 0), (a + half, -half), (b - half, -half), (b, 0), (b - half, half), (a + half, half)]
+        return [(x + (q if upright else p), y + (p if upright else q)) for p, q in pts]
+
+    across, down = x1 - x0, mid - half
+    shapes = {
+        "a": bar(x0, half, across, False), "g": bar(x0, mid, across, False), "d": bar(x0, h - half, across, False),
+        "f": bar(x0, half, down, True), "b": bar(x1, half, down, True),
+        "e": bar(x0, mid, down, True), "c": bar(x1, mid, down, True),
+    }
+    im = Image.new("L", (W * FINE, H * FINE))
+    draw = ImageDraw.Draw(im)
+    for s in LIT[n]:
+        draw.polygon([((x + (h - y) * SLANT + 1) * FINE, (y + 1) * FINE) for x, y in shapes[s]], fill=255)
+    return im.resize((W, H), Image.LANCZOS)
+
+
+def packed(im):
+    v = [(p * 15 + 127) // 255 for p in im.tobytes()]
+    v += [0] * (len(v) % 2)
+    return [v[i] << 4 | v[i + 1] for i in range(0, len(v), 2)]
+
+
+def table(name, data):
+    rows = [", ".join(f"0x{b:02x}" for b in data[i:i + 24]) for i in range(0, len(data), 24)]
+    return f"static const uint8_t {name}[] = {{\n    " + ",\n    ".join(rows) + "\n};\n"
+
+
+out = ["// Made by scripts/glyphs.py. Words: IBM Plex Sans Condensed, SIL Open Font License (OFL-IBMPlex.txt).\n#include \"glyphs.h\"\n"]
+for size, name in [(15, "small"), (21, "large")]:
+    font = ImageFont.truetype(sys.argv[1], size)
+    up, down = font.getmetrics()
+    data, places = [], []
+    for code in range(0x20, 0x7F):
+        c = chr(code)
+        wide = round(font.getlength(c))
+        im = Image.new("L", (max(wide, 1), up + down))
+        ImageDraw.Draw(im).text((0, 0), c, font=font, fill=255)
+        places.append((len(data), im.width))
+        data += packed(im)
+    out.append(table(f"{name}_bits", data))
+    out.append(f"static const glyph_t {name}_glyphs[] = {{ " + ", ".join(f"{{ {a}, {w} }}" for a, w in places) + " };\n")
+    out.append(f"const font_t {name}_font = {{ {name}_bits, {name}_glyphs, {up + down} }};\n")
+figures = [packed(digit(n)) for n in range(10)]
+out.append(table("figure_bits", [b for f in figures for b in f]))
+out.append(f"const uint8_t *figure(int n) {{ return figure_bits + n * {len(figures[0])}; }}\n")
+(OUT / "glyphs.c").write_text("\n".join(out))
+(OUT / "glyphs.h").write_text(f"""// The characters of the display, four bits a pixel. Made by scripts/glyphs.py.
+#pragma once
+#include <stdint.h>
+
+#define FIGURE_WIDTH {W}
+#define FIGURE_HEIGHT {H}
+
+typedef struct {{ uint16_t at; uint8_t width; }} glyph_t;
+typedef struct {{ const uint8_t *bits; const glyph_t *glyphs; uint8_t height; }} font_t; // from space to ~
+
+extern const font_t small_font, large_font;
+const uint8_t *figure(int n);
+""")

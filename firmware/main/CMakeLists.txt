@@ -1,0 +1,8 @@
+set(srcs main.c radio.c knob.c link.c controls.c)
+set(needs esp_timer esp_driver_gpio esp_driver_uart esp_driver_usb_serial_jtag esp_app_format)
+if(CONFIG_ETERE_DIAL)
+    list(APPEND srcs screen.c face.c glyphs.c)
+    list(APPEND needs esp_lcd esp_driver_spi)
+endif()
+idf_component_register(SRCS ${srcs} INCLUDE_DIRS "." PRIV_REQUIRES ${needs})
+target_compile_options(${COMPONENT_LIB} PRIVATE -Wall -Wextra -Werror)

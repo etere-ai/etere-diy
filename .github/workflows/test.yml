@@ -1,0 +1,32 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  logic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: scripts/test.sh
+  emulator:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.7
+    strategy:
+      matrix: { model: [knob, dial] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build, then turn the knob in QEMU
+        shell: bash
+        run: |
+          . $IDF_PATH/export.sh
+          python $IDF_PATH/tools/idf_tools.py install qemu-xtensa qemu-riscv32
+          apt-get update -qq && apt-get install -y -qq libsdl2-2.0-0 libslirp0 libpixman-1-0 libgcrypt20 libglib2.0-0
+          scripts/build.sh ${{ matrix.model }} --emulated
+          python scripts/emulator.py ${{ matrix.model }}
+          scripts/build.sh ${{ matrix.model }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "etere-${{ matrix.model }}", path: dist/ }

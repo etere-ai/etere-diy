@@ -1,0 +1,101 @@
+// The parts without hardware, run on a computer: scripts/test.sh.
+#include "../main/knob.h"
+#include "../main/radio.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static int turn(encoder_t *e, int way, bool bounce)
+{
+    static const uint8_t cw[] = { 1, 0, 2, 3 }; // A leads
+    int clicks = 0;
+    for (int i = 0; i < 4; ++i) {
+        const uint8_t to = way > 0 ? cw[i] : (uint8_t[]){ 2, 0, 1, 3 }[i];
+        const uint8_t from = e->last;
+        if (bounce) for (int n = 0; n < 5; ++n) {
+            clicks += encoder_read(e, to >> 1, to & 1);
+            clicks += encoder_read(e, from >> 1, from & 1);
+        }
+        clicks += encoder_read(e, to >> 1, to & 1);
+    }
+    return clicks;
+}
+
+static void contacts(void)
+{
+    encoder_t e = { 0 };
+    encoder_read(&e, 1, 1);
+    for (int i = 0; i < 20; ++i) assert(turn(&e, 1, i % 2) == 1);
+    for (int i = 0; i < 20; ++i) assert(turn(&e, -1, i % 2) == -1);
+    // Half way and back is no click.
+    assert(encoder_read(&e, 0, 1) == 0 && encoder_read(&e, 1, 1) == 0);
+
+    key_state_t k = { 0 };
+    int shorts = 0, longs = 0;
+    for (int ms = 0; ms < 100; ++ms) { press_t p = key_read(&k, ms > 5 ? true : ms % 2); shorts += p == PRESS_SHORT; longs += p == PRESS_LONG; }
+    for (int ms = 0; ms < 50; ++ms) { press_t p = key_read(&k, false); shorts += p == PRESS_SHORT; longs += p == PRESS_LONG; }
+    assert(shorts == 1 && longs == 0);
+    for (int ms = 0; ms < 2000; ++ms) { press_t p = key_read(&k, true); shorts += p == PRESS_SHORT; longs += p == PRESS_LONG; }
+    for (int ms = 0; ms < 50; ++ms) { press_t p = key_read(&k, false); shorts += p == PRESS_SHORT; longs += p == PRESS_LONG; }
+    assert(shorts == 1 && longs == 1);
+
+    spin_t s = { 0 };
+    int64_t t = 1000000;
+    for (int i = 0; i < 20; ++i) assert(spin_gain(&s, t += 100000) == 1);
+    int fast = 1;
+    for (int i = 0; i < 20; ++i) fast = spin_gain(&s, t += 10000);
+    assert(fast == 10);
+    assert(spin_gain(&s, t += 300000) == 1);
+}
+
+static void lines(void)
+{
+    radio_t r;
+    radio_start(&r);
+    int64_t t = 1000000;
+    assert(radio_turn(&r, 1, t) == 0); // nothing to tune yet
+    assert(radio_line(&r, "?", t));
+    assert(!radio_line(&r, "S 7074350 USB -81 1 1 0", t));
+    assert(r.app && r.hz == 7074350 && r.dbm == -81 && r.power && r.online && !r.scanning && !strcmp(r.mode, "USB"));
+    // Round figures both ways.
+    assert(radio_turn(&r, 1, t) == 650 && r.hz == 7075000);
+    r.hz = 7074350;
+    assert(radio_turn(&r, -1, t) == -350 && r.hz == 7074000);
+    assert(radio_turn(&r, -3, t) == -3000);
+    // The Mac still telling where it was does not pull the hand back; later it counts again.
+    radio_line(&r, "S 7074350 USB - 1 1 0", t + 100000);
+    assert(r.hz == 7071000 && r.dbm == NO_LEVEL && radio_s_tenths(&r) == 0);
+    radio_line(&r, "S 7071000 USB -73 1 1 1", t + 900000);
+    assert(r.hz == 7071000 && r.scanning && radio_s_tenths(&r) == 90);
+    radio_line(&r, "S 7071000 USB -53 1 1 1", t + 900000);
+    assert(radio_s_tenths(&r) == 110);
+    radio_line(&r, "S 145500000 FM -93 1 1 0", t + 1900000);
+    assert(radio_s_tenths(&r) == 90);
+    // Nonsense changes nothing.
+    const radio_t was = r;
+    const char *bad[] = { "S", "S ", "S x USB -81 1 1 0", "S 7074000", "S -5 USB -81 1 1 0", "S 99999999999999 USB - 1 1 0", "Q 1", "", " ", "S 1 VERYLONGMODE - 1 1 0" };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i) {
+        assert(!radio_line(&r, bad[i], t + 1900000));
+        assert(!memcmp(&was, &r, sizeof r));
+    }
+    radio_line(&r, "N Tijarafe \xc3\xa8 0123456789012345678901234567890123456789012345678901234567890123456789", t + 1900000);
+    assert(strlen(r.receiver) == sizeof r.receiver - 1);
+    // A network has no dial.
+    radio_line(&r, "S 7071000 NET - 1 1 0", t + 1900000);
+    assert(radio_turn(&r, 1, t + 1900000) == 0);
+    // Edges.
+    radio_line(&r, "S 1500 AM - 1 1 0", t + 3000000);
+    assert(r.hz == 1500);
+    radio_turn(&r, -10, t + 3000000);
+    assert(r.hz == 1000);
+    assert(!radio_tick(&r, t + 7000000) && radio_tick(&r, t + 8100000) && !r.app && !radio_tick(&r, t + 8200000));
+    radio_line(&r, "X", t + 9000000);
+    assert(r.mac && !r.app);
+}
+
+int main(void)
+{
+    contacts();
+    lines();
+    puts("firmware logic: ok");
+}

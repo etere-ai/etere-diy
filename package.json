@@ -1,0 +1,13 @@
+{
+  "name": "etere-diy",
+  "version": "0.1.0",
+  "description": "Connects the build-it-yourself Etere Knob and Etere Dial to Etere.AI on the Mac",
+  "license": "MIT",
+  "author": "Andrea Piani",
+  "type": "module",
+  "bin": { "etere-diy": "mac/etere-diy.mjs" },
+  "files": ["mac"],
+  "engines": { "node": ">=18" },
+  "os": ["darwin"],
+  "repository": { "type": "git", "url": "git+https://github.com/etere-ai/etere-diy.git" }
+}

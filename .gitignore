@@ -1,0 +1,10 @@
+/build*/
+/firmware/build*/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+node_modules/
+.DS_Store
+__pycache__/
+*.noindex/
+/dist/

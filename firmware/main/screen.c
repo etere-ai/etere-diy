@@ -1,0 +1,115 @@
+#include "sdkconfig.h"
+#include "screen.h"
+#include "board.h"
+#include "face.h"
+#include "esp_err.h"
+#include "esp_lcd_panel_ops.h"
+#include <string.h>
+#if CONFIG_ETERE_EMULATED
+#include "esp_lcd_qemu_rgb.h"
+#else
+#include "driver/gpio.h"
+#include "driver/spi_master.h"
+#include "esp_attr.h"
+#include "esp_lcd_ili9341.h"
+#include "esp_lcd_panel_io.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#endif
+
+// In the chip's own memory: works on every ESP32-S3, with PSRAM or without.
+static uint16_t page[FACE_WIDTH * FACE_HEIGHT];
+static esp_lcd_panel_handle_t panel;
+
+#if CONFIG_ETERE_EMULATED
+
+static void open_panel(void)
+{
+    const esp_lcd_rgb_qemu_config_t c = { .width = FACE_WIDTH, .height = FACE_HEIGHT, .bpp = RGB_QEMU_BPP_16 };
+    ESP_ERROR_CHECK(esp_lcd_new_rgb_qemu(&c, &panel));
+    ESP_ERROR_CHECK(esp_lcd_panel_reset(panel));
+    ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
+}
+
+static void push(void)
+{
+    ESP_ERROR_CHECK(esp_lcd_panel_draw_bitmap(panel, 0, 0, FACE_WIDTH, FACE_HEIGHT, page));
+    ESP_ERROR_CHECK(esp_lcd_rgb_qemu_refresh(panel));
+}
+
+#else
+
+enum { STRIP = 24 };
+static DMA_ATTR uint16_t strip[FACE_WIDTH * STRIP];
+static SemaphoreHandle_t sent;
+
+static bool strip_sent(esp_lcd_panel_io_handle_t io, esp_lcd_panel_io_event_data_t *event, void *user)
+{
+    (void)io, (void)event, (void)user;
+    BaseType_t woken = pdFALSE;
+    xSemaphoreGiveFromISR(sent, &woken);
+    return woken == pdTRUE;
+}
+
+static void open_panel(void)
+{
+    sent = xSemaphoreCreateBinary();
+    ESP_ERROR_CHECK(gpio_set_direction(PIN_LCD_LIGHT, GPIO_MODE_OUTPUT));
+    ESP_ERROR_CHECK(gpio_set_level(PIN_LCD_LIGHT, 0));
+    const spi_bus_config_t bus = {
+        .sclk_io_num = PIN_LCD_SCK, .mosi_io_num = PIN_LCD_MOSI, .miso_io_num = -1,
+        .quadwp_io_num = -1, .quadhd_io_num = -1, .max_transfer_sz = sizeof strip,
+    };
+    ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_CH_AUTO));
+    // 20 MHz: jumper wires on a breadboard do not carry much more.
+    const esp_lcd_panel_io_spi_config_t line = {
+        .cs_gpio_num = PIN_LCD_CS, .dc_gpio_num = PIN_LCD_DC, .pclk_hz = 20 * 1000 * 1000, .spi_mode = 0,
+        .trans_queue_depth = 4, .lcd_cmd_bits = 8, .lcd_param_bits = 8, .on_color_trans_done = strip_sent,
+    };
+    esp_lcd_panel_io_handle_t io;
+    ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)SPI2_HOST, &line, &io));
+    const esp_lcd_panel_dev_config_t c = {
+        .reset_gpio_num = PIN_LCD_RESET, .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_BGR, .bits_per_pixel = 16,
+    };
+    ESP_ERROR_CHECK(esp_lcd_new_panel_ili9341(io, &c, &panel));
+    ESP_ERROR_CHECK(esp_lcd_panel_reset(panel));
+    ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
+    // Landscape, with the row of pins on the left.
+    ESP_ERROR_CHECK(esp_lcd_panel_swap_xy(panel, true));
+    ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, false, false));
+    ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(panel, true));
+}
+
+static void push(void)
+{
+    static bool shown;
+    for (int y = 0; y < FACE_HEIGHT; y += STRIP) {
+        // The panel wants the high byte first.
+        for (int i = 0; i < FACE_WIDTH * STRIP; ++i) strip[i] = __builtin_bswap16(page[y * FACE_WIDTH + i]);
+        ESP_ERROR_CHECK(esp_lcd_panel_draw_bitmap(panel, 0, y, FACE_WIDTH, y + STRIP, strip));
+        xSemaphoreTake(sent, pdMS_TO_TICKS(100));
+    }
+    // The light after the first picture: before it there is only noise.
+    if (!shown) gpio_set_level(PIN_LCD_LIGHT, 1);
+    shown = true;
+}
+_Static_assert(FACE_HEIGHT % STRIP == 0, "strips cover the display");
+
+#endif
+
+void screen_start(void) { open_panel(); }
+
+void screen_show(const radio_t *r, int64_t now_us)
+{
+    static radio_t drawn;
+    static int64_t drawn_us;
+    if (drawn_us && now_us - drawn_us < 40000) return;
+    // The clocks inside do not show.
+    radio_t now = *r;
+    now.heard_us = now.turned_us = 0;
+    if (drawn_us && memcmp(&now, &drawn, sizeof now) == 0) return;
+    drawn = now;
+    drawn_us = now_us;
+    face_draw(page, r);
+    push();
+}
