@@ -170,9 +170,11 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         wire.press(scan)
         print("ok ", wait(app, r"^/scan\?do=start$"))
         time.sleep(1)
-        if len(sys.argv) > 2:
+        if MODEL == "dial":
             glass.kept = True
-            subprocess.run(["sips", "-s", "format", "png", tmp + "/face.ppm", "--out", sys.argv[2]], check=True, stdout=subprocess.DEVNULL)
+            assert len(set(Path(tmp, "face.ppm").read_bytes()[15:])) > 8, "nothing on the display"
+            if len(sys.argv) > 2:
+                subprocess.run(["sips", "-s", "format", "png", tmp + "/face.ppm", "--out", sys.argv[2]], check=True, stdout=subprocess.DEVNULL)
         wire.press(scan)
         print("ok ", wait(app, r"^/scan\?do=stop$"))
         if MODEL == "dial":

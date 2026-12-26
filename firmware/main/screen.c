@@ -38,7 +38,6 @@ static void open_panel(void)
 static void push(void)
 {
     ESP_ERROR_CHECK(esp_lcd_panel_draw_bitmap(panel, 0, 0, FACE_WIDTH, FACE_HEIGHT, page));
-    ESP_ERROR_CHECK(esp_lcd_rgb_qemu_refresh(panel));
 }
 
 #else
