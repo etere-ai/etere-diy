@@ -41,7 +41,7 @@ None of them transmits, and there is no order in the protocol that could.
 3. On the Mac, with [Node 18](https://nodejs.org) or later:
 
    ```sh
-   npx github:etere-ai/etere-diy
+   npx etere-diy
    ```
 
    Leave it running. For the Knob and the Dial, open Etere.AI (3.0 or later) and switch on Settings > Terminal. For the SDR, add

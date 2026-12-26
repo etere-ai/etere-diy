@@ -1,13 +1,36 @@
 {
   "name": "etere-diy",
   "version": "0.1.0",
-  "description": "Connects the build-it-yourself Etere Knob and Etere Dial to Etere.AI on the Mac",
+  "description": "Connects the build-it-yourself Etere Knob, Dial and SDR (ESP32) to Etere.AI on the Mac",
   "license": "MIT",
   "author": "Andrea Piani",
   "type": "module",
-  "bin": { "etere-diy": "mac/etere-diy.mjs" },
-  "files": ["mac/*.mjs", "!mac/test.mjs"],
-  "engines": { "node": ">=18" },
-  "os": ["darwin"],
-  "repository": { "type": "git", "url": "git+https://github.com/etere-ai/etere-diy.git" }
+  "bin": {
+    "etere-diy": "mac/etere-diy.mjs"
+  },
+  "files": [
+    "mac/*.mjs",
+    "!mac/test.mjs"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "darwin"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etere-ai/etere-diy.git"
+  },
+  "homepage": "https://etereai.com/hardware/diy/",
+  "keywords": [
+    "etere",
+    "esp32",
+    "radio",
+    "sdr",
+    "ham-radio",
+    "shortwave",
+    "rotary-encoder",
+    "macos"
+  ]
 }
