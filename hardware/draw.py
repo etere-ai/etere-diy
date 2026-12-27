@@ -49,7 +49,7 @@ def check(c):
     if used & FORBIDDEN[c["build"]]:
         wrong.append(f"not to be used: {sorted(used & FORBIDDEN[c['build']])}")
     board = (HERE.parent / "firmware/main/board.h").read_text()
-    dial, knob = board.split("#else")[0], board.split("#else")[1]
+    dial, knob = board.split("#elif CONFIG_ETERE_DIAL")[1].split("#else")[0], board.split("#else")[1]
     code = re.sub(r"//.*", "", dial if c["build"] == "dial" else knob)
     wired = {int(n) for line in re.findall(r"#define PIN_(?!LED\b)\w+ (.*)", code) for n in re.findall(r"\d+", line)}
     if wired != used:
