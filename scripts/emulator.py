@@ -2,11 +2,15 @@
 """The whole chain without hardware: the firmware in QEMU, etere-diy on its serial line, a make-believe Etere.AI.
 
     scripts/emulator.py knob|dial|sdr [picture.png]
+    scripts/emulator.py knob|dial --etere [picture.png]     with the Etere.AI that is open on this Mac, put back as it was
+    scripts/emulator.py sdr --hold                          stays on, for a program that wants to listen; Ctrl+C ends it
 
 Turns the encoder and presses the keys at the contacts, and looks at what Etere.AI was asked. The SDR has a station of its
 own on 7100 kHz in place of the aerial, and scripts/listen.mjs looks for it.
 Needs the build made by scripts/build.sh --emulated.
 """
+import http.client
+import json
 import os
 import queue
 import re
@@ -22,6 +26,9 @@ import qemu
 
 HERE = Path(__file__).resolve().parent.parent
 MODEL = sys.argv[1]
+OPTIONS = {a for a in sys.argv[2:] if a.startswith("--")}
+PICTURE = next((a for a in sys.argv[2:] if not a.startswith("--")), None)
+REAL = Path.home() / "Library/Containers/com.andreapiani.etere/Data/etere.sock"
 CHIP, CPU = {"knob": ("esp32c3", "riscv32"), "dial": ("esp32s3", "xtensa"), "sdr": ("esp32s3", "xtensa")}[MODEL]
 running = []
 
@@ -117,6 +124,91 @@ class Wire(threading.Thread):
         time.sleep(0.12)
 
 
+def etere(route):
+    """One question to the real Etere.AI."""
+    line = http.client.HTTPConnection("etere", timeout=8)
+    line.sock = socket.socket(socket.AF_UNIX)
+    line.sock.settimeout(8)
+    line.sock.connect(str(REAL))
+    line.request("GET", route, headers={"X-Etere": "1"})
+    answer = json.loads(line.getresponse().read())
+    line.close()
+    return answer
+
+
+def until(what, true, seconds=15):
+    end = time.time() + seconds
+    while time.time() < end:
+        state = etere("/state")
+        if true(state):
+            print("ok ", what, flush=True)
+            return state
+        time.sleep(0.2)
+    raise SystemExit(f"FAILED: {what}\n" + json.dumps({k: state.get(k) for k in ("power", "mode", "dialHz", "emission", "link", "scan")})
+                     + "\n" + "\n".join(mac.all[-12:]))
+
+
+def picture():
+    glass.kept = True
+    time.sleep(0.1)
+    assert len(set(Path(tmp, "face.ppm").read_bytes()[15:])) > 8, "nothing on the display"
+    if PICTURE:
+        subprocess.run(["sips", "-s", "format", "png", tmp + "/face.ppm", "--out", PICTURE], check=True, stdout=subprocess.DEVNULL)
+
+
+def with_the_real_one():
+    """The same turns and presses, and what the real Etere.AI's dial says after them."""
+    before = etere("/state")
+    assert before["mode"] == "hf", "put Etere.AI on the shortwave receivers first"
+    power, scan = (1, 3) if MODEL == "dial" else (2, 1)
+    try:
+        if before["power"] != "on":
+            wire.press(power)
+        until("the power key switches it on", lambda s: s["power"] == "on")
+        etere("/tune?khz=14074.35&mode=usb")
+        until("on 14074.35 USB", lambda s: s["dialHz"] == 14074350 and s["emission"] == "USB")
+        time.sleep(2)
+        wire.turn(1)
+        until("one click up: 14075 kHz", lambda s: s["dialHz"] == 14075000)
+        time.sleep(2)
+        wire.turn(-3)
+        until("three clicks down: 14072 kHz", lambda s: s["dialHz"] == 14072000)
+        time.sleep(2)
+        for _ in range(4):
+            wire.press(0)
+        wire.turn(2)
+        until("pushed four times, two clicks of 100 Hz: 14072.2 kHz", lambda s: s["dialHz"] == 14072200)
+        time.sleep(2)
+        if MODEL == "dial":
+            until("a receiver on the air", lambda s: s["link"] == "online", 40)
+            time.sleep(1.5)
+            picture()
+            wire.press(2)
+        else:
+            wire.press(1, 0.8)
+        until("the mode key: LSB", lambda s: s["emission"] == "LSB")
+        time.sleep(1)
+        wire.press(scan)
+        until("the scan key starts it", lambda s: (s.get("scan") or {}).get("running"))
+        time.sleep(1)
+        wire.press(scan)
+        until("and stops it", lambda s: not (s.get("scan") or {}).get("running"))
+        time.sleep(1)
+        wire.press(power)
+        until("the power key switches it off", lambda s: s["power"] == "off")
+    finally:
+        etere("/scan?do=stop")
+        # It glides there only while it is on.
+        until("settled", lambda s: s["power"] in ("on", "off"))
+        etere("/power?on=1")
+        until("on", lambda s: s["power"] == "on")
+        etere(f"/tune?khz={before['dialHz'] / 1000}&mode={before['emission'].lower()}")
+        until("back where it was", lambda s: (s["dialHz"], s["emission"]) == (before["dialHz"], before["emission"]))
+        if before["power"] != "on":
+            etere("/power?on=0")
+            until("and off, as it was", lambda s: s["power"] == "off")
+
+
 names = {}
 with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
     try:
@@ -137,21 +229,30 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         glass = Glass()
         if MODEL == "dial":
             glass.start()
-        app = names["etere"] = start(["node", HERE / "scripts/fake-etere.mjs", tmp + "/etere.sock"])
-        wait(app, "ready")
+        if "--etere" not in OPTIONS:
+            app = names["etere"] = start(["node", HERE / "scripts/fake-etere.mjs", tmp + "/etere.sock"])
+            wait(app, "ready")
         port = free_port()
         wire = Wire(line, port)
         wire.start()
         mac = names["etere-diy"] = start(["node", HERE / "mac/etere-diy.mjs", "--port", f"tcp:127.0.0.1:{port}", "--listen", "0", "--verbose"],
-                                         env={**os.environ, "ETERE_SOCKET": tmp + "/etere.sock"})
+                                         env={**os.environ, "ETERE_SOCKET": str(REAL) if "--etere" in OPTIONS else tmp + "/etere.sock"})
         print("ok ", wait(mac, rf"Etere {MODEL} \d"))
         time.sleep(1.5)
 
         if MODEL == "sdr":
             spy = wait(mac, r"sdr://localhost:\d+").rsplit(":", 1)[1]
+            if "--hold" in OPTIONS:
+                print(f"sdr://localhost:{spy}", flush=True)
+                chip.wait()
             print("ok ", "the station is where it should be, and moves with the dial:")
             subprocess.run(["node", HERE / "scripts/listen.mjs", spy], check=True, timeout=60)
             print("sdr: ok")
+            sys.exit()
+
+        if "--etere" in OPTIONS:
+            with_the_real_one()
+            print(f"{MODEL} with the real Etere.AI: ok")
             sys.exit()
 
         wire.turn(1)
@@ -171,10 +272,7 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         print("ok ", wait(app, r"^/scan\?do=start$"))
         time.sleep(1)
         if MODEL == "dial":
-            glass.kept = True
-            assert len(set(Path(tmp, "face.ppm").read_bytes()[15:])) > 8, "nothing on the display"
-            if len(sys.argv) > 2:
-                subprocess.run(["sips", "-s", "format", "png", tmp + "/face.ppm", "--out", sys.argv[2]], check=True, stdout=subprocess.DEVNULL)
+            picture()
         wire.press(scan)
         print("ok ", wait(app, r"^/scan\?do=stop$"))
         if MODEL == "dial":

@@ -16,9 +16,11 @@ Schematics, firmware, cases and the Mac program are all here, all open source.
 **Nobody has built one of these yet.** This is what stands behind them today:
 
 - The Knob's and the Dial's firmware runs in Espressif's emulator, from the contacts of the encoder to the orders that reach the
-  Mac, with a make-believe Etere.AI at the other end (`scripts/emulator.py`).
+  Mac, with a make-believe Etere.AI at the other end (`scripts/emulator.py`), and with the real app: tuning, step, mode, scan and
+  power do on its panel what they should (`scripts/emulator.py dial --etere`, with Etere.AI 3.3).
 - The SDR's receiving path works in an ngspice simulation ([results](hardware/sdr/RESULTS.md)). Its firmware runs in the emulator with a
   station of its own in place of the aerial, and the Mac program finds that station where it should be.
+  Etere.AI's own receiver code recognises the SDR by its address and plays the station at the right pitch in AM and USB.
 - The wiring drawings are made from the netlists, and a script compares these with the firmware's pins.
 - Real boards, cables, printed cases and the USB port itself: not tried. The emulator does not have that USB port.
 
