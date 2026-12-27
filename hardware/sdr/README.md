@@ -28,6 +28,20 @@ the two halves into numbers, and the ESP32-S3 hands them to the Mac. The rest of
 - Solder it over a ground plane, short wires, each 100 nF next to its chip. A breadboard is no home for this clock.
 - Put it up in steps: ESP32 and Si5351 alone (`etere-diy` complains if the Si5351 does not answer), then the divider, then the rest.
 
+## Case
+
+![The case, open](case/case.png)
+
+`case/tray.stl` with its floor on the bed, `case/lid.stl` with its outer face on the bed. No supports. It has not been printed yet.
+
+- It takes a copper clad board of 150 x 100 mm, held by four M3 screws, 5 mm in from its corners. Four more M3 go through the end walls into the lid.
+- One end has a 9.6 mm hole for a BNC and a 10.2 mm one for a rotary switch, with 30 mm of room behind them. The other has the opening for
+  the ESP32's USB sockets: put the ESP32 in the middle of that side, sockets flush with the edge of the board.
+- Nothing on the board may stand higher than 14 mm in the corners and 23 mm elsewhere.
+- Plastic does not keep noise out. Line the inside with copper tape joined to the board's ground, away from everything else.
+
+Measure your own parts first: the sizes are in `../case.py`, which stops if two parts touch.
+
 ## Files
 
 `circuit.json` is the netlist, and the schematic, the parts list ([BOM.csv](BOM.csv)) and the simulation are made from it: `check_netlist.py`,

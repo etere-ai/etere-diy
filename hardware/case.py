@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The printed parts of the Knob and the Dial: hardware/<build>/case/*.stl, and a picture of each.
+"""The printed parts of the Knob, the Dial and the SDR: hardware/<build>/case/*.stl, and a picture of each.
 
     pip install manifold3d numpy pillow && hardware/case.py
 
@@ -125,6 +125,68 @@ def knob():
     return part - shaft
 
 
+# The SDR: a tray and a lid around a 150 x 100 mm copper clad board. x to the right, y to the back, z up.
+# Aerial and filter switch at the left end, with ROOM behind them, USB at the right end.
+BOARD, ROOM, STAND, ABOVE = (150, 100, 1.6), 30, 5, 23
+SOCKET, SWITCH = 9.6, 10.2     # holes for a BNC and a rotary switch
+LONG, WIDE = ROOM + BOARD[0] + 1 + 2 * WALL, BOARD[1] + 1 + 2 * WALL
+TALL = PLATE + STAND + BOARD[2] + ABOVE
+LEFT, NEAR, TOP = WALL + ROOM + 0.5, WALL + 0.5, PLATE + STAND + BOARD[2]    # the board's corner, and its upper face
+EAR = 8
+
+
+def rounded(inset, z0, z1):
+    r = max(ROUND - inset, 0.6)
+    flat = CrossSection.square([LONG - 2 * (inset + r), WIDE - 2 * (inset + r)]).translate([inset + r, inset + r]).offset(r, quality=48)
+    return Manifold.extrude(flat, z1 - z0).translate([0, 0, z0])
+
+
+def across(x0, x1, y, z, d):
+    """A round bar along x."""
+    return Manifold.cylinder(x1 - x0, d / 2, d / 2, 64).rotate([0, 90, 0]).translate([x0, y, z])
+
+
+def ears():
+    """The lid's four blocks, each held by a screw from the end walls."""
+    gap = WALL + 0.5
+    return [(x, y) for x in (gap, LONG - gap - EAR) for y in (gap, WIDE - gap - EAR)]
+
+
+def tray():
+    part = rounded(0, 0, TALL) - rounded(WALL, PLATE, TALL + 1)
+    for x in (5, BOARD[0] - 5):
+        for y in (5, BOARD[1] - 5):
+            part += rod(LEFT + x, NEAR + y, PLATE - 0.1, PLATE + STAND, 7) - rod(LEFT + x, NEAR + y, 1.2, PLATE + STAND + 1, SCREW)
+    middle = (PLATE + TALL) / 2
+    part -= across(-1, WALL + 1, WIDE * 0.25, middle, SOCKET) + across(-1, WALL + 1, WIDE * 0.68, middle, SWITCH)
+    # Both sockets of the DevKitC, soldered flat or on a strip.
+    part -= block(LONG - WALL - 1, LONG + 1, WIDE / 2 - 13.5, WIDE / 2 + 13.5, TOP + 1.5, TOP + 18)
+    for x, y in ears():
+        out = (-1, WALL + 1) if x < LONG / 2 else (LONG - WALL - 1, LONG + 1)
+        part -= across(*out, y + EAR / 2, TALL - EAR / 2, 3.4)
+    return part
+
+
+def lid():
+    """In its place on the tray. Printed upside down."""
+    part = rounded(0, TALL, TALL + WALL)
+    for x, y in ears():
+        part += block(x, x + EAR, y, y + EAR, TALL - EAR, TALL + 0.1) - across(x - 1, x + EAR + 1, y + EAR / 2, TALL - EAR / 2, SCREW)
+    return part
+
+
+def sdr_inside():
+    """What goes in, at its largest."""
+    middle = (PLATE + TALL) / 2
+    yield "board", block(LEFT, LEFT + BOARD[0], NEAR, NEAR + BOARD[1], PLATE + STAND, TOP)
+    yield "ESP32", block(LONG - WALL - 0.6 - 62.74, LONG - WALL - 0.6, WIDE / 2 - 12.7, WIDE / 2 + 12.7, TOP + 0.1, TOP + 18)
+    yield "aerial socket", across(WALL + 0.05, WALL + 25, WIDE * 0.25, middle, 15)
+    yield "switch", across(WALL + 0.05, WALL + 27, WIDE * 0.68, middle, 27)
+    for x in (5, BOARD[0] - 5):
+        for y in (5, BOARD[1] - 5):
+            yield f"screw {x} {y}", rod(LEFT + x, NEAR + y, TOP + 0.05, TOP + 3.2, 6)
+
+
 def save(part, path):
     m = part.to_mesh()
     corners = np.asarray(m.vert_properties)[:, :3][np.asarray(m.tri_verts)]
@@ -158,7 +220,38 @@ def picture(parts, path, turn, size=(1200, 800)):
     im.resize(size, Image.LANCZOS).save(path)
 
 
+def triangles(part):
+    m = part.refine_to_length(2.5).to_mesh()
+    c = np.asarray(m.vert_properties)[:, :3][np.asarray(m.tri_verts)]
+    n = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0])
+    return c, n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
+
+
+def make_sdr():
+    out = HERE / "sdr" / "case"
+    out.mkdir(exist_ok=True)
+    solids = {"tray": tray(), "lid": lid(), **dict(sdr_inside())}
+    for what, part in (("tray", solids["tray"]), ("lid", solids["lid"].rotate([180, 0, 0]).translate([0, WIDE, TALL + WALL]))):
+        assert part.status().name == "NoError" and len(part.decompose()) == 1, f"sdr {what} is not one piece"
+        box = part.bounding_box()
+        assert abs(box[2]) < 1e-6, f"sdr {what} does not lie on the bed"
+        print(f"sdr {what}: {box[3] - box[0]:.0f} x {box[4] - box[1]:.0f} x {box[5] - box[2]:.0f} mm, {part.volume() * 1.24 / 1000:.0f} g if solid")
+        save(part, out / f"{what}.stl")
+    names = list(solids)
+    for i, one in enumerate(names):
+        for two in names[i + 1:]:
+            both = (solids[one] ^ solids[two]).volume()
+            assert both < 1, f"sdr: {one} and {two} share {both:.0f} mm3"
+    print("sdr: nothing touches")
+    # Lid lifted, seen from the aerial's end.
+    middle = (PLATE + TALL) / 2
+    show = [(solids["tray"], (58, 56, 52)), (solids["lid"].translate([0, 0, 42]), (92, 88, 80)), (solids["board"], (196, 122, 72)), (solids["ESP32"], (40, 74, 60)),
+            (across(-10, 0, WIDE * 0.25, middle, 9.4), (190, 190, 186)), (across(-14, 0, WIDE * 0.68, middle, 20), (214, 170, 96))]
+    picture([(*triangles(p.rotate([-90, 0, 0])), colour) for p, colour in show], out / "case.png", (0.75, 0.5))
+
+
 if __name__ == "__main__":
+    make_sdr()
     for name, b in BUILDS.items():
         out = HERE / name / "case"
         out.mkdir(exist_ok=True)
