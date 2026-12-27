@@ -31,7 +31,8 @@ None of them transmits, and there is no order in the protocol that could.
 ## Build and connect
 
 1. Build it: each folder has the parts, the wiring and the case.
-2. Load the firmware. The `.bin` files are in [Releases](https://github.com/etere-ai/etere-diy/releases). With Python:
+2. Load the firmware. The short way is [from the page](https://etereai.com/hardware/diy/#write), with Chrome or Edge. By hand, the `.bin`
+   files are in [Releases](https://github.com/etere-ai/etere-diy/releases). With Python:
 
    ```sh
    pip install esptool
