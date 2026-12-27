@@ -12,7 +12,11 @@ static const uint8_t outer_keys[] = PIN_KEYS;
 enum { KEYS = 1 + sizeof outer_keys };
 
 static QueueHandle_t queue;
+#if CONFIG_ETERE_EMBED
+static encoder_t encoder = { .halves = true };
+#else
 static encoder_t encoder;
+#endif
 static key_state_t keys[KEYS];
 
 #if CONFIG_ETERE_EMULATED

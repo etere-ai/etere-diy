@@ -1,4 +1,4 @@
-// The Dial's display: an ILI9341 on SPI, or QEMU's panel.
+// The Dial's display: an ILI9341 on SPI, the T-Embed's ST7789, or QEMU's panel.
 #pragma once
 #include "radio.h"
 

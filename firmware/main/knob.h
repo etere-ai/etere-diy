@@ -7,6 +7,8 @@ typedef struct {
     uint8_t last;
     int8_t quarter;
     bool started;
+    // Clicks where both contacts are closed too, as on the T-Embed: two for every turn of the contacts.
+    bool halves;
 } encoder_t;
 
 // Levels of A and B, every half millisecond. +1 or -1 for each click, contact bounce included.

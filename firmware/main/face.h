@@ -2,7 +2,15 @@
 #pragma once
 #include "radio.h"
 
+#if __has_include("sdkconfig.h")
+#include "sdkconfig.h"
+#endif
+
 #define FACE_WIDTH 320
+#if CONFIG_ETERE_EMBED
+#define FACE_HEIGHT 170
+#else
 #define FACE_HEIGHT 240
+#endif
 
 void face_draw(uint16_t *pixels, const radio_t *r);

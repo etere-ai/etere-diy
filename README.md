@@ -7,6 +7,7 @@ Schematics, firmware, cases and the Mac program are all here, all open source.
 |---|---|---|
 | [**Etere Knob**](hardware/knob) | A real tuning knob and two keys. No display | ESP32-C3 SuperMini, one encoder, two buttons |
 | [**Etere Dial**](hardware/dial) | The same with a 2.8 inch display: frequency, mode, receiver, S meter, and four keys | ESP32-S3-DevKitC-1, ILI9341 display, one encoder, four buttons |
+| [**Etere Dial on a T-Embed**](hardware/embed) | The Dial with nothing to solder or print: display and knob are on the board already | LILYGO T-Embed (the first one, not the CC1101) |
 | [**Etere SDR**](hardware/sdr) | A shortwave receiver, 0.5 to 30 MHz, that Etere.AI listens to through the Mac | ESP32-S3-DevKitC-1, Si5351, detector, op-amp, ADC. For those who already solder |
 
 ![The Dial's display, from the emulator](docs/dial.png)
@@ -18,6 +19,8 @@ Schematics, firmware, cases and the Mac program are all here, all open source.
 - The Knob's and the Dial's firmware runs in Espressif's emulator, from the contacts of the encoder to the orders that reach the
   Mac, with a make-believe Etere.AI at the other end (`scripts/emulator.py`), and with the real app: tuning, step, mode, scan and
   power do on its panel what they should (`scripts/emulator.py dial --etere`, with Etere.AI 3.3).
+- The T-Embed's firmware runs in the same emulator, row of keys included, with the make-believe Etere.AI. Its pins, its display's start-up
+  and the two clicks a turn of its knob come from LILYGO's own code; the emulator has another display, so that part is not proven.
 - The SDR's receiving path works in an ngspice simulation ([results](hardware/sdr/RESULTS.md)). Its firmware runs in the emulator with a
   station of its own in place of the aerial, and the Mac program finds that station where it should be.
   Etere.AI's own receiver code recognises the SDR by its address and plays the station at the right pitch in AM and USB.
@@ -36,16 +39,17 @@ None of them transmits, and there is no order in the protocol that could.
 
    ```sh
    pip install esptool
-   esptool.py --chip esp32c3 write_flash 0 etere-knob-0.1.0.bin     # Knob
-   esptool.py --chip esp32s3 write_flash 0 etere-dial-0.1.0.bin     # Dial
+   esptool.py --chip esp32c3 write_flash 0 etere-knob-0.2.0.bin     # Knob
+   esptool.py --chip esp32s3 write_flash 0 etere-dial-0.2.0.bin     # Dial
+   esptool.py --chip esp32s3 write_flash 0 etere-embed-0.2.0.bin    # Dial on a T-Embed
    ```
 
    If the board is not found, hold BOOT, press RESET, let BOOT go, and try again.
 3. On the Mac, with [Node 18](https://nodejs.org) or later:
 
    ```sh
-   curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.1.0.tar.gz | tar xz
-   node etere-diy-0.1.0/mac/etere-diy.mjs
+   curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.2.0.tar.gz | tar xz
+   node etere-diy-0.2.0/mac/etere-diy.mjs
    ```
 
    Leave it running. For the Knob and the Dial, open Etere.AI (3.0 or later) and switch on Settings > Terminal. For the SDR, add
@@ -55,7 +59,7 @@ The Mac program has no dependencies. It talks to Etere.AI on this Mac only, and 
 
 ## Change it
 
-- `firmware/`: C, for ESP-IDF 5.5. `scripts/build.sh knob|dial|sdr`, and with `--emulated` the build for QEMU.
+- `firmware/`: C, for ESP-IDF 5.5. `scripts/build.sh knob|dial|embed|sdr`, and with `--emulated` the build for QEMU.
 - `mac/`: the program on the Mac, plain JavaScript.
 - `docs/protocol.md`: the lines that travel on the cable. Any board that speaks them works, an Arduino too.
 - `docs/pins.md`: one table of pins for the firmware and the schematics.

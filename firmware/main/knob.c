@@ -14,7 +14,7 @@ int encoder_read(encoder_t *e, bool a, bool b)
     e->quarter += moves[e->last << 2 | now];
     e->last = now;
     // An EC11 rests with both contacts open. Counting only there swallows the bounce in between.
-    if (now != 3) return 0;
+    if (now != 3 && !(e->halves && now == 0)) return 0;
     const int click = e->quarter >= 2 ? 1 : e->quarter <= -2 ? -1 : 0;
     e->quarter = 0;
     return click;

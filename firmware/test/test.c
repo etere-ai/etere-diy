@@ -1,6 +1,7 @@
 // The parts without hardware, run on a computer: scripts/test.sh.
 #include "../main/clock.h"
 #include "../main/knob.h"
+#include "../main/menu.h"
 #include "../main/radio.h"
 #include <assert.h>
 #include <stdio.h>
@@ -30,6 +31,14 @@ static void contacts(void)
     for (int i = 0; i < 20; ++i) assert(turn(&e, -1, i % 2) == -1);
     // Half way and back is no click.
     assert(encoder_read(&e, 0, 1) == 0 && encoder_read(&e, 1, 1) == 0);
+
+    // The T-Embed's clicks twice as often, the same way, and the bounce adds none.
+    encoder_t h = { .halves = true };
+    encoder_read(&h, 1, 1);
+    for (int i = 0; i < 20; ++i) assert(turn(&h, 1, i % 2) == 2);
+    for (int i = 0; i < 20; ++i) assert(turn(&h, -1, i % 2) == -2);
+    assert(encoder_read(&h, 0, 1) == 0 && encoder_read(&h, 0, 0) == 1);
+    assert(encoder_read(&h, 0, 1) == 0 && encoder_read(&h, 1, 1) == -1);
 
     key_state_t k = { 0 };
     int shorts = 0, longs = 0;
@@ -94,6 +103,36 @@ static void lines(void)
     assert(r.mac && !r.app);
 }
 
+static void menus(void)
+{
+    radio_t r;
+    radio_start(&r);
+    int64_t t = 1000000;
+    radio_line(&r, "S 7074000 USB -81 1 1 0", t);
+    menu_open(&r, t);
+    assert(r.menu == MENU_MODE);
+    // MODE stays, the others close, and the ends hold.
+    assert(menu_push(&r, t) == MENU_MODE && r.menu == MENU_MODE);
+    menu_turn(&r, -5, t);
+    assert(r.menu == MENU_MODE);
+    menu_turn(&r, 1, t);
+    assert(menu_push(&r, t) == MENU_SCAN && r.menu == MENU_CLOSED);
+    menu_open(&r, t);
+    menu_turn(&r, 50, t);
+    assert(r.menu == MENU_FLIP);
+    menu_tick(&r, t + 5000000);
+    assert(r.menu == MENU_FLIP);
+    menu_tick(&r, t + 7000000);
+    assert(r.menu == MENU_CLOSED);
+    // Off: the first thing offered is to switch it on. Etere.AI gone: nothing to choose.
+    radio_line(&r, "S 7074000 USB - 0 0 0", t);
+    menu_open(&r, t);
+    assert(r.menu == MENU_POWER);
+    radio_line(&r, "X", t);
+    menu_tick(&r, t);
+    assert(r.menu == MENU_CLOSED);
+}
+
 // The registers read back the way the chip does (AN619): what comes out, in hertz.
 static double hertz(const clock_plan_t *c)
 {
@@ -123,5 +162,6 @@ int main(void)
     synthesizer();
     contacts();
     lines();
+    menus();
     puts("firmware logic: ok");
 }

@@ -28,6 +28,20 @@ GPIO2, 8 and 9 decide how the chip starts: nothing outside the board is wired to
 | GPIO4, 5, 6 | Encoder A, B, push |
 | GPIO7, 15, 16, 17 | Keys 1 to 4 |
 
+## Dial on a LILYGO T-Embed
+
+Wired by the maker, first T-Embed only (not the CC1101 one).
+
+| Pin | Goes to |
+|---|---|
+| GPIO46 | Power of the display, on when high |
+| GPIO12, 11 | Display SCK, MOSI |
+| GPIO10, 13, 9 | Display CS, DC, RESET |
+| GPIO15 | Display light |
+| GPIO2, 1, 0 | Encoder A, B, push |
+
+## Notes on the DevKitC-1
+
 Keys and encoder close to GND, with the chip's own pull-ups. Free: GPIO1, 2, 8, 18, 21, 39 to 42.
 The SDR build takes GPIO1, 2 (I2C) and 40, 41, 42 (I2S).
 Not to be used: 0, 3, 45, 46 (start-up), 19, 20 (USB), 26 to 37 (flash and PSRAM), 43, 44 (serial), 38 and 48 (the RGB LED: 38 on board v1.1,

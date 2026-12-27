@@ -13,10 +13,15 @@
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
 #include "esp_attr.h"
+#if CONFIG_ETERE_EMBED
+#include "esp_lcd_panel_vendor.h"
+#else
 #include "esp_lcd_ili9341.h"
+#endif
 #include "esp_lcd_panel_io.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "freertos/task.h"
 #endif
 
 // In the chip's own memory: works on every ESP32-S3, with PSRAM or without.
@@ -42,9 +47,19 @@ static void push(void)
 
 #else
 
-enum { STRIP = 24 };
+enum { STRIP = FACE_HEIGHT / 10 };
 static DMA_ATTR uint16_t strip[FACE_WIDTH * STRIP];
 static SemaphoreHandle_t sent;
+
+// The two ways up. The ST7789's glass is mounted the other way across.
+static void face_up(void)
+{
+#if CONFIG_ETERE_EMBED
+    ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, turned, !turned));
+#else
+    ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, turned, turned));
+#endif
+}
 
 static bool strip_sent(esp_lcd_panel_io_handle_t io, esp_lcd_panel_io_event_data_t *event, void *user)
 {
@@ -57,6 +72,11 @@ static bool strip_sent(esp_lcd_panel_io_handle_t io, esp_lcd_panel_io_event_data
 static void open_panel(void)
 {
     sent = xSemaphoreCreateBinary();
+#if CONFIG_ETERE_EMBED
+    ESP_ERROR_CHECK(gpio_set_direction(PIN_POWER, GPIO_MODE_OUTPUT));
+    ESP_ERROR_CHECK(gpio_set_level(PIN_POWER, 1));
+    vTaskDelay(pdMS_TO_TICKS(20));
+#endif
     ESP_ERROR_CHECK(gpio_set_direction(PIN_LCD_LIGHT, GPIO_MODE_OUTPUT));
     ESP_ERROR_CHECK(gpio_set_level(PIN_LCD_LIGHT, 0));
     const spi_bus_config_t bus = {
@@ -72,13 +92,26 @@ static void open_panel(void)
     esp_lcd_panel_io_handle_t io;
     ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)SPI2_HOST, &line, &io));
     const esp_lcd_panel_dev_config_t c = {
+#if CONFIG_ETERE_EMBED
+        .reset_gpio_num = PIN_LCD_RESET, .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB, .bits_per_pixel = 16,
+#else
         .reset_gpio_num = PIN_LCD_RESET, .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_BGR, .bits_per_pixel = 16,
+#endif
     };
+#if CONFIG_ETERE_EMBED
+    ESP_ERROR_CHECK(esp_lcd_new_panel_st7789(io, &c, &panel));
+#else
     ESP_ERROR_CHECK(esp_lcd_new_panel_ili9341(io, &c, &panel));
+#endif
     ESP_ERROR_CHECK(esp_lcd_panel_reset(panel));
     ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
     ESP_ERROR_CHECK(esp_lcd_panel_swap_xy(panel, true));
-    ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, turned, turned));
+#if CONFIG_ETERE_EMBED
+    // 170 lines in the middle of the 240 the chip can drive.
+    ESP_ERROR_CHECK(esp_lcd_panel_set_gap(panel, 0, 35));
+    ESP_ERROR_CHECK(esp_lcd_panel_invert_color(panel, true));
+#endif
+    face_up();
     ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(panel, true));
 }
 
@@ -116,7 +149,7 @@ void screen_turn(void)
     turned = !turned;
     again = true;
 #if !CONFIG_ETERE_EMULATED
-    ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, turned, turned));
+    face_up();
 #endif
     nvs_handle_t kept;
     if (nvs_open("screen", NVS_READWRITE, &kept) != ESP_OK) return;
@@ -132,7 +165,7 @@ void screen_show(const radio_t *r, int64_t now_us)
     if (drawn_us && now_us - drawn_us < 40000) return;
     // The clocks inside do not show.
     radio_t now = *r;
-    now.heard_us = now.turned_us = 0;
+    now.heard_us = now.turned_us = now.menu_us = 0;
     if (drawn_us && !again && memcmp(&now, &drawn, sizeof now) == 0) return;
     drawn = now;
     again = false;

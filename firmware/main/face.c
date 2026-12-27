@@ -1,5 +1,6 @@
 #include "face.h"
 #include "glyphs.h"
+#include "menu.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -7,6 +8,12 @@
 
 static const uint16_t glass = RGB(14, 10, 6), amber = RGB(255, 176, 64), dim = RGB(158, 104, 40), ghost = RGB(38, 26, 14),
                       hot = RGB(255, 92, 48);
+
+#if CONFIG_ETERE_EMBED
+enum { FIGURES_TOP = 30, NAME_TOP = 91, METER_TOP = 146, NOTICE_TOP = 44 };
+#else
+enum { FIGURES_TOP = 42, NAME_TOP = 110, METER_TOP = 164, NOTICE_TOP = 78 };
+#endif
 
 static uint16_t *page;
 
@@ -58,7 +65,7 @@ static void centred(const font_t *f, int middle, int y, const char *s, uint16_t 
 // Nine figures, 2000.000.00 at most: megahertz, kilohertz, tens of hertz. The unlit ones show through the glass.
 static void frequency(const radio_t *r)
 {
-    enum { FIGURES = 9, POINT = 9, TOP = 42 };
+    enum { FIGURES = 9, POINT = 9, TOP = FIGURES_TOP };
     const int left = (FACE_WIDTH - FIGURES * (FIGURE_WIDTH + 1) - 2 * POINT) / 2;
     int64_t left_over = r->hz / 10;
     int32_t worth = 10;
@@ -83,7 +90,7 @@ static void frequency(const radio_t *r)
 
 static void meter(const radio_t *r)
 {
-    enum { LEFT = 16, TOP = 164, BARS = 48, PITCH = 6 };
+    enum { LEFT = 16, TOP = METER_TOP, BARS = 48, PITCH = 6 };
     static const struct { int tenths; const char *name; } marks[] = {
         { 10, "1" }, { 30, "3" }, { 50, "5" }, { 70, "7" }, { 90, "9" }, { 110, "+20" }, { 130, "+40" }, { 150, "+60" } };
     // The scale of radio_s_tenths: S9 at 90, then ten decibels each ten up to +60.
@@ -99,6 +106,20 @@ static void meter(const radio_t *r)
     }
 }
 
+#if CONFIG_ETERE_EMBED
+// Over the meter, while the knob chooses.
+static void menu(const radio_t *r)
+{
+    static const char *const names[] = { "MODE", "SCAN", "NEXT", "SAVE", "", "FLIP" };
+    for (int i = 0; i < MENU_ENTRIES; ++i) {
+        const int x = 6 + i * 52;
+        const bool on = r->menu == i + 1;
+        box(x, 127, 48, 32, on ? amber : dim);
+        if (!on) box(x + 1, 128, 46, 30, glass);
+        centred(&small_font, x + 24, 133, i + 1 == MENU_POWER ? (r->power ? "OFF" : "ON") : names[i], on ? glass : amber);
+    }
+}
+#else
 static void keys(const radio_t *r)
 {
     static const char *const names[] = { "POWER", "MODE", "SCAN", "SAVE" };
@@ -110,12 +131,13 @@ static void keys(const radio_t *r)
         centred(&small_font, x + 36, 209, names[i], on ? glass : amber);
     }
 }
+#endif
 
 static void notice(const char *head, const char *first, const char *second)
 {
-    centred(&large_font, FACE_WIDTH / 2, 78, head, amber);
-    centred(&small_font, FACE_WIDTH / 2, 118, first, dim);
-    centred(&small_font, FACE_WIDTH / 2, 140, second, dim);
+    centred(&large_font, FACE_WIDTH / 2, NOTICE_TOP, head, amber);
+    centred(&small_font, FACE_WIDTH / 2, NOTICE_TOP + 40, first, dim);
+    centred(&small_font, FACE_WIDTH / 2, NOTICE_TOP + 62, second, dim);
 }
 
 void face_draw(uint16_t *pixels, const radio_t *r)
@@ -138,7 +160,12 @@ void face_draw(uint16_t *pixels, const radio_t *r)
     char name[sizeof r->receiver + 3];
     strcpy(name, r->receiver);
     for (size_t n = strlen(name); n > 1 && width(&small_font, name) > FACE_WIDTH - 24; --n) strcpy(name + n - 1, "...");
-    centred(&small_font, FACE_WIDTH / 2, 110, name, dim);
+    centred(&small_font, FACE_WIDTH / 2, NAME_TOP, name, dim);
+#if CONFIG_ETERE_EMBED
+    if (r->menu) menu(r);
+    else meter(r);
+#else
     meter(r);
     keys(r);
+#endif
 }

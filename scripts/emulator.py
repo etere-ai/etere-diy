@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The whole chain without hardware: the firmware in QEMU, etere-diy on its serial line, a make-believe Etere.AI.
 
-    scripts/emulator.py knob|dial|sdr [picture.png]
+    scripts/emulator.py knob|dial|embed|sdr [picture.png]
     scripts/emulator.py knob|dial --etere [picture.png]     with the Etere.AI that is open on this Mac, put back as it was
     scripts/emulator.py sdr --hold                          stays on, for a program that wants to listen; Ctrl+C ends it
 
@@ -29,7 +29,7 @@ MODEL = sys.argv[1]
 OPTIONS = {a for a in sys.argv[2:] if a.startswith("--")}
 PICTURE = next((a for a in sys.argv[2:] if not a.startswith("--")), None)
 REAL = Path.home() / "Library/Containers/com.andreapiani.etere/Data/etere.sock"
-CHIP, CPU = {"knob": ("esp32c3", "riscv32"), "dial": ("esp32s3", "xtensa"), "sdr": ("esp32s3", "xtensa")}[MODEL]
+CHIP, CPU = {"knob": ("esp32c3", "riscv32"), "dial": ("esp32s3", "xtensa"), "embed": ("esp32s3", "xtensa"), "sdr": ("esp32s3", "xtensa")}[MODEL]
 running = []
 
 
@@ -91,7 +91,7 @@ class Wire(threading.Thread):
     def __init__(self, chip, port):
         super().__init__(daemon=True)
         self.chip, self.door = chip, socket.create_server(("127.0.0.1", port))
-        self.heard = []
+        self.heard, self.low = [], False
 
     def run(self):
         mac, _ = self.door.accept()
@@ -115,13 +115,23 @@ class Wire(threading.Thread):
     def turn(self, clicks, pause=0.03):
         path = [(0, 1), (0, 0), (1, 0), (1, 1)] if clicks > 0 else [(1, 0), (0, 0), (0, 1), (1, 1)]
         for _ in range(abs(clicks)):
-            self.move(*(f"!E {a} {b}" for a, b in path), pause=pause)
+            # The T-Embed clicks at half way too: with both contacts closed, then open, and so on.
+            steps = path if MODEL != "embed" else path[2:] if self.low else path[:2]
+            self.low = not self.low
+            self.move(*(f"!E {a} {b}" for a, b in steps), pause=pause)
 
     def press(self, key, seconds=0.12):
         self.move(f"!K {key} 1")
         time.sleep(seconds)
         self.move(f"!K {key} 0")
         time.sleep(0.12)
+
+
+def choose(entry):
+    """The T-Embed's row of keys: MODE 0, SCAN 1, NEXT 2, SAVE 3, power 4, FLIP 5."""
+    wire.press(0, 0.8)
+    wire.turn(entry)
+    wire.press(0)
 
 
 def etere(route):
@@ -227,7 +237,7 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
             except OSError:
                 time.sleep(0.05)
         glass = Glass()
-        if MODEL == "dial":
+        if MODEL in ("dial", "embed"):
             glass.start()
         if "--etere" not in OPTIONS:
             app = names["etere"] = start(["node", HERE / "scripts/fake-etere.mjs", tmp + "/etere.sock"])
@@ -267,6 +277,28 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         wire.press(0)
         wire.turn(2)
         print("ok ", "pushed four times, the step is 100 Hz:", wait(app, r"^/tune\?khz=14072\.2$"))
+        if MODEL == "embed":
+            choose(1)
+            print("ok ", "from the row under the knob:", wait(app, r"^/scan\?do=start$"))
+            time.sleep(1)
+            choose(1)
+            print("ok ", wait(app, r"^/scan\?do=stop$"))
+            choose(0)
+            print("ok ", wait(app, r"^/call\?tool=set_mode&mode=lsb$"))
+            time.sleep(1)
+            picture()
+            wire.press(0, 0.8)
+            time.sleep(0.5)
+            wire.turn(1)
+            time.sleep(1)
+            print("ok ", "held, the row closes and the knob tunes again:", wait(app, r"^/tune\?khz="))
+            choose(4)
+            print("ok ", wait(app, r"^/power\?on=0$"))
+            app.kill()
+            wait(mac, "does not answer")
+            assert chip.poll() is None, "QEMU has stopped"
+            print("embed: ok")
+            sys.exit()
         power, scan = (1, 3) if MODEL == "dial" else (2, 1)
         wire.press(scan)
         print("ok ", wait(app, r"^/scan\?do=start$"))

@@ -9,6 +9,12 @@ menu "Etere DIY"
         default y if IDF_TARGET_ESP32S3
         help
             ESP32-S3 with a 320x240 ILI9341. Off: the Knob, no display.
+    config ETERE_EMBED
+        bool "LILYGO T-Embed"
+        depends on ETERE_DIAL
+        default n
+        help
+            The Dial on a T-Embed: 320x170 ST7789, one knob and no other keys.
     config ETERE_EMULATED
         bool "Runs in QEMU"
         default n

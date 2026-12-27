@@ -18,6 +18,8 @@ typedef struct {
     int64_t heard_us;  // last line from the Mac
     int64_t turned_us; // last turn of the knob
     uint8_t step;
+    uint8_t menu;      // menu.h, on the T-Embed only
+    int64_t menu_us;   // last touched
 } radio_t;
 
 void radio_start(radio_t *r);
