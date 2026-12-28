@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Build, then turn the knob in QEMU
+      - name: Build, then turn the knob in QEMU and in esp32sim
         shell: bash
         run: |
           . $IDF_PATH/export.sh
@@ -29,5 +29,6 @@ jobs:
           scripts/build.sh ${{ matrix.model }} --emulated
           python scripts/emulator.py ${{ matrix.model }}
           scripts/build.sh ${{ matrix.model }}
+          python scripts/board.py ${{ matrix.model }}
       - uses: actions/upload-artifact@v4
         with: { name: "etere-${{ matrix.model }}", path: dist/ }

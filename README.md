@@ -62,7 +62,10 @@ The SDR has its [schematic](hardware/sdr/schematic.svg) and no board yet. The T-
 - The wiring drawings are made from the netlists, and a script compares these with the firmware's pins.
 - The circuit boards of the Knob and the Dial are drawn from the same netlists and pass KiCad's rule check. Nobody has ordered one.
 - The photos are renders (`hardware/render.py`), made from the printed cases, the circuit boards and the emulator's display.
-- Real boards, cables, printed cases and the USB port itself: not tried. The emulator does not have that USB port.
+- The firmware written on the real boards, not a build of its own, also runs in [esp32sim](https://github.com/mikroverk/esp32sim)
+  (`scripts/board.py`): knob and keys as levels on the pins, the chip's USB port, and the Dial's ILI9341 wired as in its schematic. With
+  one wire of the display moved, the picture goes. The displays of the T-Embed and of the Rotary are not in esp32sim 0.5.0.
+- Real boards, cables and printed cases: not tried.
 
 If you build one, [tell us](https://github.com/etere-ai/etere-diy/issues) how it went. The first ones go on this page.
 
@@ -101,6 +104,7 @@ The Mac program has no dependencies. It talks to Etere.AI on this Mac only, and 
 - `mac/`: the program on the Mac, plain JavaScript.
 - `docs/protocol.md`: the lines that travel on the cable. Any board that speaks them works, an Arduino too.
 - `docs/pins.md`: one table of pins for the firmware and the schematics.
+- `scripts/board.py knob|dial|embed|rotary|sdr`, after `scripts/build.sh`: the real firmware, turned and pressed without a board.
 - `scripts/test.sh` needs a C compiler and Node. `python3 hardware/draw.py` checks the netlists and draws them again.
 - `hardware/pcb.py` makes the circuit boards again, with the Python inside KiCad 10. `hardware/render.py` takes the photos, with Blender 5.
 
