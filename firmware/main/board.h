@@ -16,6 +16,23 @@
 #define PIN_LCD_DC 13
 #define PIN_LCD_RESET 9
 #define PIN_LCD_LIGHT 15
+#elif CONFIG_ETERE_ROTARY
+// Elecrow CrowPanel 1.28" Rotary: the knob is the ring round the display.
+#define MODEL "rotary"
+#define PIN_POWER 1   // feeds the display
+#define PIN_POWER_2 2 // the maker keeps this one on too
+#define PIN_ENC_A 45
+#define PIN_ENC_B 42
+#define PIN_ENC_PUSH 41
+#define PIN_KEYS { }
+#define PIN_LCD_SCK 10
+#define PIN_LCD_MOSI 11
+#define PIN_LCD_CS 9
+#define PIN_LCD_DC 3
+#define PIN_LCD_RESET 14
+#define PIN_LCD_LIGHT 46
+#define PIN_TXD 43 // the serial line on the programming socket
+#define PIN_RXD 44
 #elif CONFIG_ETERE_DIAL
 #define MODEL "dial"
 #define PIN_ENC_A 4

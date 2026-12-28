@@ -1,4 +1,4 @@
-// The T-Embed has no keys beside the knob: held down it opens a row of them, the knob chooses, a push does it.
+// The T-Embed and the CrowPanel Rotary have no keys beside the knob: held down it opens a row of them, the knob chooses, a push does it.
 // No hardware in here.
 #pragma once
 #include "radio.h"

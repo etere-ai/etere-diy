@@ -25,6 +25,7 @@ const { values: options } = parseArgs({ options: { port: { type: 'string' }, lis
 if (options.help) {
   console.log(`etere-diy [--port /dev/cu.usbmodem...] [--listen 5555] [--swap] [--verbose]
 Connects an Etere Knob, Dial or SDR to Etere.AI on this Mac.
+  --port    only this port. Needed for a board behind a USB to serial adapter (cu.usbserial..., cu.wchusbserial...)
   --listen  the SDR's port, for Etere.AI's "my receivers"
   --swap    the SDR has I and Q the other way round: stations are mirrored`);
   process.exit(0);
@@ -228,6 +229,8 @@ async function connect(port) {
   }
 }
 
+// An adapter may have a transceiver behind it, and opening its port can key the transmitter: those are named, never tried.
+const adapters = () => readdirSync('/dev').filter((n) => /^cu\.(usbserial|wchusbserial|SLAB)/.test(n));
 const ports = () => (options.port ? [options.port] : readdirSync('/dev').filter((n) => n.startsWith('cu.usbmodem')).map((n) => `/dev/${n}`));
 
 const resting = new Map();
@@ -251,6 +254,7 @@ while (true) {
   }
   if (!used && !waiting) {
     say('Waiting for a Knob, a Dial or an SDR on USB');
+    if (!options.port) for (const n of adapters()) say(`If your build is behind this adapter: --port /dev/${n}`);
     waiting = true;
   }
   await sleep(1000);

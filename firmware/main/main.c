@@ -12,17 +12,17 @@
 #if CONFIG_ETERE_DIAL
 #include "screen.h"
 #endif
-#if CONFIG_ETERE_EMBED
+#if CONFIG_ETERE_ONE_KNOB
 #include "menu.h"
 #endif
 
 static radio_t radio;
 
 // What each key does, pressed and held. The encoder's own push changes the step.
-#if !CONFIG_ETERE_EMBED
+#if !CONFIG_ETERE_ONE_KNOB
 typedef struct { const char *press, *hold; } action_t;
 #endif
-#if CONFIG_ETERE_EMBED
+#if CONFIG_ETERE_ONE_KNOB
 static const char *const actions[] = { [MENU_MODE] = "mode", [MENU_SCAN] = "scan", [MENU_NEXT] = "next", [MENU_SAVE] = "save", [MENU_POWER] = "power" };
 #elif CONFIG_ETERE_DIAL
 static const action_t keys[] = { { "power", NULL }, { "mode", NULL }, { "scan", "next" }, { "save", NULL } };
@@ -55,7 +55,7 @@ static void light(int64_t now)
 
 static void hello(void) { link_print("H 1 %s %s", MODEL, esp_app_get_description()->version); }
 
-#if CONFIG_ETERE_EMBED
+#if CONFIG_ETERE_ONE_KNOB
 static void choose(const control_t *c)
 {
     if (c->clicks) return menu_turn(&radio, c->clicks, c->at_us);
@@ -68,13 +68,13 @@ static void choose(const control_t *c)
 
 static void obey(const control_t *c, spin_t *spin)
 {
-#if CONFIG_ETERE_EMBED
+#if CONFIG_ETERE_ONE_KNOB
     if (radio.menu) return choose(c);
 #endif
     if (c->clicks) {
         const int32_t hz = radio_turn(&radio, c->clicks * spin_gain(spin, c->at_us), c->at_us);
         if (hz) link_print("T %ld", (long)hz);
-#if CONFIG_ETERE_EMBED
+#if CONFIG_ETERE_ONE_KNOB
     } else if (c->press == PRESS_LONG) {
         if (radio.app) menu_open(&radio, c->at_us);
 #elif CONFIG_ETERE_DIAL
@@ -87,7 +87,7 @@ static void obey(const control_t *c, spin_t *spin)
         told.winks = radio.step + 1;
         told.from_us = c->at_us;
 #endif
-#if !CONFIG_ETERE_EMBED
+#if !CONFIG_ETERE_ONE_KNOB
     } else {
         const action_t *k = &keys[c->key - 1];
         const char *action = c->press == PRESS_LONG && k->hold ? k->hold : k->press;
@@ -122,7 +122,7 @@ void app_main(void)
         }
         const int64_t now = esp_timer_get_time();
         radio_tick(&radio, now);
-#if CONFIG_ETERE_EMBED
+#if CONFIG_ETERE_ONE_KNOB
         menu_tick(&radio, now);
 #endif
 #if CONFIG_ETERE_DIAL

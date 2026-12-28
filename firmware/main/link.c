@@ -1,6 +1,7 @@
 #include "link.h"
 #include "radio.h"
 #include "sdkconfig.h"
+#include "board.h"
 #include "freertos/FreeRTOS.h"
 #ifndef CONFIG_ETERE_SDR
 #define CONFIG_ETERE_SDR 0
@@ -8,9 +9,10 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#if CONFIG_ETERE_EMULATED
+#if CONFIG_ETERE_EMULATED || CONFIG_ETERE_ROTARY
 #include "driver/uart.h"
-#else
+#endif
+#if !CONFIG_ETERE_EMULATED
 #include "driver/usb_serial_jtag.h"
 #endif
 
@@ -18,6 +20,10 @@ static int read_byte(char *c, int wait_ms)
 {
 #if CONFIG_ETERE_EMULATED
     return uart_read_bytes(UART_NUM_0, c, 1, pdMS_TO_TICKS(wait_ms));
+#elif CONFIG_ETERE_ROTARY
+    // The CrowPanel's sockets carry both the chip's USB and its serial line: the Mac may be on either.
+    const int read = uart_read_bytes(UART_NUM_0, c, 1, 0);
+    return read == 1 ? 1 : usb_serial_jtag_read_bytes(c, 1, pdMS_TO_TICKS(wait_ms));
 #else
     return usb_serial_jtag_read_bytes(c, 1, pdMS_TO_TICKS(wait_ms));
 #endif
@@ -25,16 +31,20 @@ static int read_byte(char *c, int wait_ms)
 
 void link_start(void)
 {
-#if CONFIG_ETERE_EMULATED
+#if CONFIG_ETERE_EMULATED || CONFIG_ETERE_ROTARY
     const uart_config_t line = {
         .baud_rate = 115200, .data_bits = UART_DATA_8_BITS, .parity = UART_PARITY_DISABLE,
         .stop_bits = UART_STOP_BITS_1, .source_clk = UART_SCLK_DEFAULT,
     };
     ESP_ERROR_CHECK(uart_driver_install(UART_NUM_0, 1024, 0, 0, NULL, 0));
     ESP_ERROR_CHECK(uart_param_config(UART_NUM_0, &line));
-#else
-    usb_serial_jtag_driver_config_t line = { .rx_buffer_size = 1024, .tx_buffer_size = CONFIG_ETERE_SDR ? 16384 : 1024 };
-    ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&line));
+#if CONFIG_ETERE_ROTARY
+    ESP_ERROR_CHECK(uart_set_pin(UART_NUM_0, PIN_TXD, PIN_RXD, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
+#endif
+#endif
+#if !CONFIG_ETERE_EMULATED
+    usb_serial_jtag_driver_config_t usb = { .rx_buffer_size = 1024, .tx_buffer_size = CONFIG_ETERE_SDR ? 16384 : 1024 };
+    ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
 #endif
 }
 
@@ -76,6 +86,10 @@ void link_print(const char *format, ...)
 #if CONFIG_ETERE_EMULATED
     uart_write_bytes(UART_NUM_0, line, n);
 #else
+#if CONFIG_ETERE_ROTARY
+    uart_write_bytes(UART_NUM_0, line, n);
+    if (!usb_serial_jtag_is_connected()) return;
+#endif
     // With no Mac on the cable nobody empties the buffer: better a lost line than a stuck knob.
     usb_serial_jtag_write_bytes(line, n, pdMS_TO_TICKS(20));
 #endif

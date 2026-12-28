@@ -20,7 +20,7 @@ the radio is Etere.AI, on the Mac. The **T-Embed CC1101** is another board with 
 From [the page](https://etereai.com/hardware/diy/#write), or by hand:
 
 ```sh
-esptool.py --chip esp32s3 write_flash 0 etere-embed-0.2.0.bin
+esptool.py --chip esp32s3 write_flash 0 etere-embed-0.3.0.bin
 ```
 
 This takes the place of the firmware on the board, ATS-Mini's included. To go back, write that one again from

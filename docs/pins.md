@@ -40,6 +40,23 @@ Wired by the maker, first T-Embed only (not the CC1101 one).
 | GPIO15 | Display light |
 | GPIO2, 1, 0 | Encoder A, B, push |
 
+## Dial on an Elecrow CrowPanel 1.28 inch Rotary
+
+Wired by the maker.
+
+| Pin | Goes to |
+|---|---|
+| GPIO1 | Power of the display, on when high |
+| GPIO2 | Power of the I2C and serial sockets, kept on as the maker does |
+| GPIO10, 11 | Display SCK, MOSI |
+| GPIO9, 3, 14 | Display CS, DC, RESET |
+| GPIO46 | Display light |
+| GPIO45, 42, 41 | Encoder A, B, push |
+| GPIO19, 20 | USB, on the 4-pin and the 12-pin socket |
+| GPIO43, 44 | Serial, 115200, on its own socket and on the 12-pin one |
+
+Not used: the touch panel (GPIO5, 6, 7, 13), the five coloured LEDs (GPIO48).
+
 ## Notes on the DevKitC-1
 
 Keys and encoder close to GND, with the chip's own pull-ups. Free: GPIO1, 2, 8, 18, 21, 39 to 42.

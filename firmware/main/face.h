@@ -6,10 +6,14 @@
 #include "sdkconfig.h"
 #endif
 
+#if CONFIG_ETERE_ROTARY
+#define FACE_WIDTH 240
+#define FACE_HEIGHT 240
+#elif CONFIG_ETERE_EMBED
 #define FACE_WIDTH 320
-#if CONFIG_ETERE_EMBED
 #define FACE_HEIGHT 170
 #else
+#define FACE_WIDTH 320
 #define FACE_HEIGHT 240
 #endif
 

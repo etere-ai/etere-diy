@@ -15,6 +15,15 @@ menu "Etere DIY"
         default n
         help
             The Dial on a T-Embed: 320x170 ST7789, one knob and no other keys.
+    config ETERE_ROTARY
+        bool "Elecrow CrowPanel 1.28 Rotary"
+        depends on ETERE_DIAL && !ETERE_EMBED
+        default n
+        help
+            The Dial on a CrowPanel Rotary: round 240x240 GC9A01, the knob round it and no other keys.
+    config ETERE_ONE_KNOB
+        bool
+        default y if ETERE_EMBED || ETERE_ROTARY
     config ETERE_EMULATED
         bool "Runs in QEMU"
         default n

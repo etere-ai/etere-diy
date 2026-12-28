@@ -13,7 +13,9 @@
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
 #include "esp_attr.h"
-#if CONFIG_ETERE_EMBED
+#if CONFIG_ETERE_ROTARY
+#include "esp_lcd_gc9a01.h"
+#elif CONFIG_ETERE_EMBED
 #include "esp_lcd_panel_vendor.h"
 #else
 #include "esp_lcd_ili9341.h"
@@ -51,11 +53,14 @@ enum { STRIP = FACE_HEIGHT / 10 };
 static DMA_ATTR uint16_t strip[FACE_WIDTH * STRIP];
 static SemaphoreHandle_t sent;
 
-// The two ways up. The ST7789's glass is mounted the other way across.
+// The two ways up. The ST7789's glass is mounted the other way across. The GC9A01 has its sources the other way round
+// until its register B6 is written, which Espressif's driver does not do: mirrored here instead.
 static void face_up(void)
 {
 #if CONFIG_ETERE_EMBED
     ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, turned, !turned));
+#elif CONFIG_ETERE_ROTARY
+    ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, !turned, turned));
 #else
     ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, turned, turned));
 #endif
@@ -72,9 +77,13 @@ static bool strip_sent(esp_lcd_panel_io_handle_t io, esp_lcd_panel_io_event_data
 static void open_panel(void)
 {
     sent = xSemaphoreCreateBinary();
-#if CONFIG_ETERE_EMBED
+#if CONFIG_ETERE_ONE_KNOB
     ESP_ERROR_CHECK(gpio_set_direction(PIN_POWER, GPIO_MODE_OUTPUT));
     ESP_ERROR_CHECK(gpio_set_level(PIN_POWER, 1));
+#ifdef PIN_POWER_2
+    ESP_ERROR_CHECK(gpio_set_direction(PIN_POWER_2, GPIO_MODE_OUTPUT));
+    ESP_ERROR_CHECK(gpio_set_level(PIN_POWER_2, 1));
+#endif
     vTaskDelay(pdMS_TO_TICKS(20));
 #endif
     ESP_ERROR_CHECK(gpio_set_direction(PIN_LCD_LIGHT, GPIO_MODE_OUTPUT));
@@ -84,9 +93,13 @@ static void open_panel(void)
         .quadwp_io_num = -1, .quadhd_io_num = -1, .max_transfer_sz = sizeof strip,
     };
     ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_CH_AUTO));
-    // 20 MHz: jumper wires on a breadboard do not carry much more.
+#if CONFIG_ETERE_ROTARY
+    enum { CLOCK_MHZ = 40 };
+#else
+    enum { CLOCK_MHZ = 20 }; // jumper wires on a breadboard do not carry much more
+#endif
     const esp_lcd_panel_io_spi_config_t line = {
-        .cs_gpio_num = PIN_LCD_CS, .dc_gpio_num = PIN_LCD_DC, .pclk_hz = 20 * 1000 * 1000, .spi_mode = 0,
+        .cs_gpio_num = PIN_LCD_CS, .dc_gpio_num = PIN_LCD_DC, .pclk_hz = CLOCK_MHZ * 1000 * 1000, .spi_mode = 0,
         .trans_queue_depth = 4, .lcd_cmd_bits = 8, .lcd_param_bits = 8, .on_color_trans_done = strip_sent,
     };
     esp_lcd_panel_io_handle_t io;
@@ -98,17 +111,23 @@ static void open_panel(void)
         .reset_gpio_num = PIN_LCD_RESET, .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_BGR, .bits_per_pixel = 16,
 #endif
     };
-#if CONFIG_ETERE_EMBED
+#if CONFIG_ETERE_ROTARY
+    ESP_ERROR_CHECK(esp_lcd_new_panel_gc9a01(io, &c, &panel));
+#elif CONFIG_ETERE_EMBED
     ESP_ERROR_CHECK(esp_lcd_new_panel_st7789(io, &c, &panel));
 #else
     ESP_ERROR_CHECK(esp_lcd_new_panel_ili9341(io, &c, &panel));
 #endif
     ESP_ERROR_CHECK(esp_lcd_panel_reset(panel));
     ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
+#if !CONFIG_ETERE_ROTARY
     ESP_ERROR_CHECK(esp_lcd_panel_swap_xy(panel, true));
+#endif
 #if CONFIG_ETERE_EMBED
     // 170 lines in the middle of the 240 the chip can drive.
     ESP_ERROR_CHECK(esp_lcd_panel_set_gap(panel, 0, 35));
+#endif
+#if CONFIG_ETERE_ONE_KNOB
     ESP_ERROR_CHECK(esp_lcd_panel_invert_color(panel, true));
 #endif
     face_up();

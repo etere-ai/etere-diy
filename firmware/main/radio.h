@@ -18,7 +18,7 @@ typedef struct {
     int64_t heard_us;  // last line from the Mac
     int64_t turned_us; // last turn of the knob
     uint8_t step;
-    uint8_t menu;      // menu.h, on the T-Embed only
+    uint8_t menu;      // menu.h, where the knob is the only key
     int64_t menu_us;   // last touched
 } radio_t;
 
