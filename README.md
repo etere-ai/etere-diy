@@ -1,17 +1,47 @@
-# Etere DIY
+<p align="center"><a href="https://etereai.com/hardware/diy/"><img src="docs/banner.jpg" alt="Build your own radio controls: ESP32 knobs, displays and a shortwave receiver for the Mac"></a></p>
+
+<h1 align="center">Etere DIY</h1>
+
+<p align="center">
+<a href="https://github.com/etere-ai/etere-diy/actions/workflows/test.yml"><img src="https://github.com/etere-ai/etere-diy/actions/workflows/test.yml/badge.svg" alt="tests"></a>
+<a href="https://github.com/etere-ai/etere-diy/releases"><img src="https://img.shields.io/github/v/release/etere-ai/etere-diy?label=firmware" alt="firmware release"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-e58a2e" alt="code under the MIT licence"></a>
+<a href="hardware/LICENSE"><img src="https://img.shields.io/badge/hardware-CERN--OHL--P-e58a2e" alt="hardware under CERN-OHL-P"></a>
+<img src="https://img.shields.io/badge/status-simulated-b8361f" alt="simulated, not built yet">
+</p>
+
+<p align="center">
+<a href="https://etereai.com/hardware/diy/#write"><b>Write the firmware from the browser</b></a> ·
+<a href="#the-circuit-boards">Circuit boards</a> ·
+<a href="#build-and-connect">Build and connect</a> ·
+<a href="#what-is-proven-and-what-is-not">What is proven</a> ·
+<a href="https://etereai.com/hardware/diy/">Website</a>
+</p>
 
 Radio controls you build yourself for [Etere.AI](https://etereai.com) on the Mac: cheap ESP32 boards, a few wires, a printed case.
-Schematics, firmware, cases and the Mac program are all here, all open source.
+Schematics, circuit boards, firmware, cases and the Mac program are all here, all open source. The pictures are renders made from
+these files: nobody has built one yet.
 
-![Etere Dial](hardware/dial/photo.jpg)
+## The five builds
 
-| | | Parts |
-|---|---|---|
-| [**Etere Knob**](hardware/knob) | A real tuning knob and two keys. No display | ESP32-C3 SuperMini, one encoder, two buttons |
-| [**Etere Dial**](hardware/dial) | The same with a 2.8 inch display: frequency, mode, receiver, S meter, and four keys | ESP32-S3-DevKitC-1, ILI9341 display, one encoder, four buttons |
-| [**Etere Dial on a T-Embed**](hardware/embed) | The Dial with nothing to solder or print: display and knob are on the board already | LILYGO T-Embed (the first one, not the CC1101) |
-| [**Etere Dial on a CrowPanel Rotary**](hardware/rotary) | The Dial as one round knob: the ring turns, the display is inside it. Nothing to solder or print | Elecrow CrowPanel 1.28 inch HMI ESP32 Rotary Display |
-| [**Etere SDR**](hardware/sdr) | A shortwave receiver, 0.5 to 30 MHz, that Etere.AI listens to through the Mac | ESP32-S3-DevKitC-1, Si5351, detector, op-amp, ADC. For those who already solder |
+| | |
+|---|---|
+| <a href="hardware/knob"><img src="hardware/knob/photo.jpg" width="420" alt="Etere Knob: a black case with a large orange knob and two keys"></a> | **[Etere Knob](hardware/knob)**<br>A real tuning knob and two keys. No display.<br><br>*Parts:* ESP32-C3 SuperMini, one encoder, two buttons |
+| <a href="hardware/dial"><img src="hardware/dial/photo.jpg" width="420" alt="Etere Dial: a case with a display, four keys and an orange knob"></a> | **[Etere Dial](hardware/dial)**<br>The same with a 2.8 inch display: frequency, mode, receiver, S meter, and four keys.<br><br>*Parts:* ESP32-S3-DevKitC-1, ILI9341 display, one encoder, four buttons |
+| <a href="hardware/embed"><img src="hardware/embed/photo.jpg" width="420" alt="LILYGO T-Embed with the frequency on its display"></a> | **[Etere Dial on a T-Embed](hardware/embed)**<br>The Dial with nothing to solder or print: display and knob are on the board already.<br><br>*Parts:* LILYGO T-Embed (the first one, not the CC1101) |
+| <a href="hardware/rotary"><img src="hardware/rotary/photo.jpg" width="420" alt="CrowPanel Rotary: a metal knob with the frequency on its round display"></a> | **[Etere Dial on a CrowPanel Rotary](hardware/rotary)**<br>The Dial as one round knob: the ring turns, the display is inside it. Nothing to solder or print.<br><br>*Parts:* Elecrow CrowPanel 1.28 inch HMI ESP32 Rotary Display |
+| <a href="hardware/sdr"><img src="hardware/sdr/photo.jpg" width="420" alt="Etere SDR: a flat black case with the aerial socket"></a> | **[Etere SDR](hardware/sdr)**<br>A shortwave receiver, 0.5 to 30 MHz, that Etere.AI listens to through the Mac. For those who already solder.<br><br>*Parts:* ESP32-S3-DevKitC-1, Si5351, detector, op-amp, ADC |
+
+## The circuit boards
+
+For the Knob and the Dial, in place of the loose wires. Drawn in KiCad 10 from the same list of connections as the firmware.
+
+| Knob, 50 x 40 mm | Dial, 37 x 58 mm |
+|---|---|
+| <img src="hardware/knob/pcb/board.jpg" width="420" alt="Circuit board of the Knob, front and back"> | <img src="hardware/dial/pcb/board.jpg" width="420" alt="Circuit board of the Dial, front and back"> |
+| [Gerber files](hardware/knob/pcb/etere-knob-gerber.zip), [KiCad](hardware/knob/pcb/etere-knob.kicad_pcb), [wiring](hardware/knob/wiring.svg) | [Gerber files](hardware/dial/pcb/etere-dial-gerber.zip), [KiCad](hardware/dial/pcb/etere-dial.kicad_pcb), [wiring](hardware/dial/wiring.svg) |
+
+The SDR has its [schematic](hardware/sdr/schematic.svg) and no board yet. The T-Embed and the CrowPanel are boards already.
 
 ![The Dial's display, from the emulator](docs/dial.png)
 
