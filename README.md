@@ -3,6 +3,8 @@
 Radio controls you build yourself for [Etere.AI](https://etereai.com) on the Mac: cheap ESP32 boards, a few wires, a printed case.
 Schematics, firmware, cases and the Mac program are all here, all open source.
 
+![Etere Dial](hardware/dial/photo.jpg)
+
 | | | Parts |
 |---|---|---|
 | [**Etere Knob**](hardware/knob) | A real tuning knob and two keys. No display | ESP32-C3 SuperMini, one encoder, two buttons |
@@ -28,6 +30,8 @@ Schematics, firmware, cases and the Mac program are all here, all open source.
   station of its own in place of the aerial, and the Mac program finds that station where it should be.
   Etere.AI's own receiver code recognises the SDR by its address and plays the station at the right pitch in AM and USB.
 - The wiring drawings are made from the netlists, and a script compares these with the firmware's pins.
+- The circuit boards of the Knob and the Dial are drawn from the same netlists and pass KiCad's rule check. Nobody has ordered one.
+- The photos are renders (`hardware/render.py`), made from the printed cases, the circuit boards and the emulator's display.
 - Real boards, cables, printed cases and the USB port itself: not tried. The emulator does not have that USB port.
 
 If you build one, [tell us](https://github.com/etere-ai/etere-diy/issues) how it went. The first ones go on this page.
@@ -68,6 +72,7 @@ The Mac program has no dependencies. It talks to Etere.AI on this Mac only, and 
 - `docs/protocol.md`: the lines that travel on the cable. Any board that speaks them works, an Arduino too.
 - `docs/pins.md`: one table of pins for the firmware and the schematics.
 - `scripts/test.sh` needs a C compiler and Node. `python3 hardware/draw.py` checks the netlists and draws them again.
+- `hardware/pcb.py` makes the circuit boards again, with the Python inside KiCad 10. `hardware/render.py` takes the photos, with Blender 5.
 
 ## Licence
 

@@ -4,6 +4,8 @@ The Dial as one round knob: the [CrowPanel Rotary](https://www.elecrow.com/crowp
 is an ESP32-S3 with a round colour display and a metal ring that turns and pushes. Write the firmware, plug in the cable.
 **Simulated, not tried on a real one yet**: see [what is proven](../../README.md#what-is-proven-and-what-is-not).
 
+![Rendered, not a photo](photo.jpg)
+
 ![The display, tuning and with the row of keys open](../../docs/rotary.png)
 
 - Ring, turned: tunes. Slowly one step a click, faster the more you spin it. Pushed: next step, the red line under the figures shows which.

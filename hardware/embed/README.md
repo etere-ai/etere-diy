@@ -4,6 +4,8 @@ The Dial with nothing to build: the [T-Embed](https://www.lilygo.cc/products/t-e
 and a knob that is also a key. Write the firmware, plug in the cable. **Simulated, not tried on a real one yet**: see
 [what is proven](../../README.md#what-is-proven-and-what-is-not).
 
+![Rendered, not a photo](photo.jpg)
+
 ![The display, tuning and with the row of keys open](../../docs/embed.png)
 
 - Knob, turned: tunes. Slowly one step a click, faster the more you spin it. Pushed: next step, the red line under the figures shows which.

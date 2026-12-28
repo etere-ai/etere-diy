@@ -291,6 +291,11 @@ if __name__ == "__main__":
         else:
             board = block(x - bw / 2, x + bw / 2, y - bl / 2, y + bl / 2, d - 7.6 - 17, d - 6)
         seated = made["back"][0].mirror([0, 0, 1]).translate([0, 0, d + PLATE])
+        # The printed circuit of pcb.py with what stands on it: on the encoder's pins, or on the ESP32 board's.
+        if name == "knob":
+            inside += [block(23, 73, 17, 57, 9.5, 11.2) - block(36, 50, 30, 44, 9, 12), block(64, 73, 17, 57, 11.2, 26)]
+        else:
+            inside += [block(113.3, 171.3, 44.1, 81.1, 31.2, 32.9)]
         if "display" in b:
             dx, dy = b["display"]
             inside.append(block(dx, dx + 86, dy, dy + 50, FRONT + 4.2, FRONT + 9))

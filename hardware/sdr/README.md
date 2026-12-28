@@ -3,6 +3,8 @@
 A shortwave receiver, 0.5 to 30 MHz, that sends a slice of the band to the Mac over USB. **It works in simulation. Nobody has built it
 yet**, so this is a design to try on a bench, not a kit: two chips are surface mount and one clock runs at up to 120 MHz.
 
+![Rendered, not a photo](photo.jpg)
+
 ![Schematic](schematic.svg)
 
 The aerial goes through a low-pass to a detector: four switches that open one after the other, once for each wave of the wanted station.
