@@ -37,6 +37,7 @@ export function deck(words, { board, say }) {
     for (let i = 0; i <= 6; i++) {
       const at = left + (w - left - 8) * i / 6;
       g.fillStyle = '#ffffff14'; g.fillRect(at, 0, 1, h - 16);
+      if (i % 2 && (w - left - 8) / 6 < 72) continue; // two times side by side would touch
       g.fillStyle = '#8d8a82'; g.textAlign = i === 6 ? 'right' : 'center'; g.fillText(`${((i / 6 - 1) * WINDOW / 1e6).toFixed(0)} ms`, at, h - 3);
     }
     g.textAlign = 'left';
