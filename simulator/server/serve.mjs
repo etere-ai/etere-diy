@@ -14,7 +14,7 @@ const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', mjs: 'text/ja
 const VERSION = readFileSync(path.join(ROOT, 'firmware/VERSION'), 'utf8').trim();
 // How to start this very copy from a terminal or from an AI's settings: the app says it itself, npx keeps its copy where nobody should point.
 const CLI = path.join(PAGE, 'server/cli.mjs');
-const COMMAND = process.env.ETERE_SIMULATOR ? [process.env.ETERE_SIMULATOR] : CLI.includes('node_modules') ? ['npx', '-y', 'https://etereai.com/simulator.tgz'] : ['node', CLI];
+const COMMAND = process.env.ETERE_SIMULATOR ? [process.env.ETERE_SIMULATOR] : CLI.includes('node_modules') ? ['npx', '-y', '--allow-remote=root', 'https://etereai.com/simulator.tgz'] : ['node', CLI];
 const RELEASE = `https://github.com/etere-ai/etere-diy/releases/download/v${VERSION}`;
 
 /** The radios and their doors. */

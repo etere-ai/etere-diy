@@ -42,11 +42,11 @@ A bench for people who write firmware and radio programs, on the Mac and in the 
 | Try it now, nothing to install | [etereai.com/esp32-simulator](https://etereai.com/esp32-simulator/) |
 | Mac app, Apple silicon | [Etere-Hardware-Simulator-arm64.dmg](https://github.com/etere-ai/etere-diy/releases/latest/download/Etere-Hardware-Simulator-arm64.dmg) |
 | Mac app, Intel | [Etere-Hardware-Simulator-intel.dmg](https://github.com/etere-ai/etere-diy/releases/latest/download/Etere-Hardware-Simulator-intel.dmg) |
-| Any computer with Node 22 | `npx https://etereai.com/simulator.tgz` |
+| Any computer with Node 22 | `npx --allow-remote=root https://etereai.com/simulator.tgz` |
 | From the source | `git clone https://github.com/etere-ai/etere-diy && node etere-diy/simulator/server/cli.mjs` |
 
 ```sh
-npm install -g https://etereai.com/simulator.tgz         # once; the Mac app has the same command in its menu
+npm install -g --allow-remote=root https://etereai.com/simulator.tgz         # once; the Mac app has the same command in its menu
 etere-simulator                                          # opens the bench
 etere-simulator run .pio/build/esp32s3                   # your firmware on it: Arduino, PlatformIO, ESP-IDF
 etere-simulator turn 3                                   # the knob, three clicks

@@ -23,13 +23,13 @@ Applications, open it. It needs macOS 13.3 and nothing else. For the terminal, c
 **Any computer**, with [Node](https://nodejs.org) 22 or later. We use it on the Mac; Linux and Windows are not tested yet.
 
 ```sh
-npx https://etereai.com/simulator.tgz
+npx --allow-remote=root https://etereai.com/simulator.tgz
 ```
 
 To keep it, with the `etere-simulator` command used in the rest of this page, and to update it later:
 
 ```sh
-npm install -g https://etereai.com/simulator.tgz
+npm install -g --allow-remote=root https://etereai.com/simulator.tgz
 ```
 
 **From the source**, to change it:
@@ -152,18 +152,18 @@ simulated display too.
 ## With an AI
 
 An AI can write a firmware, build it, run it here, look at the display, turn the knob, read the serial port and start again. The simulator is
-an [MCP](https://modelcontextprotocol.io) server:
+an [MCP](https://modelcontextprotocol.io) server. With the `etere-simulator` command installed (from the menu of the Mac app, or with `npm install -g` as above):
 
 ```sh
-claude mcp add etere-simulator -- npx -y https://etereai.com/simulator.tgz mcp
-codex mcp add etere-simulator -- npx -y https://etereai.com/simulator.tgz mcp
-gemini mcp add etere-simulator npx -y https://etereai.com/simulator.tgz mcp
+claude mcp add etere-simulator -- etere-simulator mcp
+codex mcp add etere-simulator -- etere-simulator mcp
+gemini mcp add etere-simulator etere-simulator mcp
 ```
 
 Any other program that takes MCP servers:
 
 ```json
-{ "mcpServers": { "etere-simulator": { "command": "npx", "args": ["-y", "https://etereai.com/simulator.tgz", "mcp"] } } }
+{ "mcpServers": { "etere-simulator": { "command": "etere-simulator", "args": ["mcp"] } } }
 ```
 
 With the Mac app instead of Node, *Copy MCP Configuration* in its menu gives the same with the right path. An AI without MCP that can use a
