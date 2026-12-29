@@ -12,9 +12,9 @@ import { open as openRTL } from './rtl.mjs';
 const PAGE = fileURLToPath(new URL('..', import.meta.url)), ROOT = path.join(PAGE, '..');
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', mjs: 'text/javascript', js: 'text/javascript', json: 'application/json', wasm: 'application/wasm', jpg: 'image/jpeg', svg: 'image/svg+xml' };
 const VERSION = readFileSync(path.join(ROOT, 'firmware/VERSION'), 'utf8').trim();
-// How to start this very copy from a terminal or from an AI's settings: the app says it itself, npm's cache is no place to point at.
+// How to start this very copy from a terminal or from an AI's settings: the app says it itself, npx keeps its copy where nobody should point.
 const CLI = path.join(PAGE, 'server/cli.mjs');
-const COMMAND = process.env.ETERE_SIMULATOR ? [process.env.ETERE_SIMULATOR] : CLI.includes('node_modules') ? ['npx', '-y', 'etere-simulator'] : ['node', CLI];
+const COMMAND = process.env.ETERE_SIMULATOR ? [process.env.ETERE_SIMULATOR] : CLI.includes('node_modules') ? ['npx', '-y', 'https://etereai.com/simulator.tgz'] : ['node', CLI];
 const RELEASE = `https://github.com/etere-ai/etere-diy/releases/download/v${VERSION}`;
 
 /** The radios and their doors. */

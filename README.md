@@ -42,15 +42,16 @@ A bench for people who write firmware and radio programs, on the Mac and in the 
 | Try it now, nothing to install | [etereai.com/esp32-simulator](https://etereai.com/esp32-simulator/) |
 | Mac app, Apple silicon | [Etere-Hardware-Simulator-arm64.dmg](https://github.com/etere-ai/etere-diy/releases/latest/download/Etere-Hardware-Simulator-arm64.dmg) |
 | Mac app, Intel | [Etere-Hardware-Simulator-intel.dmg](https://github.com/etere-ai/etere-diy/releases/latest/download/Etere-Hardware-Simulator-intel.dmg) |
-| Any computer with Node 22 | `npx etere-simulator` |
+| Any computer with Node 22 | `npx https://etereai.com/simulator.tgz` |
 | From the source | `git clone https://github.com/etere-ai/etere-diy && node etere-diy/simulator/server/cli.mjs` |
 
 ```sh
-npx etere-simulator                                      # opens the bench
-npx etere-simulator run .pio/build/esp32s3               # your firmware on it: Arduino, PlatformIO, ESP-IDF
-npx etere-simulator turn 3                               # the knob, three clicks
-npx etere-simulator screen display.png                   # what the display shows
-claude mcp add etere-simulator -- npx -y etere-simulator mcp
+npm install -g https://etereai.com/simulator.tgz         # once; the Mac app has the same command in its menu
+etere-simulator                                          # opens the bench
+etere-simulator run .pio/build/esp32s3                   # your firmware on it: Arduino, PlatformIO, ESP-IDF
+etere-simulator turn 3                                   # the knob, three clicks
+etere-simulator screen display.png                       # what the display shows
+claude mcp add etere-simulator -- etere-simulator mcp    # the bench for Claude Code
 ```
 
 **[The guide](docs/simulator.md)**: every command, boards of your own, the radios, AI tools, and what to do when it does not start.

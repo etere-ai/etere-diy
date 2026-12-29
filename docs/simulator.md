@@ -23,7 +23,13 @@ Applications, open it. It needs macOS 13.3 and nothing else. For the terminal, c
 **Any computer**, with [Node](https://nodejs.org) 22 or later. We use it on the Mac; Linux and Windows are not tested yet.
 
 ```sh
-npx etere-simulator
+npx https://etereai.com/simulator.tgz
+```
+
+To keep it, with the `etere-simulator` command used in the rest of this page, and to update it later:
+
+```sh
+npm install -g https://etereai.com/simulator.tgz
 ```
 
 **From the source**, to change it:
@@ -149,15 +155,15 @@ An AI can write a firmware, build it, run it here, look at the display, turn the
 an [MCP](https://modelcontextprotocol.io) server:
 
 ```sh
-claude mcp add etere-simulator -- npx -y etere-simulator mcp
-codex mcp add etere-simulator -- npx -y etere-simulator mcp
-gemini mcp add etere-simulator npx -y etere-simulator mcp
+claude mcp add etere-simulator -- npx -y https://etereai.com/simulator.tgz mcp
+codex mcp add etere-simulator -- npx -y https://etereai.com/simulator.tgz mcp
+gemini mcp add etere-simulator npx -y https://etereai.com/simulator.tgz mcp
 ```
 
 Any other program that takes MCP servers:
 
 ```json
-{ "mcpServers": { "etere-simulator": { "command": "npx", "args": ["-y", "etere-simulator", "mcp"] } } }
+{ "mcpServers": { "etere-simulator": { "command": "npx", "args": ["-y", "https://etereai.com/simulator.tgz", "mcp"] } } }
 ```
 
 With the Mac app instead of Node, *Copy MCP Configuration* in its menu gives the same with the right path. An AI without MCP that can use a
