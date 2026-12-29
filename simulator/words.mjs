@@ -5,8 +5,10 @@ export default {
   running: 'Running {chip}, {speed}% of the speed of the real chip',
   stopped: 'The firmware stopped the chip',
   yours: 'Your firmware',
+  views: { device: 'Finished device', board: 'Bare board' },
+  boardOf: 'The board: {name}',
   knob: 'Knob',
-  help: 'Turn the knob with the wheel, by dragging round it or with the arrow keys. Press it with a click. The keys are keys.',
+  help: 'Turn the knob with the wheel, by dragging round it or with the arrow keys. Press it with a click. The keys work too.',
   cable: 'On the USB cable',
   // Only where server/serve.mjs is, on a computer.
   ends: { title: 'At the other end of the cable', bench: 'The simulated radio', etere: 'Etere.AI, open on this Mac', other: 'Another radio program, through rigctld' },

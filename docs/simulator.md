@@ -119,6 +119,10 @@ it, top left first and then clockwise, of `"screen"`, of `"knob"` and, as `"at"`
 [builds.json](../simulator/builds.json) has five examples. To start from our scenes, open `hardware/knob/etere-knob.blend` and the others in
 Blender: `hardware/render.py` writes the corners beside each picture.
 
+**Without its case**: *Bare board*, on the picture, shows the same device as its electronics on the table, the maker's board, the display,
+the encoder and the switches, and everything there works too: whatever is running goes on. A firmware of yours shows the board one buys with
+its chip: ESP32-S3-DevKitC-1, ESP32-DevKitC, ESP32-C6-DevKitC-1 or ESP32-C3 SuperMini. All of them are renders of ours.
+
 ## The radios
 
 One simulated transceiver, reached in several ways. Turn it from a program, from a board's knob or from the window, and all of them follow.

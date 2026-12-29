@@ -31,11 +31,17 @@ A bench for people who write firmware and radio programs, on the Mac and in the 
 
 - **ESP32 boards with their real firmware**: the binary you would flash, on an emulated ESP32, S3, C3 or C6. Displays, sensors, LEDs, keys and
   encoders, a serial console and a logic analyser that writes VCD.
+- **With the case or without**: one press on the picture and the device becomes its bare boards, wired on the table. The firmware goes on.
 - **Radios your programs can connect to**: a transceiver behind Hamlib's `rigctld` or as a Kenwood TS-2000, an RTL-SDR on `rtl_tcp`, an
   HF Signals zBitx. With stations to hear: CW, RTTY, FT8, AM, FM. Nothing is transmitted.
 - **Etere.AI itself**: the simulated knob tunes the real app, and the simulated display follows it.
 - **Your AI at the bench**: Claude Code, Codex, Gemini and whatever speaks MCP can run a board, look at its display, turn its knob and read
   its serial port.
+
+| | | |
+|---|---|---|
+| ![Etere Dial, the boards inside](hardware/dial/board.jpg) | ![CrowPanel Rotary, the two sides of its board](hardware/rotary/board.jpg) | ![T-Embed, the two sides of its board](hardware/embed/board.jpg) |
+| ![Etere Knob, the boards inside](hardware/knob/board.jpg) | ![zBitx, a layout of ours from its public circuit](hardware/zbitx/board.jpg) | ![ESP32-S3-DevKitC-1](hardware/boards/esp32s3.jpg) |
 
 | | |
 |---|---|
@@ -97,6 +103,10 @@ The SDR has its [schematic](hardware/sdr/schematic.svg) and no board yet. The T-
 - The circuit boards of the Knob and the Dial are drawn from the same netlists and pass KiCad's rule check. Nobody has ordered one.
 - The photos are renders (`hardware/render.py`), from the drawing of the front (`hardware/front.py`), the circuit boards and the emulator's
   display.
+- So are the bare boards (`hardware/boards.py`, `hardware/bare.py`). Sizes, parts and where they sit follow what the makers publish:
+  Espressif's drawing of the ESP32-S3-DevKitC-1, Elecrow's board file of the Rotary, LILYGO's photo of the T-Embed. The ESP32-DevKitC, the
+  ESP32-C6-DevKitC-1 and the C3 SuperMini are drawn by eye. The tracks are ours everywhere, and the zBitx's board is a layout of ours
+  with the parts of its published circuit. They show what is on a board: do not measure on them, and do not have a board made from them.
 - The firmware written on the real boards, not a build of its own, also runs in [esp32sim](https://github.com/mikroverk/esp32sim): in
   `scripts/board.py`, and in the simulator. Knob and keys are levels on the pins, the Mac is on the chip's USB port, and the displays are
   wired as in the schematics: the Dial's ILI9341, the T-Embed's ST7789 and the Rotary's GC9A01. With one wire of the display moved, the
@@ -115,18 +125,18 @@ None of them transmits, and there is no order in the protocol that could.
 
    ```sh
    pip install esptool
-   esptool.py --chip esp32c3 write_flash 0 etere-knob-0.3.1.bin     # Knob
-   esptool.py --chip esp32s3 write_flash 0 etere-dial-0.3.1.bin     # Dial
-   esptool.py --chip esp32s3 write_flash 0 etere-embed-0.3.1.bin    # Dial on a T-Embed
-   esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.1.bin   # Dial on a CrowPanel Rotary
+   esptool.py --chip esp32c3 write_flash 0 etere-knob-0.3.2.bin     # Knob
+   esptool.py --chip esp32s3 write_flash 0 etere-dial-0.3.2.bin     # Dial
+   esptool.py --chip esp32s3 write_flash 0 etere-embed-0.3.2.bin    # Dial on a T-Embed
+   esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.2.bin   # Dial on a CrowPanel Rotary
    ```
 
    If the board is not found, hold BOOT, press RESET, let BOOT go, and try again.
 3. On the Mac, with [Node 18](https://nodejs.org) or later:
 
    ```sh
-   curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.3.1.tar.gz | tar xz
-   node etere-diy-0.3.1/mac/etere-diy.mjs
+   curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.3.2.tar.gz | tar xz
+   node etere-diy-0.3.2/mac/etere-diy.mjs
    ```
 
    Leave it running. For the Knob and the Dial, open Etere.AI (3.0 or later) and switch on Settings > Terminal. For the SDR, add
@@ -144,7 +154,9 @@ The Mac program has no dependencies. It talks to Etere.AI on this Mac only, and 
 - `scripts/board.py knob|dial|embed|rotary|sdr`, after `scripts/build.sh`: the real firmware, turned and pressed without a board.
 - `scripts/test.sh` needs a C compiler and Node. `python3 hardware/draw.py` checks the netlists and draws them again.
 - `hardware/pcb.py` makes the circuit boards again, with the Python inside KiCad 10. `hardware/render.py` takes the photos, with Blender 5. Each
-  build's scene is beside its photo (`hardware/knob/etere-knob.blend`): a start for a design of yours.
+  build's scene is beside its photo (`hardware/knob/etere-knob.blend`): a start for a design of yours. `hardware/bare.py` takes the boards
+  without their case, from the circuits that `hardware/boards.py` draws; their Blender
+  scenes are in the [releases](https://github.com/etere-ai/etere-diy/releases), `etere-boards-blender.zip`.
 
 ## Licence
 

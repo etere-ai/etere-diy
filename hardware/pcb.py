@@ -149,8 +149,9 @@ class NoWay(Exception):
     pass
 
 
-def route(board, nets, size, hard):
-    """Lee's way: the shortest path on a grid of two layers, net after net: the `hard` ones, then the short ones."""
+def route(board, nets, size, hard, must=True):
+    """Lee's way: the shortest path on a grid of two layers, net after net: the `hard` ones, then the short ones.
+    Without `must`, a net that finds no way is left out."""
     w, h = (round(s / GRID) for s in size)
     keep = TRACK / 2 + GAP
     blocked = {}   # (x, y, layer) -> nets that may not pass; None forbids everybody
@@ -170,9 +171,10 @@ def route(board, nets, size, hard):
             at, box = pad.GetPosition(), pad.GetBoundingBox()
             x, y = pcbnew.ToMM(at.x), pcbnew.ToMM(at.y)
             net = pad.GetNetname() or None
-            forbid(x, y, pcbnew.ToMM(box.GetWidth()) / 2, pcbnew.ToMM(box.GetHeight()) / 2, net or f"-{x},{y}")
+            on = tuple(i for i, layer in enumerate(layers) if pad.IsOnLayer(layer))
+            forbid(x, y, pcbnew.ToMM(box.GetWidth()) / 2, pcbnew.ToMM(box.GetHeight()) / 2, net or f"-{x},{y}", on)
             if net and net != "GND":
-                pads.setdefault(net, []).append((round(x / GRID), round(y / GRID)))
+                pads.setdefault(net, []).append([(round(x / GRID), round(y / GRID), i) for i in on])
     margin = round((0.5 + TRACK / 2) / GRID)
     free = lambda x, y, l, net: margin <= x <= w - margin and margin <= y <= h - margin and not (blocked.get((x, y, l), set()) - {net})
 
@@ -182,15 +184,25 @@ def route(board, nets, size, hard):
 
     def path(net, start, goals):
         heap, best, came = [], {}, {}
+        gx, gy, _ = next(iter(goals))
+
+        def left(x, y):    # drawn towards the goal, when the shortest way is not worth the wait
+            if must:
+                return 0
+            dx, dy = abs(x - gx), abs(y - gy)
+            return 1.3 * (max(dx, dy) + 0.42 * min(dx, dy))
+
         for s in start:
             best[s] = 0
-            heapq.heappush(heap, (0, s, None))
+            heapq.heappush(heap, (left(*s[:2]), s, None, 0))
         while heap:
-            cost, here, way = heapq.heappop(heap)
+            _, here, way, cost = heapq.heappop(heap)
+            if not must and len(best) > 9000:
+                return None
             if cost > best.get(here, 1e9):
                 continue
             x, y, l = here
-            if (x, y) in goals:
+            if here in goals:
                 out = [here]
                 while out[-1] in came:
                     out.append(came[out[-1]])
@@ -199,21 +211,23 @@ def route(board, nets, size, hard):
             for nx, ny, nl, c, d in steps + [(x, y, 1 - l, 14, None)]:
                 if d is None and not via_fits(x, y, net) or not free(nx, ny, nl, net):
                     continue
-                total = cost + c + (0.35 if d and way and d != way else 0)
+                total = cost + c + (0.35 if d and way not in (None, (0, 0), d) else 0)
                 if total < best.get((nx, ny, nl), 1e9):
                     best[(nx, ny, nl)] = total
                     came[(nx, ny, nl)] = here
-                    heapq.heappush(heap, (total, (nx, ny, nl), d))
+                    heapq.heappush(heap, (total + left(nx, ny), (nx, ny, nl), d or (0, 0), total))
         return None
 
-    length = lambda net: max(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a in pads[net] for b in pads[net])
+    length = lambda net: max(abs(a[0][0] - b[0][0]) + abs(a[0][1] - b[0][1]) for a in pads[net] for b in pads[net])
     for net in sorted(pads, key=lambda n: (hard.index(n) if n in hard else len(hard), length(n))):
-        done = {(*pads[net][0], 0), (*pads[net][0], 1)}
+        done = set(pads[net][0])
         for goal in pads[net][1:]:
-            found = path(net, done, {goal})
+            found = path(net, done, set(goal))
+            if not found and not must:
+                continue
             if not found:
                 raise NoWay(net)
-            done |= set(found) | {(*goal, 0), (*goal, 1)}
+            done |= {*found, *goal}
             # Straight pieces, one track each.
             start = found[0]
             for i in range(1, len(found)):

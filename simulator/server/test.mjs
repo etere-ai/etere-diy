@@ -93,6 +93,19 @@ function talk(port) {
 }
 
 const page = await serve(table, 0), here = page.url.slice(0, -1), port = Number(new URL(page.url).port);
+
+// Every device with its case and without, and the board of each chip.
+for (const [key, build] of Object.entries(BUILDS)) {
+  const { knob, screen, keys } = build.board;
+  for (const [with_, without] of [[build.knob, knob], [build.screen, screen]]) assert.equal(Boolean(with_), Boolean(without), key);
+  assert.deepEqual(keys.map((k) => [k.name, k.pin]), build.keys.map((k) => [k.name, k.pin]), key);
+  for (const [x, y] of [screen, ...keys.map((k) => k.at)].filter(Boolean).flat()) assert.ok(x >= 0 && x <= 1200 && y >= 0 && y <= 800, `${key}: ${x}, ${y}`);
+}
+for (const name of [...Object.keys(BUILDS).flatMap((key) => [key, `${key}-board`]), 'esp32-board', 'esp32s3-board', 'esp32c3-board', 'esp32c6-board']) {
+  const answer = await fetch(`${here}/${name}.jpg`);
+  assert.equal(answer.status, 200, name);
+  assert.equal(Buffer.from(await answer.arrayBuffer()).readUInt16BE(0), 0xffd8, name);
+}
 const raw = (method, where, headers = {}, body) => new Promise((done, failed) => http.request({ host: '127.0.0.1', port, method, path: where, headers }, done).on('error', failed).end(body));
 const ours = { Origin: here, 'X-Etere': '1' };
 

@@ -6,6 +6,8 @@ is an ESP32-S3 with a round colour display and a metal ring that turns and pushe
 
 ![Rendered, not a photo](photo.jpg)
 
+![The two sides of the board, without the case. Rendered, not a photo](board.jpg)
+
 ![The display, tuning and with the row of keys open](../../docs/rotary.png)
 
 - Ring, turned: tunes. Slowly one step a click, faster the more you spin it. Pushed: next step, the red line under the figures shows which.

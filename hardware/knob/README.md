@@ -4,6 +4,8 @@ A tuning knob and two keys on a USB cable. **Simulated, not built yet**: see [wh
 
 ![Etere Knob, rendered from the files of this folder](photo.jpg)
 
+![The boards inside, wired. Rendered, not a photo](board.jpg)
+
 | | Press | Hold |
 |---|---|---|
 | Knob, turned | Tunes. Slowly one step a click, faster the more you spin it | |

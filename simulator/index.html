@@ -41,7 +41,7 @@ addEventListener('hashchange', section);
 section();
 
 const builds = await (await fetch('builds.json')).json(), rig = new Rig();
-const desk = bench($('bench'), { builds, files: (key) => ({ photo: `${key}.jpg` }), engine, rig });
+const desk = bench($('bench'), { builds, files: (key) => ({ photo: `${key}.jpg`, board: `${key}-board.jpg` }), engine, rig });
 radios($('radio'), $('connect'), rig);
 develop($('develop'), () => { desk.pick('yours'); location.hash = 'devices'; });
 rig.on('news', () => {

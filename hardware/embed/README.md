@@ -6,6 +6,8 @@ and a knob that is also a key. Write the firmware, plug in the cable. **Simulate
 
 ![Rendered, not a photo](photo.jpg)
 
+![The two sides of the board, without the case. Rendered, not a photo](board.jpg)
+
 ![The display, tuning and with the row of keys open](../../docs/embed.png)
 
 - Knob, turned: tunes. Slowly one step a click, faster the more you spin it. Pushed: next step, the red line under the figures shows which.

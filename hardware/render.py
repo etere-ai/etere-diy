@@ -226,15 +226,6 @@ def start():
     solid("table", points, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(rows) - 1)], table, smooth=60)
 
 
-def lamp(at, to, size, power, colour="#ffffff"):
-    light = bpy.data.lights.new("lamp", "AREA")
-    light.shape, light.size, light.energy, light.color = "DISK", size * MM, power, srgb(colour)[:3]
-    o = bpy.data.objects.new("lamp", light)
-    o.location = Vector(at) * MM
-    o.rotation_euler = (Vector(to) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
-    bpy.context.collection.objects.link(o)
-
-
 def take(name):
     if not BLEND:
         return bpy.ops.render.render(write_still=True)
@@ -247,24 +238,6 @@ def take(name):
                 inside.filepath = one.filepath
     bpy.context.scene.render.filepath = f"//{name}.png"
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(OUT).resolve() / f"etere-{name}.blend"), compress=True, copy=True)
-
-
-def shoot(name, eye, to, lens=70, stop=5.6):
-    size = (Vector(eye) - Vector(to)).length
-    lamp((to[0] - 0.9 * size, to[1] - 0.35 * size, 1.0 * size), to, 0.7 * size, 0.020 * size * size, "#fff9f0")
-    lamp((to[0] + 0.9 * size, to[1] + 0.5 * size, 0.7 * size), to, 0.4 * size, 0.009 * size * size, "#dfeaff")
-    camera = bpy.data.cameras.new("eye")
-    camera.lens = lens
-    camera.dof.use_dof, camera.dof.aperture_fstop = True, stop
-    camera.dof.focus_distance = size * MM
-    o = bpy.data.objects.new("eye", camera)
-    o.location = Vector(eye) * MM
-    o.rotation_euler = (Vector(to) - Vector(eye)).to_track_quat("-Z", "Y").to_euler()
-    bpy.context.collection.objects.link(o)
-    scene = bpy.context.scene
-    scene.camera = o
-    scene.render.filepath = str(Path(OUT).resolve() / f"{name}.png")
-    take(name)
 
 
 def colours():
@@ -679,45 +652,6 @@ def sdr():
     camera("sdr", (60, -390, 105), (22, 26, 18), 78, 9, (-0.88, -0.62, 0.10, 0.075), 0.035)
 
 
-def circuit(name, o, place):
-    """The board of pcb.py, as KiCad exports it, its middle at the origin and its front up."""
-    bpy.ops.object.select_all(action="DESELECT")
-    bpy.ops.import_scene.gltf(filepath=str(HERE / name / "pcb/board.glb"))
-    got = [x for x in bpy.context.selected_objects if x.type == "MESH"]
-    size = dict(knob=(50, 40), dial=(37, 58))[name]
-    edge = max(got, key=lambda x: len({round(v.co.x, 5) for v in x.data.vertices}) and x.dimensions.x * x.dimensions.y)
-    points = [edge.matrix_world @ Vector(c) for c in edge.bound_box]
-    middle = Matrix.Translation((-sum(p.x for p in points) / 8, -sum(p.y for p in points) / 8, 0))
-    for x in got:
-        world = x.matrix_world.copy()
-        x.parent = None
-        x.data = x.data.copy()
-        x.data.transform(Matrix.Scale(MM, 4) @ place @ Matrix.Scale(1000, 4) @ middle @ world)
-        x.matrix_world = Matrix()
-        x.parent = o
-
-
-def esp32(o, place, size, c, socket, rows):
-    """A bought ESP32 board: component side up, its USB at -y."""
-    w, h = size
-    board = material("esp32", "#14161a", 0.4, edge=0.1)
-    box((w, h, 1.6), (0, 0, 0), board, o, 0.6, place)
-    big = w > 20
-    box((18, 19, 3) if big else (6, 6, 0.9), (0, h / 2 - (16 if big else 9), 2.3 if big else 1.2), c["metal"] if big else c["black"], o, 0.3, place)
-    for x in socket:
-        box((8.9, 7.3, 3.2), (x, -h / 2 + 2.6, 2.4), c["metal"], o, 1.2, place)
-    gold = material("pins", "#d9a441", 0.3, 1.0, edge=0)
-    n, x0 = rows
-    for side in (-1, 1):
-        for k in range(n):
-            y = h / 2 - 1.5 - 2.54 * k - (0 if big else 0.9)
-            if big:
-                box((2.5, 2.5, 2.5), (side * x0, y, -2.05), c["black"], o, 0.1, place)
-                box((0.64, 0.64, 11), (side * x0, y, -4), gold, o, 0, place)
-            else:
-                turned([(0.95, -0.85), (0.95, 0.85)], gold, o, 16, place @ Matrix.Translation((side * x0, y, 0)))
-
-
 FLAT = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))   # lying on its back, front up
 
 
@@ -725,104 +659,7 @@ def lay(x, y, z=0.0, turn=0.0):
     return Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(turn), 4, "Z")
 
 
-def encoder(place, c, o):
-    box((12, 13.4, 6.7), (0, 0, 3.35), c["metal"], o, 0.3, place)
-    box((12.2, 9, 5), (0, 0, 2.6), c["black"], o, 0.2, place)
-    turned([(3.5, 6.7), (3.5, 13.5), (3, 13.5), (3, 26), (2.6, 26.4)], c["metal"], o, 48, place)
-
-
-def switch(x, y, word, c, o):
-    """An MX switch out of the plate, with its cap beside it."""
-    at = lay(x, y, 0, 6)
-    box((13.9, 13.9, 5), (0, 0, 5.8), c["skirt"], o, 0.4, at)
-    box((15.6, 15.6, 1), (0, 0, 8.8), c["skirt"], o, 0.3, at)
-    layers([(outline(14, 14, 0.6), 9.3), (outline(11, 11, 0.6), 14.9)], c["skirt"], o, at)
-    stem = material("stem", "#b3221a", 0.4, edge=0)
-    box((7.2, 5.6, 1), (0, 0, 15.2), stem, o, 0.2, at)
-    for size in ((4, 1.2, 3.6), (1.2, 4, 3.6)):
-        box(size, (0, 0, 17), stem, o, 0.1, at)
-    turned([(2, 0.4), (2, 4)], c["skirt"], o, 32, at)
-    keycap(word, c, o, lay(x, y - 25, 0, -4), 0)
-
-
-def screws(x, y, c, o, n=4):
-    for k in range(n):
-        at = lay(x + 9 * k, y, 2.8, 8 * k) @ Matrix.Rotation(math.pi / 2, 4, "X")
-        turned([(1.45, 0), (1.45, 10), (2.8, 10), (2.8, 11.4), (2.2, 12), (0.01, 12)], c["metal"], o, 40, at)
-
-
-def cord(x, y, c, r=26):
-    """A USB cable, coiled, with its plug."""
-    turns = [(x + (r - k * 0.09) * math.cos(k * math.pi / 4), y + (r - k * 0.09) * math.sin(k * math.pi / 4), 1.8 + k * 0.16) for k in range(26)]
-    cable([(x + 2, y - r - 8, 3), (x - 12, y - r + 4, 2.5), (x + r * 0.7, y - r * 0.7, 2)] + turns, c["cable"])
-    box((12, 22, 7), (x + 3, y - r - 18, 4), c["cable"], None, 2)
-    box((8.4, 8, 2.6), (x + 3, y - r - 32, 4), c["metal"], None, 1.2)
-
-
-def plate(name, x, y, c):
-    o = group()
-    faceplate(name, c, o, bare=True)
-    at = lay(x, y) @ FLAT
-    at.translation *= MM
-    o.matrix_world = at
-
-
-def knob_parts():
-    c, o = panel_colours(), group()
-    stl("knob/case/shell.stl", c["shell"], lay(-222, 12, 50) @ FLAT @ of_shell(128), o)
-    stl("knob/case/back.stl", c["shell"], lay(-222, -92), o)
-    plate("knob", -72, 16, c)
-    stl("knob/case/knob.stl", c["skirt"], lay(92, 58), o)
-    stl("knob/case/cap.stl", c["turned"], lay(150, 58), o)
-    switch(92, 4, "SCAN", c, o)
-    switch(126, 4, "POWER", c, o)
-    circuit("knob", o, lay(-40, -52, 6))
-    encoder(lay(-45, -52, 7.7), c, o)
-    esp32(o, lay(16, -52, 2, 180), (18, 22.5), c, (0,), (8, 7.62))
-    screws(48, -58, c, o)
-    cord(190, -20, c, 24)
-    shoot("knob-parts", (-28, -398, 930), (-28, 4, 0), 66, 11)
-
-
-def dial_parts():
-    c, o = panel_colours(), group()
-    stl("dial/case/shell.stl", c["shell"], lay(-300, 14, 58) @ FLAT @ of_shell(190), o)
-    stl("dial/case/back.stl", c["shell"], lay(-300, -124), o)
-    plate("dial", -84, 22, c)
-    stl("dial/case/knob.stl", c["skirt"], lay(140, 96), o)
-    stl("dial/case/cap.stl", c["turned"], lay(198, 96), o)
-    stl("dial/case/bezel.stl", c["bezel"], lay(-48, -28), o)
-    red = material("tft", "#a31d1d", 0.4, edge=0.1)
-    box((86, 50, 1.6), (44, -28, 2), red, o, 0.3)
-    box((69.2, 50, 3), (49, -28, 4.3), c["metal"], o, 0.3)
-    picture(57.6, 43.2, lit("face", "dial.png"), Matrix.Translation((48.9, -28, 5.9)) @ FLAT, o)
-    circuit("dial", o, lay(-60, -98, 6))
-    esp32(o, lay(-10, -98, 8), (25.4, 62.74), c, (-6.5, 6.5), (22, 11.43))
-    encoder(lay(30, -92), c, o)
-    screws(56, -98, c, o)
-    for i, (_, _, word) in enumerate(PANELS["dial"]["keys"]):
-        switch(130 + 30 * i, 40, word, c, o)
-    cord(190, -58, c, 30)
-    shoot("dial-parts", (-26, -428, 1000), (-26, 4, 0), 66, 11)
-
-
-def both_sides(name, x, far):
-    c, o = colours(), group()
-    circuit(name, o, lay(-x, 0, 6, 4))
-    circuit(name, o, lay(x, 2, 14, -5) @ Matrix.Rotation(math.pi, 4, "Y"))
-    shoot(f"{name}-pcb", (0, -0.42 * far, 0.9 * far), (0, 0, 2), 78, 11)
-
-
-def knob_pcb():
-    both_sides("knob", 30, 320)
-
-
-def dial_pcb():
-    both_sides("dial", 26, 262)
-
-
-SCENES = dict(knob=knob, dial=dial, embed=embed, rotary=rotary, sdr=sdr,
-              **{"rotary-menu": rotary_menu, "knob-parts": knob_parts, "dial-parts": dial_parts, "knob-pcb": knob_pcb, "dial-pcb": dial_pcb})
+SCENES = dict(knob=knob, dial=dial, embed=embed, rotary=rotary, sdr=sdr, **{"rotary-menu": rotary_menu})
 if __name__ == "__main__":
     for name in WANTED or SCENES:
         start()

@@ -4,6 +4,8 @@ A tuning knob, four keys and a display on a USB cable. **Simulated, not built ye
 
 ![Etere Dial, rendered from the files of this folder](photo.jpg)
 
+![The boards inside, wired. Rendered, not a photo](board.jpg)
+
 - Knob, turned: tunes. Slowly one step a click, faster the more you spin it. Pushed: next step, the red line under the figures shows which.
 - Knob, held for a second: turns the picture upside down, if your display sits the other way round. It is remembered.
 - Keys, from the left: POWER, MODE, SCAN (held: next station), SAVE.

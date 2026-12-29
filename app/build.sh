@@ -46,8 +46,10 @@ rsync -a --exclude test.mjs --exclude .DS_Store simulator "$tree/"
 rsync -a --exclude test.mjs --include '*.mjs' --exclude '*' mac/ "$tree/mac/"
 for board in $boards zbitx; do
     mkdir -p "$tree/hardware/$board"
-    cp "hardware/$board/photo.jpg" "$tree/hardware/$board/"
+    cp "hardware/$board/"{photo,board}.jpg "$tree/hardware/$board/"
 done
+mkdir -p "$tree/hardware/boards"
+cp hardware/boards/*.jpg "$tree/hardware/boards/"
 cp firmware/VERSION "$tree/firmware/"
 cp dist/etere-*-"$version".bin "$tree/dist/"
 cp LICENSE "$tree/"
