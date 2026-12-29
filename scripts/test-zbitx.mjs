@@ -3,9 +3,11 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
+import { readFileSync } from 'node:fs';
 import net from 'node:net';
 import test from 'node:test';
-import { ZBitx, open } from '../simulator/zbitx.mjs';
+import { turn } from '../simulator/chip.mjs';
+import { ZBitx, open, start } from '../simulator/zbitx.mjs';
 
 function program(radio) {
   const heard = [], me = radio.join((l) => heard.push(l));
@@ -148,4 +150,17 @@ test('a bench that answers late does not pull the dial back', async () => {
   await new Promise((r) => setTimeout(r, 1000));
   assert.equal(it.radio.values.FREQ, 3_580_000);
   await it.close();
+});
+
+test('the knob of the page turns it, a click at a time', async () => {
+  const pen = new Proxy({}, { get: (o, k) => o[k] ?? (k === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : () => {}) });
+  globalThis.OffscreenCanvas = class { getContext() { return pen; } };
+  let spun = 0, heard = [];
+  const chip = await start({ on: { serial: (line) => heard.push(line) } }), { zbitx } = JSON.parse(readFileSync(new URL('../simulator/builds.json', import.meta.url)));
+  await turn(chip, zbitx, 5, (way) => { spun += way; });
+  assert.equal(heard.findLast((l) => l.startsWith('FREQ')), 'FREQ 7074500');
+  await turn(chip, zbitx, -2, (way) => { spun += way; });
+  assert.equal(heard.findLast((l) => l.startsWith('FREQ')), 'FREQ 7074300');
+  assert.equal(spun, 3);
+  chip.stop();
 });

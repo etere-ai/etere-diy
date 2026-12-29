@@ -273,6 +273,8 @@ export async function start({ on, rig }) {
       if (n < 2 && !was && high && pins[1 - n]) radio.turn(n === 1 ? 1 : -1);
       bench.tell();
     },
+    /** No firmware reads these contacts: no need to give one the time to see them. */
+    rest: async () => {},
     say: (line) => { me.take(line); bench.tell(); },
     stop: () => { clearInterval(every); bench.stop(); on.stopped?.(); },
   };
