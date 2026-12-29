@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Draws the characters of the Dial's display into firmware/main/glyphs.c.
 
-    scripts/glyphs.py IBMPlexSansCondensed-SemiBold.ttf
+    scripts/glyphs.py BarlowCondensed-Bold.ttf
 
-The words are IBM Plex Sans Condensed (SIL Open Font License, firmware/main/OFL-IBMPlex.txt), the figures of the
+The words are Barlow Condensed (SIL Open Font License, firmware/main/OFL-BarlowCondensed.txt), as on Etere.AI's panel, the figures of the
 frequency are seven segments drawn here. Four bits a pixel, two pixels a byte. Needs Pillow; only for who changes them.
 """
 import sys
@@ -12,13 +12,13 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path(__file__).resolve().parent.parent / "firmware/main"
-W, H, FINE, SLANT = 27, 50, 8, 0.09
-SMALL_W, SMALL_H = 19, 35 # for the round display
+W, H, FINE, SLANT = 31, 58, 8, 0.0
+SMALL_W, SMALL_H = 20, 37 # for the round display
 LIT = {0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg"}
 
 
 def digit(n, size=(W, H)):
-    thick, gap, w, h = 5.2, 0.7, 20.0, 48.0
+    thick, gap, w, h = 6.4, 0.6, 29.0, 56.0
     half, mid = thick / 2, h / 2
     x0, x1 = half, w - half
 
@@ -51,14 +51,14 @@ def table(name, data):
     return f"static const uint8_t {name}[] = {{\n    " + ",\n    ".join(rows) + "\n};\n"
 
 
-out = ["// Made by scripts/glyphs.py. Words: IBM Plex Sans Condensed, SIL Open Font License (OFL-IBMPlex.txt).\n#include \"glyphs.h\"\n"]
-for size, name in [(15, "small"), (21, "large")]:
+out = ["// Made by scripts/glyphs.py. Words: Barlow Condensed, SIL Open Font License (OFL-BarlowCondensed.txt).\n#include \"glyphs.h\"\n"]
+for size, name in [(17, "small"), (25, "large")]:
     font = ImageFont.truetype(sys.argv[1], size)
     up, down = font.getmetrics()
     data, places = [], []
     for code in range(0x20, 0x7F):
         c = chr(code)
-        wide = round(font.getlength(c))
+        wide = round(font.getlength(c)) + 1  # a little air between letters
         im = Image.new("L", (max(wide, 1), up + down))
         ImageDraw.Draw(im).text((0, 0), c, font=font, fill=255)
         places.append((len(data), im.width))

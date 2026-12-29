@@ -7,8 +7,8 @@
   "parts": {
     "U1": {"module": "esp32-c3-supermini", "label": "ESP32-C3 SuperMini"},
     "ENC1": {"module": "ec11-push", "label": "EC11 encoder with push"},
-    "SW1": {"module": "push-button", "label": "Key 1"},
-    "SW2": {"module": "push-button", "label": "Key 2"}
+    "SW1": {"module": "push-button", "label": "Key 1, MX switch"},
+    "SW2": {"module": "push-button", "label": "Key 2, MX switch"}
   },
   "nets": [
     {"name": "GND", "function": "Ground", "colour": "#222222", "colour_name": "black", "pins": ["U1.GND", "ENC1.C", "ENC1.E", "SW1.2", "SW2.2"]},

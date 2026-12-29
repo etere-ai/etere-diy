@@ -52,4 +52,5 @@ with open(here / "BOM.csv", "w", newline="") as f:
     out.writerow(["quantity", "value", "kind", "references", "note"])
     for (value, kind, note), refs in rows.items():
         out.writerow([len(refs), value, kind, " ".join(refs), note])
+    out.writerows(circuit["case"])
 print(f"ok: {len(parts)} parts, {len(nets)} nets, GPIO {used}, BOM.csv written")

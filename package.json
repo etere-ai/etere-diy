@@ -1,36 +1,51 @@
 {
-  "name": "etere-diy",
-  "version": "0.1.0",
-  "description": "Connects the build-it-yourself Etere Knob, Dial and SDR (ESP32) to Etere.AI on the Mac",
+  "name": "etere-simulator",
+  "version": "0.3.1",
+  "description": "Etere Hardware Simulator: ESP32 boards with their real firmware and simulated radios (rigctld, Kenwood CAT, rtl_tcp), in the browser, from the terminal and for AI tools over MCP",
   "license": "MIT",
   "author": "Andrea Piani",
   "type": "module",
   "bin": {
+    "etere-simulator": "simulator/server/cli.mjs",
     "etere-diy": "mac/etere-diy.mjs"
   },
   "files": [
+    "simulator",
+    "!simulator/server/test.mjs",
     "mac/*.mjs",
-    "!mac/test.mjs"
+    "!mac/test.mjs",
+    "firmware/VERSION",
+    "hardware/*/photo.jpg",
+    "docs/simulator.md",
+    "docs/protocol.md"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
-  "os": [
-    "darwin"
-  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/etere-ai/etere-diy.git"
   },
-  "homepage": "https://etereai.com/hardware/diy/",
+  "homepage": "https://etereai.com/esp32-simulator/",
   "keywords": [
-    "etere",
     "esp32",
-    "radio",
-    "sdr",
+    "simulator",
+    "emulator",
+    "esp32-s3",
+    "arduino",
+    "platformio",
+    "esp-idf",
     "ham-radio",
-    "shortwave",
-    "rotary-encoder",
-    "macos"
+    "amateur-radio",
+    "hamlib",
+    "rigctld",
+    "rtl-sdr",
+    "rtl_tcp",
+    "kenwood",
+    "cat",
+    "sdr",
+    "mcp",
+    "logic-analyzer",
+    "etere"
   ]
 }

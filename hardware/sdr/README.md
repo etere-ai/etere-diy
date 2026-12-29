@@ -36,11 +36,22 @@ the two halves into numbers, and the ESP32-S3 hands them to the Mac. The rest of
 
 `case/tray.stl` with its floor on the bed, `case/lid.stl` with its outer face on the bed. No supports. It has not been printed yet.
 
-- It takes a copper clad board of 150 x 100 mm, held by four M3 screws, 5 mm in from its corners. Four more M3 go through the end walls into the lid.
-- One end has a 9.6 mm hole for a BNC and a 10.2 mm one for a rotary switch, with 30 mm of room behind them. The other has the opening for
+- It takes a copper clad board of 150 x 100 mm, held by four M3 screws, 5 mm in from its corners. The end walls are held to the lid by M3 screws
+  too: M3 x 8 at the plate's end, where two more go into the tray, M3 x 6 at the other.
+- One end is a flat wall for the front plate, with a 9.6 mm hole for a BNC and a 10.2 mm one for a rotary switch, 30 mm of room behind
+  them. Plate and wall are 4 mm together: check that the thread of both is long enough. The knob is a bought one, about 22 mm wide, for the shaft
+  of your switch. The other has the opening for
   the ESP32's USB sockets: put the ESP32 in the middle of that side, sockets flush with the edge of the board.
 - Nothing on the board may stand higher than 14 mm in the corners and 23 mm elsewhere.
 - Plastic does not keep noise out. Line the inside with copper tape joined to the board's ground, away from everything else.
+
+The front plate: `plate/` has one drawing in three forms, made by `../plate.py`: layer CUT is the outline and the holes, layer PRINT the white.
+
+- [DXF](plate/etere-sdr-plate.dxf) and [SVG](plate/etere-sdr-plate.svg), in millimetres, for a shop that cuts, colours and prints metal. This is
+  the way to the brushed graphite of the picture.
+- [Gerber](plate/etere-sdr-plate-gerber.zip) for a maker of circuit boards: one layer, aluminium, 1.6 mm, black solder mask, white print. No copper
+  is left on it, so say in the order that it is a front plate. It comes out black, not brushed. Ask first whether they do black on aluminium.
+- Its three marks are 30 degrees apart, as on common rotary switches: check yours. **Nobody has ordered one yet.**
 
 Measure your own parts first: the sizes are in `../case.py`, which stops if two parts touch.
 

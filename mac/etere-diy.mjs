@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Between a Knob, a Dial or an SDR on the USB cable and Etere.AI on this Mac.
+// Between a Knob, a Dial or an SDR on the USB cable and Etere.AI on this Mac, or any radio behind Hamlib's rigctld.
 //
-//   etere-diy [--port /dev/cu.usbmodem1101 | tcp:localhost:4000] [--listen 5555] [--swap] [--verbose]
+//   etere-diy [--port /dev/cu.usbmodem1101 | tcp:localhost:4000] [--radio localhost:4532] [--listen 5555] [--swap] [--verbose]
 //
 // Knob and Dial: it talks to the socket Etere.AI opens with Settings > Terminal. SDR: it is a SpyServer, for this Mac only.
 // No dependencies.
@@ -14,6 +14,7 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { ReadStream } from 'node:tty';
 import { promisify, parseArgs } from 'node:util';
+import { rigctld } from './rigctl.mjs';
 import { SpyServer, Splitter } from './sdr.mjs';
 
 const socketPath = process.env.ETERE_SOCKET ?? path.join(os.homedir(), 'Library/Containers/com.andreapiani.etere/Data/etere.sock');
@@ -21,11 +22,12 @@ const POLL = 330;
 const TUNE_EVERY = 120;
 const MODES = ['USB', 'LSB', 'CW', 'AM', 'SAM', 'FM'];
 
-const { values: options } = parseArgs({ options: { port: { type: 'string' }, listen: { type: 'string', default: '5555' }, swap: { type: 'boolean' }, verbose: { type: 'boolean' }, help: { type: 'boolean' } } });
+const { values: options } = parseArgs({ options: { port: { type: 'string' }, radio: { type: 'string' }, listen: { type: 'string', default: '5555' }, swap: { type: 'boolean' }, verbose: { type: 'boolean' }, help: { type: 'boolean' } } });
 if (options.help) {
-  console.log(`etere-diy [--port /dev/cu.usbmodem...] [--listen 5555] [--swap] [--verbose]
+  console.log(`etere-diy [--port /dev/cu.usbmodem...] [--radio localhost:4532] [--listen 5555] [--swap] [--verbose]
 Connects an Etere Knob, Dial or SDR to Etere.AI on this Mac.
   --port    only this port. Needed for a board behind a USB to serial adapter (cu.usbserial..., cu.wchusbserial...)
+  --radio   turn the radio behind this rigctld (Hamlib), instead of Etere.AI
   --listen  the SDR's port, for Etere.AI's "my receivers"
   --swap    the SDR has I and Q the other way round: stations are mirrored`);
   process.exit(0);
@@ -33,7 +35,7 @@ Connects an Etere Knob, Dial or SDR to Etere.AI on this Mac.
 const say = (...words) => console.log(new Date().toLocaleTimeString('en-GB'), ...words);
 const chat = (...words) => options.verbose && say(...words);
 
-function ask(route, params = {}) {
+function etere(route, params = {}) {
   const query = new URLSearchParams(params).toString();
   return new Promise((resolve, reject) => {
     const request = http.request({ socketPath, path: query ? `${route}?${query}` : route, headers: { 'X-Etere': '1' }, timeout: 4000 }, (answer) => {
@@ -49,6 +51,8 @@ function ask(route, params = {}) {
     request.end();
   });
 }
+
+const ask = options.radio ? rigctld(options.radio) : etere;
 
 const ascii = (text) => text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\u00b7/g, '-').replace(/[^\x20-\x7e]/g, '').replace(/ +/g, ' ').trim();
 
@@ -96,7 +100,7 @@ class Desk {
 
   gone() {
     if (this.state !== null || Date.now() - this.sentAt > 2000) {
-      if (this.state) say('Etere.AI does not answer: open it and switch on Settings > Terminal');
+      if (this.state) say(options.radio ? `${options.radio} does not answer: is rigctld there?` : 'Etere.AI does not answer: open it and switch on Settings > Terminal');
       this.state = null;
       this.shown = ['', ''];
       this.send('X');
@@ -167,7 +171,7 @@ class Desk {
         if (state.mode !== 'hf') return;
         const next = MODES[(MODES.indexOf(String(state.emission).toUpperCase()) + 1) % MODES.length];
         const done = await ask('/call', { tool: 'set_mode', mode: next.toLowerCase() });
-        if (done.ok === false) say(`Etere.AI refused ${next}: ${done.message ?? done.error}`);
+        if (done.ok === false) say(`Refused, ${next}: ${done.message ?? done.error}`);
         break;
       }
       case 'scan': await ask('/scan', { do: scanning ? 'stop' : 'start' }); break;

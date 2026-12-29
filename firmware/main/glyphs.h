@@ -2,10 +2,10 @@
 #pragma once
 #include <stdint.h>
 
-#define FIGURE_WIDTH 27
-#define FIGURE_HEIGHT 50
-#define SMALL_FIGURE_WIDTH 19
-#define SMALL_FIGURE_HEIGHT 35
+#define FIGURE_WIDTH 31
+#define FIGURE_HEIGHT 58
+#define SMALL_FIGURE_WIDTH 20
+#define SMALL_FIGURE_HEIGHT 37
 
 typedef struct { uint16_t at; uint8_t width; } glyph_t;
 typedef struct { const uint8_t *bits; const glyph_t *glyphs; uint8_t height; } font_t; // from space to ~

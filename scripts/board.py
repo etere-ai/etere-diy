@@ -55,24 +55,30 @@ def wires(model):
     return {n["name"]: int(p.removeprefix("U1.GPIO")) for n in nets for p in n["pins"] if p.startswith("U1.GPIO")}
 
 
-def run(model, script=(), device=None, picture=None):
-    """What the build said to the Mac, and esp32sim's own report."""
+def command(model, device=None, program=None):
+    """How esp32sim starts with this build's firmware, and its environment."""
     build = HERE / f"build-{model}"
     chip = "c3" if model == "knob" else "s3"
+    args = [program or find(), "--chip", chip, "--boot", "rom", "--flash-mb", "4", "--console", "both", "--console-prefix", "--no-dump",
+            "--bootloader", build / "bootloader/bootloader.bin", "--ptable", build / "partition_table/partition-table.bin",
+            "--app", build / "etere-diy.bin"]
+    if device:
+        args += ["--board", "custom", "--device", device]
+    elif chip == "s3":
+        args += ["--board", "none"]
+    roms = sorted(Path(os.environ.get("IDF_TOOLS_PATH", Path.home() / ".espressif")).glob("tools/esp-rom-elfs/*/"))
+    return args, {**os.environ, **({"ESP32SIM_ROM_DIR": str(roms[-1])} if roms and "ESP32SIM_ROM_DIR" not in os.environ else {})}
+
+
+def run(model, script=(), device=None, picture=None):
+    """What the build said to the Mac, and esp32sim's own report."""
+    args, env = command(model, device)
     with tempfile.TemporaryDirectory() as tmp:
         actions = Path(tmp, "actions.txt")
         actions.write_text("".join(f"{at:.3f} {what}\n" for at, what in sorted(script, key=lambda s: s[0])))
-        args = [find(), "--chip", chip, "--boot", "rom", "--flash-mb", "4", "--console", "both", "--console-prefix", "--no-dump",
-                "--bootloader", build / "bootloader/bootloader.bin", "--ptable", build / "partition_table/partition-table.bin",
-                "--app", build / "etere-diy.bin", "--max-seconds", "6", "--script", actions]
-        if device:
-            args += ["--board", "custom", "--device", device]
-        elif chip == "s3":
-            args += ["--board", "none"]
+        args += ["--max-seconds", "6", "--script", actions]
         if picture:
             args += ["--tft-png", picture]
-        roms = sorted(Path(os.environ.get("IDF_TOOLS_PATH", Path.home() / ".espressif")).glob("tools/esp-rom-elfs/*/"))
-        env = {**os.environ, **({"ESP32SIM_ROM_DIR": str(roms[-1])} if roms and "ESP32SIM_ROM_DIR" not in os.environ else {})}
         p = subprocess.run(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
     report = p.stdout.decode("latin1")
     if p.returncode:

@@ -591,5 +591,13 @@
  "unconnected": [
   "U2.CLK1",
   "U6.6"
+ ],
+ "case": [
+  [1, "Printed parts: tray, lid", "case", "", "case/, about 175 g of PLA or PETG if solid"],
+  [1, "Front plate, aluminium 1.6 mm, 105 x 34.4 mm", "case", "", "Files in plate/, ask the maker for a price"],
+  [4, "M3 x 8 button head screw", "case", "", "Plate, two into the tray and two into the lid"],
+  [2, "M3 x 6 screw", "case", "", "Lid, at the USB end"],
+  [4, "M3 x 6 pan head screw", "case", "", "The board, head up to 6 mm wide"],
+  [1, "Knob, about 22 mm wide", "case", "", "For the shaft of SW1"]
  ]
 }

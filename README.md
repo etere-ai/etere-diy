@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+<a href="https://etereai.com/esp32-simulator/"><b>Try them in the simulator</b></a> ·
 <a href="https://etereai.com/hardware/diy/#write"><b>Write the firmware from the browser</b></a> ·
 <a href="#the-circuit-boards">Circuit boards</a> ·
 <a href="#build-and-connect">Build and connect</a> ·
@@ -19,18 +20,50 @@
 </p>
 
 Radio controls you build yourself for [Etere.AI](https://etereai.com) on the Mac: cheap ESP32 boards, a few wires, a printed case.
-Schematics, circuit boards, firmware, cases and the Mac program are all here, all open source. The pictures are renders made from
-these files: nobody has built one yet.
+Schematics, circuit boards, firmware, cases, front plates and the Mac program are all here, all open source. The pictures are renders:
+nobody has built one yet.
+
+## Etere Hardware Simulator
+
+[![The Dial in the simulator: the knob turns, the display follows](docs/simulator.gif)](https://etereai.com/esp32-simulator/)
+
+A bench for people who write firmware and radio programs, on the Mac and in the browser. It simulates **hardware**, not the Etere.AI app:
+
+- **ESP32 boards with their real firmware**: the binary you would flash, on an emulated ESP32, S3, C3 or C6. Displays, sensors, LEDs, keys and
+  encoders, a serial console and a logic analyser that writes VCD.
+- **Radios your programs can connect to**: a transceiver behind Hamlib's `rigctld` or as a Kenwood TS-2000, an RTL-SDR on `rtl_tcp`, an
+  HF Signals zBitx. With stations to hear: CW, RTTY, FT8, AM, FM. Nothing is transmitted.
+- **Etere.AI itself**: the simulated knob tunes the real app, and the simulated display follows it.
+- **Your AI at the bench**: Claude Code, Codex, Gemini and whatever speaks MCP can run a board, look at its display, turn its knob and read
+  its serial port.
+
+| | |
+|---|---|
+| Try it now, nothing to install | [etereai.com/esp32-simulator](https://etereai.com/esp32-simulator/) |
+| Mac app, Apple silicon | [Etere-Hardware-Simulator-arm64.dmg](https://github.com/etere-ai/etere-diy/releases/latest/download/Etere-Hardware-Simulator-arm64.dmg) |
+| Mac app, Intel | [Etere-Hardware-Simulator-intel.dmg](https://github.com/etere-ai/etere-diy/releases/latest/download/Etere-Hardware-Simulator-intel.dmg) |
+| Any computer with Node 22 | `npx etere-simulator` |
+| From the source | `git clone https://github.com/etere-ai/etere-diy && node etere-diy/simulator/server/cli.mjs` |
+
+```sh
+npx etere-simulator                                      # opens the bench
+npx etere-simulator run .pio/build/esp32s3               # your firmware on it: Arduino, PlatformIO, ESP-IDF
+npx etere-simulator turn 3                               # the knob, three clicks
+npx etere-simulator screen display.png                   # what the display shows
+claude mcp add etere-simulator -- npx -y etere-simulator mcp
+```
+
+**[The guide](docs/simulator.md)**: every command, boards of your own, the radios, AI tools, and what to do when it does not start.
 
 ## The five builds
 
 | | |
 |---|---|
-| <a href="hardware/knob"><img src="hardware/knob/photo.jpg" width="420" alt="Etere Knob: a black case with a large orange knob and two keys"></a> | **[Etere Knob](hardware/knob)**<br>A real tuning knob and two keys. No display.<br><br>*Parts:* ESP32-C3 SuperMini, one encoder, two buttons |
-| <a href="hardware/dial"><img src="hardware/dial/photo.jpg" width="420" alt="Etere Dial: a case with a display, four keys and an orange knob"></a> | **[Etere Dial](hardware/dial)**<br>The same with a 2.8 inch display: frequency, mode, receiver, S meter, and four keys.<br><br>*Parts:* ESP32-S3-DevKitC-1, ILI9341 display, one encoder, four buttons |
-| <a href="hardware/embed"><img src="hardware/embed/photo.jpg" width="420" alt="LILYGO T-Embed with the frequency on its display"></a> | **[Etere Dial on a T-Embed](hardware/embed)**<br>The Dial with nothing to solder or print: display and knob are on the board already.<br><br>*Parts:* LILYGO T-Embed (the first one, not the CC1101) |
+| <a href="hardware/knob"><img src="hardware/knob/photo.jpg" width="420" alt="Etere Knob: a graphite front with a turned aluminium knob and two keys"></a> | **[Etere Knob](hardware/knob)**<br>A real tuning knob and two keys. No display.<br><br>*Parts:* ESP32-C3 SuperMini, one encoder, two key switches |
+| <a href="hardware/dial"><img src="hardware/dial/photo.jpg" width="420" alt="Etere Dial: a graphite front with an amber display, four keys and a turned aluminium knob"></a> | **[Etere Dial](hardware/dial)**<br>The same with a 2.8 inch display: frequency, mode, receiver, S meter, and four keys.<br><br>*Parts:* ESP32-S3-DevKitC-1, ILI9341 display, one encoder, four key switches |
+| <a href="hardware/embed"><img src="hardware/embed/photo.jpg" width="420" alt="LILYGO T-Embed with the frequency on an amber display"></a> | **[Etere Dial on a T-Embed](hardware/embed)**<br>The Dial with nothing to solder or print: display and knob are on the board already.<br><br>*Parts:* LILYGO T-Embed (the first one, not the CC1101) |
 | <a href="hardware/rotary"><img src="hardware/rotary/photo.jpg" width="420" alt="CrowPanel Rotary: a metal knob with the frequency on its round display"></a> | **[Etere Dial on a CrowPanel Rotary](hardware/rotary)**<br>The Dial as one round knob: the ring turns, the display is inside it. Nothing to solder or print.<br><br>*Parts:* Elecrow CrowPanel 1.28 inch HMI ESP32 Rotary Display |
-| <a href="hardware/sdr"><img src="hardware/sdr/photo.jpg" width="420" alt="Etere SDR: a flat black case with the aerial socket"></a> | **[Etere SDR](hardware/sdr)**<br>A shortwave receiver, 0.5 to 30 MHz, that Etere.AI listens to through the Mac. For those who already solder.<br><br>*Parts:* ESP32-S3-DevKitC-1, Si5351, detector, op-amp, ADC |
+| <a href="hardware/sdr"><img src="hardware/sdr/photo.jpg" width="420" alt="Etere SDR: a flat black case, its metal front with the filter knob and the aerial socket"></a> | **[Etere SDR](hardware/sdr)**<br>A shortwave receiver, 0.5 to 30 MHz, that Etere.AI listens to through the Mac. For those who already solder.<br><br>*Parts:* ESP32-S3-DevKitC-1, Si5351, detector, op-amp, ADC |
 
 ## The circuit boards
 
@@ -61,10 +94,12 @@ The SDR has its [schematic](hardware/sdr/schematic.svg) and no board yet. The T-
   Etere.AI's own receiver code recognises the SDR by its address and plays the station at the right pitch in AM and USB.
 - The wiring drawings are made from the netlists, and a script compares these with the firmware's pins.
 - The circuit boards of the Knob and the Dial are drawn from the same netlists and pass KiCad's rule check. Nobody has ordered one.
-- The photos are renders (`hardware/render.py`), made from the printed cases, the circuit boards and the emulator's display.
-- The firmware written on the real boards, not a build of its own, also runs in [esp32sim](https://github.com/mikroverk/esp32sim)
-  (`scripts/board.py`): knob and keys as levels on the pins, the chip's USB port, and the Dial's ILI9341 wired as in its schematic. With
-  one wire of the display moved, the picture goes. The displays of the T-Embed and of the Rotary are not in esp32sim 0.5.0.
+- The photos are renders (`hardware/render.py`), from the drawing of the front (`hardware/front.py`), the circuit boards and the emulator's
+  display.
+- The firmware written on the real boards, not a build of its own, also runs in [esp32sim](https://github.com/mikroverk/esp32sim): in
+  `scripts/board.py`, and in the simulator. Knob and keys are levels on the pins, the Mac is on the chip's USB port, and the displays are
+  wired as in the schematics: the Dial's ILI9341, the T-Embed's ST7789 and the Rotary's GC9A01. With one wire of the display moved, the
+  picture goes.
 - Real boards, cables and printed cases: not tried.
 
 If you build one, [tell us](https://github.com/etere-ai/etere-diy/issues) how it went. The first ones go on this page.
@@ -79,18 +114,18 @@ None of them transmits, and there is no order in the protocol that could.
 
    ```sh
    pip install esptool
-   esptool.py --chip esp32c3 write_flash 0 etere-knob-0.3.0.bin     # Knob
-   esptool.py --chip esp32s3 write_flash 0 etere-dial-0.3.0.bin     # Dial
-   esptool.py --chip esp32s3 write_flash 0 etere-embed-0.3.0.bin    # Dial on a T-Embed
-   esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.0.bin   # Dial on a CrowPanel Rotary
+   esptool.py --chip esp32c3 write_flash 0 etere-knob-0.3.1.bin     # Knob
+   esptool.py --chip esp32s3 write_flash 0 etere-dial-0.3.1.bin     # Dial
+   esptool.py --chip esp32s3 write_flash 0 etere-embed-0.3.1.bin    # Dial on a T-Embed
+   esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.1.bin   # Dial on a CrowPanel Rotary
    ```
 
    If the board is not found, hold BOOT, press RESET, let BOOT go, and try again.
 3. On the Mac, with [Node 18](https://nodejs.org) or later:
 
    ```sh
-   curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.3.0.tar.gz | tar xz
-   node etere-diy-0.3.0/mac/etere-diy.mjs
+   curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.3.1.tar.gz | tar xz
+   node etere-diy-0.3.1/mac/etere-diy.mjs
    ```
 
    Leave it running. For the Knob and the Dial, open Etere.AI (3.0 or later) and switch on Settings > Terminal. For the SDR, add
@@ -104,13 +139,16 @@ The Mac program has no dependencies. It talks to Etere.AI on this Mac only, and 
 - `mac/`: the program on the Mac, plain JavaScript.
 - `docs/protocol.md`: the lines that travel on the cable. Any board that speaks them works, an Arduino too.
 - `docs/pins.md`: one table of pins for the firmware and the schematics.
+- `simulator/`: the simulator, plain JavaScript round esp32sim ([how it is made](simulator/README.md)). `app/`: the Mac app round it, in Swift.
 - `scripts/board.py knob|dial|embed|rotary|sdr`, after `scripts/build.sh`: the real firmware, turned and pressed without a board.
 - `scripts/test.sh` needs a C compiler and Node. `python3 hardware/draw.py` checks the netlists and draws them again.
-- `hardware/pcb.py` makes the circuit boards again, with the Python inside KiCad 10. `hardware/render.py` takes the photos, with Blender 5.
+- `hardware/pcb.py` makes the circuit boards again, with the Python inside KiCad 10. `hardware/render.py` takes the photos, with Blender 5. Each
+  build's scene is beside its photo (`hardware/knob/etere-knob.blend`): a start for a design of yours.
 
 ## Licence
 
-Code: [MIT](LICENSE). Hardware (`hardware/`): [CERN-OHL-P-2.0](hardware/LICENSE). The letters on the display are IBM Plex, SIL Open Font
-License. You may build them, change them and sell them. "Etere.AI" stays the name of the app: give yours its own.
+Code: [MIT](LICENSE). Hardware (`hardware/`): [CERN-OHL-P-2.0](hardware/LICENSE). The letters on the display and on the fronts are Barlow Condensed,
+SIL Open Font License. The engine of the simulator is esp32sim, MIT, and the chips' boot ROMs are Espressif's, Apache 2.0: see
+[simulator/engine](simulator/engine). You may build them, change them and sell them. "Etere.AI" stays the name of the app: give yours its own.
 
 © 2026 Andrea Piani

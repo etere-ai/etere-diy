@@ -1,0 +1,32 @@
+/* The simulator as a program of its own: one window, four sections, the bar always there. The site has bench.css alone. */
+@font-face { font-family: Barlow Condensed; font-weight: 600; src: url(fonts/BarlowCondensed-SemiBold.ttf); }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: #0d0e10; color: #f6f3ea; font: 15px/1.5 system-ui, sans-serif; }
+[hidden] { display: none !important; }
+a { color: #ffb547; }
+body > header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; padding: 10px 20px; background: #0d0e10; border-bottom: 1px solid #3a3d42; }
+h1, h2 { font: 600 1.45rem/1.1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: .05em; margin: 0; }
+h1 span { color: #a8a49a; }
+nav { display: flex; gap: 4px; margin-left: auto; }
+nav a { padding: 8px 16px; border-radius: 6px; color: #f6f3ea; text-decoration: none; font-weight: 600; }
+nav a:hover { background: #24262a; }
+nav a[aria-selected=true] { background: #ffb547; color: #1d1206; }
+nav a:focus-visible { outline: 3px solid #ffb547; outline-offset: 2px; }
+nav output { font: 12px ui-monospace, Menlo, monospace; opacity: .75; margin-left: 4px; }
+main { flex: 1; width: 100%; max-width: 1500px; margin: 0 auto; padding: 16px 20px; box-sizing: border-box; }
+/* The picture gives way so that a window shows the board and its instruments together. */
+#devices { max-width: calc((100vh - 330px) * 2.7); margin: 0 auto; min-width: min(100%, 860px); }
+footer { padding: 10px 20px 14px; color: #a8a49a; font-size: 13px; text-align: center; }
+.develop { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.develop section { padding: 20px; border-radius: 14px; background: linear-gradient(#2a2c30, #1d1f22); min-width: 0; }
+.develop h2 { margin-bottom: 10px; }
+.develop h3 { font-size: 1em; margin: 16px 0 4px; }
+.develop p { margin: 0 0 10px; }
+.develop pre { position: relative; margin: 8px 0; padding: 12px 14px; border-radius: 6px; background: #0d0e10; color: #d9d5cb; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.develop pre button { float: right; margin: -4px -6px 4px 10px; }
+.develop button { font: 600 13px system-ui, sans-serif; color: #f6f3ea; border: 1px solid #3a3d42; border-radius: 6px; padding: 6px 12px; background: linear-gradient(#26282b, #17181a); cursor: pointer; }
+.develop .go { color: #1d1206; border: 0; padding: 10px 18px; font-size: 15px; background: linear-gradient(#ffcf85, #f0a03c); }
+.develop :focus-visible { outline: 3px solid #ffb547; outline-offset: 2px; }
+.develop table { width: 100%; border-collapse: collapse; }
+.develop th { width: 34%; text-align: left; font-weight: 600; vertical-align: top; }
+.develop th, .develop td { padding: 7px 0; border-top: 1px solid #3a3d42; }
+@media (max-width: 860px) { .develop, .rig { grid-template-columns: minmax(0, 1fr); } nav { margin: 0; flex-wrap: wrap; } nav a { padding: 8px 10px; } #devices { min-width: 0; max-width: none; } }

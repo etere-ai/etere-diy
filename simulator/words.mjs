@@ -1,0 +1,48 @@
+// What the page says. A site in another language hands app.mjs its own.
+export default {
+  start: 'Start the simulator',
+  loading: 'Loading the chip and its firmware',
+  running: 'Running {chip}, {speed}% of the speed of the real chip',
+  stopped: 'The firmware stopped the chip',
+  yours: 'Your firmware',
+  knob: 'Knob',
+  help: 'Turn the knob with the wheel, by dragging round it or with the arrow keys. Press it with a click. The keys are keys.',
+  cable: 'On the USB cable',
+  // Only where server/serve.mjs is, on a computer.
+  ends: { title: 'At the other end of the cable', bench: 'The simulated radio', etere: 'Etere.AI, open on this Mac', other: 'Another radio program, through rigctld' },
+  console: 'Serial console',
+  send: 'Send',
+  deck: {
+    chip: 'Chip', speed: 'Real time', mips: 'MIPS', insns: 'Instructions', seconds: 'Uptime', fps: 'Frames/s',
+    scope: 'Logic analyser', pins: 'Pins to record', record: 'Record', stop: 'Stop', vcd: 'Save VCD', edges: '{n} edges', type: 'A line to the board',
+  },
+  file: 'Firmware, one .bin file with everything in it, for address 0',
+  fileHelp: 'Arduino: Sketch, Export Compiled Binary, the file that ends in .merged.bin. PlatformIO and ESP-IDF: esptool merge_bin. The file stays in this browser: nothing is uploaded.',
+  psram: 'PSRAM',
+  display: 'Display, on the ESP32-S3',
+  none: 'None',
+  turned: 'Turned',
+  parts: 'I2C sensors and other parts, one a line',
+  partsHelp: 'As bus:address:model, for example 0:0x76:bmp280, or pin:number:ws2812 for a strip of LEDs.',
+  buttons: 'Buttons, the numbers of their pins',
+  buttonsHelp: 'Pressed, a button takes its pin to ground.',
+  radio: {
+    band: 'The band around the dial: click to tune, wheel for fine steps.',
+    title: 'The simulated radio', off: 'Off', sends: 'Transmitting, nowhere', air: 'On the air', doors: 'Ports open on this Mac', traffic: 'What the programs say', quiet: 'Connect a program: every command and its answer appear here.',
+    here: 'Listening on', taken: 'Port {port} is taken by another program', inside: '{n} connected',
+    names: { rigctld: 'Hamlib, rigctld', kenwood: 'Kenwood TS-2000', rtl: 'RTL-SDR, rtl_tcp', zbitx: 'HF Signals zBitx' },
+    how: {
+      rigctld: 'For Etere.AI, WSJT-X, Gpredict and most logs. Choose "Hamlib NET rigctl" and this address.',
+      kenwood: 'For programs that speak CAT: a TS-2000 on a network port.',
+      rtl: 'For Etere.AI, SDR++ and Gqrx: a receiver to listen to, with every station listed under Radio.',
+      zbitx: 'For programs that know its network protocol. A made-up radio, not by HF Signals.',
+    },
+  },
+  errors: {
+    image: 'This is not a firmware image for an ESP32.',
+    app: 'This file has the application alone. The simulator needs the merged one, with the bootloader and the partitions.',
+    chip: 'This firmware is for a chip that is not here: ESP32, ESP32-S3, ESP32-C3 and ESP32-C6 are.',
+    parts: 'Displays and sensors can be wired to the ESP32-S3 only.',
+    other: 'It did not start: {why}',
+  },
+};

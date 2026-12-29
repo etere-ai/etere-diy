@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs the simulator with the Node that is in this app. Used by the app itself, by the link in ~/.local/bin and by MCP clients.
+here=$(dirname "$(/usr/bin/readlink -f "$0")")
+export ETERE_SIMULATOR="$here/etere-simulator"
+exec "$here/../Helpers/node" "$here/etere/simulator/server/@ENTRY@" "$@"

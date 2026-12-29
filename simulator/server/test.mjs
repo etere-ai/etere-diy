@@ -1,0 +1,195 @@
+// The radios asked as the programs ask them, and boards with their real firmware on the bench: node simulator/server/test.mjs
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { STATIONS } from '../air.mjs';
+import { BUILDS } from './board.mjs';
+import { client } from './client.mjs';
+import { flash, project } from './project.mjs';
+import { bench as radios, serve } from './serve.mjs';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url)), VERSION = readFileSync(path.join(ROOT, 'firmware/VERSION'), 'utf8').trim();
+
+// A make-believe Etere.AI, before mac/etere-diy.mjs looks for the real one.
+const socket = path.join(os.tmpdir(), `etere-test-${process.pid}.sock`);
+process.env.ETERE_SOCKET = socket;
+const etere = { mode: 'hf', emission: 'usb', dialHz: 14074000, signalDBm: -73, power: 'on', link: 'online', receiverName: 'Tijarafe' }, asked = [];
+const app = http.createServer((q, a) => {
+  if (q.url !== '/state') asked.push(q.url);
+  const khz = q.url.match(/^\/tune\?khz=(.*)/);
+  if (khz) etere.dialHz = Math.round(khz[1] * 1000);
+  a.end(JSON.stringify(etere));
+}).listen(socket);
+
+const table = await radios({ rigctld: 0, kenwood: 0, rtl: 0, zbitx: 0 });
+const { openKenwood, openRigctld } = await import('./rig.mjs');
+const { open } = await import('./rtl.mjs');
+const doors = [await openRigctld(table.rig, { port: 0 }), await openKenwood(table.rig, { port: 0 }), await open({ port: 0 })];
+const { rig } = table;
+
+function talk(port) {
+  const line = net.connect(port, '127.0.0.1');
+  let got = '';
+  line.on('data', (b) => { got += b.toString('latin1'); });
+  return { line, ask: async (text, end) => {
+    got = '';
+    line.write(text);
+    for (let i = 0; i < 200 && !end.test(got); i++) await sleep(5);
+    assert.match(got, end, text);
+    return got;
+  } };
+}
+
+{ // Hamlib's own rigctld gives these answers (4.7.2, -m 1): both forms, and what Etere.AI, WSJT-X and Gpredict ask.
+  const { line, ask } = talk(doors[0].port);
+  assert.equal(await ask('f\n', /\n/), '14074000\n');
+  assert.equal(await ask('+\\set_freq 7074000\n', /RPRT.*\n/), 'set_freq: 7074000\nRPRT 0\n');
+  assert.equal(await ask('+\\get_freq\n', /RPRT.*\n/), 'get_freq: \nFrequency: 7074000\nRPRT 0\n');
+  assert.equal(await ask('M LSB 0\n', /RPRT.*\n/), 'RPRT 0\n');
+  assert.equal(await ask('+\\get_mode currVFO\n', /RPRT.*\n/), 'get_mode: \nMode: LSB\nPassband: 2400\nRPRT 0\n');
+  assert.equal(await ask('M NONSENSE 0\n', /RPRT.*\n/), 'RPRT -1\n');
+  assert.equal(await ask('F 5\n', /RPRT.*\n/), 'RPRT -1\n');
+  assert.equal(await ask('\\chk_vfo\n', /\n/), '0\n');
+  assert.match(await ask('\\dump_state\n', /done\n/), /^1\n2\n0\n/);
+  assert.match(await ask('+\\get_level STRENGTH\n', /RPRT.*\n/), /^get_level: STRENGTH\n-?\d+\nRPRT 0\n$/);
+  await ask('T 1\n', /RPRT 0/); assert.equal(rig.ptt, true); await ask('T 0\n', /RPRT 0/); assert.equal(rig.ptt, false);
+  line.end();
+}
+
+{ // A Kenwood on a line: it sees where rigctld left the radio.
+  const { line, ask } = talk(doors[1].port);
+  assert.equal(await ask('ID;FA;MD;', /MD.;/), 'ID019;FA00007074000;MD1;');
+  await ask('FA00014074000;MD2;FA;', /FA.*;/);
+  assert.deepEqual([rig.hz, rig.mode], [14074000, 'USB']);
+  const state = await ask('IF;', /;/);
+  assert.equal(state.length, 38);
+  assert.equal(state.slice(2, 13), '00014074000');
+  assert.equal(state[29], '2');
+  line.end();
+}
+
+{ // The receiver: the carriers are where the table of stations says, in the units a program works with.
+  const line = net.connect(doors[2].port, '127.0.0.1');
+  const parts = [];
+  line.on('data', (b) => parts.push(b));
+  const order = (n, value) => { const b = Buffer.alloc(5); b[0] = n; b.writeUInt32BE(value, 1); line.write(b); };
+  order(2, 240000); order(1, 9550000);
+  await sleep(700);
+  line.destroy();
+  const all = Buffer.concat(parts);
+  assert.equal(all.toString('latin1', 0, 4), 'RTL0');
+  assert.ok(all.length > 240000 * 2 * 0.4, `only ${all.length} bytes`);
+  const iq = all.subarray(all.length - 2 * 16384 & ~1); // the length is even: twelve bytes, then pairs
+  const strength = (hz) => { let re = 0, im = 0; for (let i = 0; i < 16384; i++) { const w = 2 * Math.PI * hz * i / 240000, a = iq[2 * i] - 127.5, b = iq[2 * i + 1] - 127.5; re += a * Math.cos(w) + b * Math.sin(w); im += b * Math.cos(w) - a * Math.sin(w); } return 10 * Math.log10((re * re + im * im) / 16384 ** 2 + 1e-9); };
+  assert.ok(STATIONS.some((s) => s.hz === 9600000));
+  assert.ok(strength(50000) > strength(-50000) + 25, `carrier ${strength(50000)}, its mirror ${strength(-50000)}`);
+}
+
+const page = await serve(table, 0), here = page.url.slice(0, -1), port = Number(new URL(page.url).port);
+const raw = (method, where, headers = {}, body) => new Promise((done, failed) => http.request({ host: '127.0.0.1', port, method, path: where, headers }, done).on('error', failed).end(body));
+const ours = { Origin: here, 'X-Etere': '1' };
+
+{ // Another site, a name of its own for this address, a plain form: none of them gets to a radio.
+  for (const headers of [{ Origin: 'https://example.com' }, { Host: `example.com:${port}` }, { 'Sec-Fetch-Site': 'cross-site' }])
+    for (const where of ['/board', '/board/frame', '/state']) assert.equal((await raw('GET', where, headers)).statusCode, 403);
+  assert.equal((await raw('POST', '/state', { Origin: here }, '{"hz":1}')).statusCode, 403);
+  assert.equal((await raw('POST', '/state', { ...ours, Origin: 'https://example.com' }, '{"hz":7000000}')).statusCode, 403);
+  assert.equal((await raw('GET', '/../mac/etere-diy.mjs')).statusCode, 404);
+  assert.equal((await raw('GET', '/server/serve.mjs')).statusCode, 404);
+}
+
+const bench = client(port), news = [];
+page.board.on('news', (x) => news.push(x));
+const wait = async (wanted, what) => { for (let i = 0; i < 1500; i++) { const x = news.find(wanted); if (x) { news.length = 0; return x; } await sleep(10); } assert.fail(`never came: ${what ?? wanted}, but ${JSON.stringify(news.slice(-20))}`); };
+const line = (start) => wait((x) => x.line?.startsWith(start), start);
+const firmware = (key) => project(path.join(ROOT, `dist/etere-${key}-${VERSION}.bin`)).image;
+
+// The rest needs the firmware: scripts/build.sh makes it, and the tests of the radios alone go without.
+if (existsSync(path.join(ROOT, `dist/etere-dial-${VERSION}.bin`))) {
+  // A board with its real firmware, its cable up to Etere.AI through the program a real board needs.
+  await bench.run(project('dial', { to: 'etere' }));
+  await line('S 14074000 USB');
+  await bench.act({ turn: 1 });
+  await line('S 14075000 USB');
+  await bench.act({ press: 'power' }); await bench.act({ press: 'scan' });
+  for (let i = 0; i < 300 && !asked.includes('/scan?do=start'); i++) await sleep(10);
+  assert.ok(asked.includes('/power?on=0') && asked.includes('/scan?do=start'), asked.join());
+
+  // Another on the radio of the bench. Not a click is lost, on either kind of encoder, and none counts for two.
+  for (const [key, clicks] of [['rotary', 12], ['embed', -12]]) {
+    rig.set({ hz: 7050000, mode: 'CW' });
+    await bench.run(project(key));
+    await line('S 7050000 CW');
+    await bench.act({ turn: clicks });
+    await line(`S ${7050000 + 1000 * clicks} CW`);
+  }
+
+  // The display is what is on the glass: a round one lit in the middle and dark in the corners, written from left to right.
+  await bench.run(project('rotary'));
+  await line('S 7038000 CW');
+  const dark = (x) => {
+    const { wide, dots } = page.board.frame;
+    let n = 0;
+    for (let y = 88; y < 124; y++) for (let i = x; i < x + 40; i++) n += (dots[y * wide + i] >> 11) < 8;
+    return n;
+  };
+  // The answer is on the glass a moment after it is on the line, more where the computer is busy.
+  for (let i = 0; i < 100 && dark(175) <= 1.5 * dark(20); i++) await sleep(100);
+  assert.ok(dark(175) > 1.5 * dark(20), `mirrored: ${dark(20)} dark dots on the left, ${dark(175)} on the right`);
+  const png = await bench.screen(), { wide, high } = page.board.frame;
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20), wide, high], [240, 240, 240, 240]);
+
+  // The logic analyser sees the contacts of a click, and says so in a file others read.
+  await bench.act({ trace: 'start', pins: '45,42' });
+  await bench.act({ turn: 1 });
+  await line('S 7039000 CW');
+  const vcd = await bench.waves();
+  assert.match(vcd, /\$timescale/);
+  assert.ok(vcd.split('\n').filter((l) => /^[01]\S/.test(l)).length >= 4, vcd.slice(0, 400));
+  await bench.act({ turn: -1 });
+  await line('S 7038000 CW');
+
+  // An AI's tools on the same board.
+  const ai = spawn(process.execPath, [path.join(ROOT, 'simulator/server/cli.mjs'), 'mcp', '--port', String(port)], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const answers = createInterface({ input: ai.stdout })[Symbol.asyncIterator]();
+  let id = 0;
+  const call = async (method, params) => { ai.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params })}\n`); const a = JSON.parse((await answers.next()).value); assert.equal(a.id, id); return a.result; };
+  const tool = (name, given) => call('tools/call', { name, arguments: given });
+  assert.equal((await call('initialize', { protocolVersion: '2025-06-18', capabilities: {} })).serverInfo.name, 'etere-simulator');
+  assert.ok((await call('tools/list')).tools.every((t) => t.description && t.inputSchema.type === 'object'));
+  await tool('turn_knob', { clicks: 2 });
+  assert.match((await tool('read_serial', { wait_for: 'S 7040000' })).content[0].text, /^(?!"S 7040000)/);
+  assert.equal(rig.hz, 7040000);
+  const [picture] = (await tool('look')).content;
+  assert.equal(Buffer.from(picture.data, 'base64').toString('latin1', 1, 4), 'PNG');
+  assert.ok((await tool('press_key', { key: 'nothing' })).isError);
+  ai.stdin.end();
+
+  // A firmware of somebody else: the pieces as the three tools leave them, and what cannot run says why.
+  const image = Buffer.from(firmware('dial')), there = mkdtempSync(path.join(os.tmpdir(), 'etere-'));
+  const put = (name, bytes) => writeFileSync(path.join(there, name), bytes);
+  put('bootloader.bin', image.subarray(0, 0x7000)); put('partitions.bin', image.subarray(0x8000, 0x8c00)); put('firmware.bin', image.subarray(0x10000));
+  assert.ok(Buffer.from(flash(there)).equals(image)); // PlatformIO
+  assert.ok(Buffer.from(flash(path.join(there, 'firmware.bin'))).equals(image));
+  put('flasher_args.json', JSON.stringify({ flash_files: { '0x0': 'bootloader.bin', '0x8000': 'partitions.bin', '0x10000': 'firmware.bin' } }));
+  assert.ok(Buffer.from(flash(there)).equals(image)); // ESP-IDF
+  put('mine.json', JSON.stringify({ firmware: 'firmware.bin', devices: BUILDS.dial.devices, keys: [{ name: 'go', pin: 7 }] }));
+  await bench.run(project(path.join(there, 'mine.json')));
+  await wait((x) => x.line?.startsWith('H 1 dial'), 'the greeting of a board from a file');
+  await bench.act({ press: 'go' });
+  await line('A power');
+  rmSync(there, { recursive: true });
+  await assert.rejects(bench.run({ spec: { name: 'x', devices: [] }, image: Buffer.alloc(100_000) }), /image/);
+} else console.log('no firmware in dist/: the boards are not tried');
+
+page.close(); app.close(); for (const d of doors) d.close(); table.close();
+rmSync(socket, { force: true });
+console.log('simulator: ok');
+process.exit(0);

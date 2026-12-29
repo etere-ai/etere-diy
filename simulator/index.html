@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Etere Hardware Simulator</title>
+<link rel="stylesheet" href="bench.css">
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<header>
+  <h1>ETERE <span>HARDWARE SIMULATOR</span></h1>
+  <nav role="tablist" aria-label="Sections">
+    <a href="#devices" role="tab">Devices</a>
+    <a href="#radio" role="tab">Radio <output id="now-hz"></output></a>
+    <a href="#connect" role="tab">Connect <output id="now-in"></output></a>
+    <a href="#develop" role="tab">Develop</a>
+  </nav>
+</header>
+<main>
+  <div id="devices"><div id="bench"></div></div>
+  <div id="radio" hidden></div>
+  <div id="connect" hidden></div>
+  <div id="develop" class="develop" hidden></div>
+</main>
+<footer>Runs real firmware, not the Etere.AI app. Nothing here transmits. <a href="https://github.com/etere-ai/etere-diy" target="_blank">Source on GitHub</a>, boards on <a href="https://github.com/mikroverk/esp32sim" target="_blank">esp32sim</a>.</footer>
+<script type="module">
+import { bench } from './app.mjs';
+import { develop } from './develop.mjs';
+import { engine } from './engine.mjs';
+import { Rig, radios } from './radios.mjs';
+
+const $ = (id) => document.getElementById(id), SECTIONS = ['devices', 'radio', 'connect', 'develop'];
+function section() {
+  const at = SECTIONS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'devices';
+  for (const id of SECTIONS) $(id).hidden = id !== at;
+  for (const a of document.querySelectorAll('nav a')) a.ariaSelected = String(a.hash === `#${at}`);
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', section);
+section();
+
+const builds = await (await fetch('builds.json')).json(), rig = new Rig();
+const desk = bench($('bench'), { builds, files: (key) => ({ photo: `${key}.jpg` }), engine, rig });
+radios($('radio'), $('connect'), rig);
+develop($('develop'), () => { desk.pick('yours'); location.hash = 'devices'; });
+rig.on('news', () => {
+  $('now-hz').textContent = (rig.hz / 1e6).toFixed(3);
+  $('now-in').textContent = Object.values(rig.doors).reduce((n, d) => n + d.clients, 0) || '';
+});
+</script>
+</body>
+</html>

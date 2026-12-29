@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 file(STRINGS ${CMAKE_CURRENT_LIST_DIR}/VERSION PROJECT_VER LIMIT_COUNT 1)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/VERSION)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 idf_build_set_property(MINIMAL_BUILD ON)
 idf_build_set_property(DEPENDENCIES_LOCK dependencies.lock.${IDF_TARGET})

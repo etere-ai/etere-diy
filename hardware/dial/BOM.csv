@@ -2,7 +2,7 @@ ref,quantity,part,notes,price_seen,price_source,price_date
 U1,1,"ESP32-S3-DevKitC-1, any flash size",with the pin headers soldered,15.95 USD (N8),https://www.adafruit.com/product/5312,2026-12-26
 DS1,1,"2.8 inch 320 x 240 SPI display, ILI9341, red board with 14 pins","MSP2807 (touch) or MSP2806 (no touch), 86 x 50 mm",,,
 ENC1,1,"EC11 rotary encoder with push switch, bare part","M7 x 0.75 threaded bushing with nut and washer, 20 mm D shaft (6 mm, 4.5 mm over the flat)",4.50 USD,https://www.adafruit.com/product/377,2026-12-26
-"SW1,SW2,SW3,SW4",4,"Push button PBS-33B or alike, 12 mm hole, normally open, momentary","head up to 17.5 mm, no more than 28 mm behind the panel",2.95 USD each,https://alpha3dlab.com/products/waterproof-momentary-push-button-switch,2026-12-26
+"SW1,SW2,SW3,SW4",4,"MX key switch, plate mounted (3 pins)","Cherry MX or one with the same body, any feel. Clips in the plate, wires soldered to its two pins",,,
 R1,1,"Resistor 220 ohm, 1/4 W",in the display LED wire,,,
 W1,1,"Jumper wires with female ends, 20 cm","15 on the ESP32 board side, 8 on the display side, cut the other end where it is soldered",,,
 H1,4,"M3 x 10 pan head screw",back plate,,,
@@ -10,8 +10,11 @@ H2,4,"M2.5 x 6 pan head screw for plastic",display,,,
 H3,1,"Cable tie, 2.5 mm wide",holds the board,,,
 H4,4,"Stick-on rubber foot, 8 to 10 mm",,,,
 H5,1,USB data cable,"Micro-USB on the Espressif board, USB-C on most copies",,,
-P1,1,"Printed parts: shell, back plate, knob",about 200 g of PLA or PETG,,,
+P1,1,"Printed parts: shell, back plate, knob skirt, 4 key caps, display frame","about 260 g of PLA or PETG if solid, less with infill",,,
+P2,1,"Front plate, aluminium 1.6 mm, 189.2 x 107.2 mm","files in plate/, ask the maker for a price",,,
+P3,1,"Knob cap, aluminium, 35 mm wide and 7.3 high","turned to the sizes in the README, or printed from case/cap.stl",,,
+H6,4,"M3 x 8 button head screw, black","ISO 7380, 5.7 mm head, for the plate",,,
 "J1,J3",2,"Pin socket 1 x 22, 2.54 mm","only with the circuit board of pcb/, for the ESP32 board",,,
 J4,1,"Pin header 1 x 8, 2.54 mm","only with the circuit board of pcb/, to the display",,,
 J5,1,"Pin header 1 x 5, 2.54 mm","only with the circuit board of pcb/, to the encoder",,,
-J6,1,"Pin header 1 x 6, 2.54 mm","only with the circuit board of pcb/, to the buttons",,,
+J6,1,"Pin header 1 x 6, 2.54 mm","only with the circuit board of pcb/, to the keys",,,

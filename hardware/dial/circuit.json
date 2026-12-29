@@ -9,10 +9,10 @@
     "DS1": {"module": "ili9341-2.8-spi", "label": "2.8 inch ILI9341 SPI display, 320 x 240"},
     "ENC1": {"module": "ec11-push", "label": "EC11 encoder with push"},
     "R1": {"module": "resistor", "label": "220 ohm, 1/4 W", "value": "220"},
-    "SW1": {"module": "push-button", "label": "Key 1"},
-    "SW2": {"module": "push-button", "label": "Key 2"},
-    "SW3": {"module": "push-button", "label": "Key 3"},
-    "SW4": {"module": "push-button", "label": "Key 4"}
+    "SW1": {"module": "push-button", "label": "Key 1, MX switch"},
+    "SW2": {"module": "push-button", "label": "Key 2, MX switch"},
+    "SW3": {"module": "push-button", "label": "Key 3, MX switch"},
+    "SW4": {"module": "push-button", "label": "Key 4, MX switch"}
   },
   "nets": [
     {"name": "GND", "function": "Ground", "colour": "#222222", "colour_name": "black", "pins": ["U1.GND.J1", "ENC1.C", "ENC1.E", "SW1.2", "SW2.2", "SW3.2", "SW4.2", "DS1.GND"]},

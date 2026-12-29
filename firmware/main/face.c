@@ -7,19 +7,20 @@
 
 #define RGB(r, g, b) ((uint16_t)(((r) & 0xf8) << 8 | ((g) & 0xfc) << 3 | (b) >> 3))
 
-static const uint16_t glass = RGB(14, 10, 6), amber = RGB(255, 176, 64), dim = RGB(158, 104, 40), ghost = RGB(38, 26, 14),
-                      hot = RGB(255, 92, 48);
+// Etere.AI's main display: a liquid crystal lit from behind. What is off still shows in the glass.
+static const uint16_t ink = RGB(29, 18, 6), hot = RGB(172, 30, 18), lit = RGB(255, 196, 104);
+enum { FULL = 15, SOFT = 11, GHOST = 2 };
 
 #if CONFIG_ETERE_ROTARY
-enum { FIGURES_TOP = 92, NAME_TOP = 144, NOTICE_TOP = 76, WIDE = SMALL_FIGURE_WIDTH, HIGH = SMALL_FIGURE_HEIGHT, POINT = 6, UNDER = 15 };
+enum { FIGURES_TOP = 88, NAME_TOP = 142, NOTICE_TOP = 72, WIDE = SMALL_FIGURE_WIDTH, HIGH = SMALL_FIGURE_HEIGHT, POINT = 6, UNDER = 17 };
 #define FIGURE small_figure
 #else
-enum { WIDE = FIGURE_WIDTH, HIGH = FIGURE_HEIGHT, POINT = 9, UNDER = 19 };
+enum { WIDE = FIGURE_WIDTH, HIGH = FIGURE_HEIGHT, POINT = 9, UNDER = 27 };
 #define FIGURE figure
 #if CONFIG_ETERE_EMBED
-enum { FIGURES_TOP = 30, NAME_TOP = 91, METER_TOP = 146, NOTICE_TOP = 44 };
+enum { FIGURES_TOP = 30, NAME_TOP = 97, METER_TOP = 142, METER_HIGH = 18, NOTICE_TOP = 40 };
 #else
-enum { FIGURES_TOP = 42, NAME_TOP = 110, METER_TOP = 164, NOTICE_TOP = 78 };
+enum { FIGURES_TOP = 52, NAME_TOP = 132, METER_TOP = 192, METER_HIGH = 28, NOTICE_TOP = 76 };
 #endif
 #endif
 
@@ -34,21 +35,51 @@ static uint16_t mix(uint16_t under, uint16_t ink, int a)
     return (uint16_t)(r << 11 | g << 5 | l);
 }
 
-static void stamp(const uint8_t *bits, int x, int y, int w, int h, uint16_t ink)
+static void stamp(const uint8_t *bits, int x, int y, int w, int h, uint16_t colour, int strength)
 {
     for (int i = 0; i < w * h; ++i) {
         const int a = i % 2 ? bits[i / 2] & 15 : bits[i / 2] >> 4;
         const int px = x + i % w, py = y + i / w;
         if (!a || px < 0 || px >= FACE_WIDTH || py < 0 || py >= FACE_HEIGHT) continue;
         uint16_t *p = &page[py * FACE_WIDTH + px];
-        *p = mix(*p, ink, a);
+        *p = mix(*p, colour, a * strength / FULL);
     }
 }
 
-static void box(int x, int y, int w, int h, uint16_t ink)
+static void box(int x, int y, int w, int h, uint16_t colour, int strength)
 {
     for (int py = y; py < y + h; ++py)
-        for (int px = x; px < x + w; ++px) page[py * FACE_WIDTH + px] = ink;
+        for (int px = x; px < x + w; ++px) page[py * FACE_WIDTH + px] = mix(page[py * FACE_WIDTH + px], colour, strength);
+}
+
+#if CONFIG_ETERE_EMBED
+static void frame(int x, int y, int w, int h, uint16_t colour, int strength)
+{
+    box(x, y, w, 1, colour, strength);
+    box(x, y + h - 1, w, 1, colour, strength);
+    box(x, y + 1, 1, h - 2, colour, strength);
+    box(x + w - 1, y + 1, 1, h - 2, colour, strength);
+}
+#endif
+
+// The lamp behind the glass, brightest up and to the left. Sixteen bits have few ambers: a 4 x 4 pattern hides the steps.
+static void lamp(void)
+{
+    static const uint8_t pattern[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+    enum { X = FACE_WIDTH * 38 / 100, Y = FACE_HEIGHT * 28 / 100, FAR = (FACE_WIDTH - X) * (FACE_WIDTH - X) + (FACE_HEIGHT - Y) * (FACE_HEIGHT - Y) };
+    static const int near[3] = { 255, 200, 116 }, mid[3] = { 247, 163, 60 }, far[3] = { 226, 132, 34 };
+    for (int y = 0; y < FACE_HEIGHT; ++y) {
+        for (int x = 0; x < FACE_WIDTH; ++x) {
+            const int d = ((x - X) * (x - X) + (y - Y) * (y - Y)) * 256 / FAR, nudge = pattern[(y & 3) * 4 + (x & 3)];
+            int c[3];
+            for (int i = 0; i < 3; ++i) {
+                const int v = d < 96 ? near[i] + (mid[i] - near[i]) * d / 96 : mid[i] + (far[i] - mid[i]) * (d - 96) / 160;
+                c[i] = v + (i == 1 ? nudge / 4 : nudge / 2);
+                if (c[i] > 255) c[i] = 255;
+            }
+            page[y * FACE_WIDTH + x] = RGB(c[0], c[1], c[2]);
+        }
+    }
 }
 
 static int width(const font_t *f, const char *s)
@@ -58,17 +89,31 @@ static int width(const font_t *f, const char *s)
     return w;
 }
 
-static int text(const font_t *f, int x, int y, const char *s, uint16_t ink)
+static int text(const font_t *f, int x, int y, const char *s, uint16_t colour, int strength)
 {
     for (; *s; ++s) {
         const glyph_t g = f->glyphs[*s - 0x20];
-        stamp(f->bits + g.at, x, y, g.width, f->height, ink);
+        stamp(f->bits + g.at, x, y, g.width, f->height, colour, strength);
         x += g.width;
     }
     return x;
 }
 
-static void centred(const font_t *f, int middle, int y, const char *s, uint16_t ink) { text(f, middle - width(f, s) / 2, y, s, ink); }
+static void centred(const font_t *f, int middle, int y, const char *s, uint16_t colour, int strength)
+{
+    text(f, middle - width(f, s) / 2, y, s, colour, strength);
+}
+
+#if !CONFIG_ETERE_ROTARY
+// A word cut out of a dark plate, as the mode on Etere.AI's display.
+static int plate(const font_t *f, int x, int y, const char *s)
+{
+    const int w = width(f, s) + 11;
+    box(x, y, w, f->height, ink, FULL);
+    text(f, x + 6, y, s, lit, FULL);
+    return x + w;
+}
+#endif
 
 // Nine figures, 2000.000.00 at most: megahertz, kilohertz, tens of hertz. The unlit ones show through the glass.
 static void frequency(const radio_t *r)
@@ -78,20 +123,21 @@ static void frequency(const radio_t *r)
     int64_t left_over = r->hz / 10;
     int32_t worth = 10;
     int x = left + FIGURES * (WIDE + 1) + 2 * POINT;
-    const bool lit = radio_tunes(r);
+    const bool on = radio_tunes(r);
+    const int strength = r->power ? FULL : SOFT / 2;
     for (int i = 0; i < FIGURES; ++i) {
         if (i == 2 || i == 5) {
             x -= POINT;
-            box(x + 1, TOP + HIGH - POINT / 2 - 2, POINT / 2 + 1, POINT / 2 + 1, !lit ? ghost : r->power ? amber : dim);
+            box(x + 1, TOP + HIGH - POINT / 2 - 2, POINT / 2 + 1, POINT / 2 + 1, ink, on ? strength : GHOST);
         }
         x -= WIDE + 1;
-        stamp(FIGURE(8), x, TOP, WIDE, HIGH, ghost);
+        stamp(FIGURE(8), x, TOP, WIDE, HIGH, ink, GHOST);
         // Down to 0.000.00 the zeros stay on.
-        if (lit && (left_over > 0 || i <= 5)) stamp(FIGURE((int)(left_over % 10)), x, TOP, WIDE, HIGH, r->power ? amber : dim);
+        if (on && (left_over > 0 || i <= 5)) stamp(FIGURE((int)(left_over % 10)), x, TOP, WIDE, HIGH, ink, strength);
         left_over /= 10;
         // The figure the knob moves.
         const int32_t step = radio_step_hz(r);
-        if (lit && step >= worth && (i == 5 || step < worth * 10)) box(x + 1, TOP + HIGH + 5, UNDER, 3, hot);
+        if (on && step >= worth && (i == 5 || step < worth * 10)) box(x + 1, TOP + HIGH + 4, UNDER, 4, ink, FULL);
         if (i < 8) worth *= 10;
     }
 }
@@ -111,7 +157,8 @@ static void ring(const radio_t *r)
             const int bar = (int)turn;
             if (bar >= BARS || turn - (float)bar > 0.72f) continue;
             const int at = (bar + 1) * 150 / BARS;
-            page[y * FACE_WIDTH + x] = at > now ? ghost : at > 91 ? hot : amber;
+            uint16_t *p = &page[y * FACE_WIDTH + x];
+            *p = mix(*p, at > 91 ? hot : ink, at > now ? GHOST : FULL);
         }
     }
 }
@@ -122,11 +169,11 @@ static void menu(const radio_t *r)
     const char *const names[] = { "MODE", "SCAN", "NEXT", "SAVE", r->power ? "OFF" : "ON", "FLIP" };
     enum { MIDDLE = FACE_WIDTH / 2, TOP = 146 };
     const int i = r->menu - 1;
-    box(MIDDLE - 36, TOP, 72, 34, amber);
-    centred(&large_font, MIDDLE, TOP + 3, names[i], glass);
-    if (i > 0) centred(&small_font, MIDDLE - 62, TOP + 7, names[i - 1], dim);
-    if (i + 1 < MENU_ENTRIES) centred(&small_font, MIDDLE + 62, TOP + 7, names[i + 1], dim);
-    for (int k = 0; k < MENU_ENTRIES; ++k) box(MIDDLE - MENU_ENTRIES * 6 + 4 + k * 12, TOP + 46, 5, 5, k == i ? amber : ghost);
+    box(MIDDLE - 36, TOP, 72, 34, ink, FULL);
+    centred(&large_font, MIDDLE, TOP + 2, names[i], lit, FULL);
+    if (i > 0) centred(&small_font, MIDDLE - 62, TOP + 7, names[i - 1], ink, SOFT);
+    if (i + 1 < MENU_ENTRIES) centred(&small_font, MIDDLE + 62, TOP + 7, names[i + 1], ink, SOFT);
+    for (int k = 0; k < MENU_ENTRIES; ++k) box(MIDDLE - MENU_ENTRIES * 6 + 4 + k * 12, TOP + 46, 5, 5, ink, k == i ? FULL : GHOST);
 }
 #else
 static void meter(const radio_t *r)
@@ -136,14 +183,14 @@ static void meter(const radio_t *r)
         { 10, "1" }, { 30, "3" }, { 50, "5" }, { 70, "7" }, { 90, "9" }, { 110, "+20" }, { 130, "+40" }, { 150, "+60" } };
     // The scale of radio_s_tenths: S9 at 90, then ten decibels each ten up to +60.
     const int now = radio_s_tenths(r);
-    centred(&small_font, LEFT - 4, TOP - 19, "S", dim);
+    centred(&small_font, LEFT, TOP - 22, "S", ink, FULL);
     for (size_t i = 0; i < sizeof marks / sizeof marks[0]; ++i) {
         const int x = LEFT + marks[i].tenths * BARS * PITCH / 150 - PITCH / 2;
-        centred(&small_font, x < 302 ? x : 302, TOP - 19, marks[i].name, marks[i].tenths > 90 ? hot : dim);
+        centred(&small_font, x < 296 ? x : 296, TOP - 22, marks[i].name, marks[i].tenths > 90 ? hot : ink, FULL);
     }
     for (int i = 0; i < BARS; ++i) {
         const int at = (i + 1) * 150 / BARS;
-        box(LEFT + i * PITCH, TOP, PITCH - 2, 14, at > now ? ghost : at > 91 ? hot : amber);
+        box(LEFT + i * PITCH, TOP, PITCH - 2, METER_HIGH, at > 91 ? hot : ink, at > now ? GHOST : FULL);
     }
 }
 
@@ -155,21 +202,9 @@ static void menu(const radio_t *r)
     for (int i = 0; i < MENU_ENTRIES; ++i) {
         const int x = 6 + i * 52;
         const bool on = r->menu == i + 1;
-        box(x, 127, 48, 32, on ? amber : dim);
-        if (!on) box(x + 1, 128, 46, 30, glass);
-        centred(&small_font, x + 24, 133, i + 1 == MENU_POWER ? (r->power ? "OFF" : "ON") : names[i], on ? glass : amber);
-    }
-}
-#else
-static void keys(const radio_t *r)
-{
-    static const char *const names[] = { "POWER", "MODE", "SCAN", "SAVE" };
-    for (int i = 0; i < 4; ++i) {
-        const int x = 8 + i * 77;
-        const bool on = (i == 0 && r->power) || (i == 2 && r->scanning);
-        box(x, 206, 73, 26, on ? amber : dim);
-        if (!on) box(x + 1, 207, 71, 24, glass);
-        centred(&small_font, x + 36, 209, names[i], on ? glass : amber);
+        if (on) box(x, 127, 48, 32, ink, FULL);
+        else frame(x, 127, 48, 32, ink, SOFT);
+        centred(&small_font, x + 24, 133, i + 1 == MENU_POWER ? (r->power ? "OFF" : "ON") : names[i], on ? lit : ink, FULL);
     }
 }
 #endif
@@ -177,15 +212,15 @@ static void keys(const radio_t *r)
 
 static void notice(const char *head, const char *first, const char *second)
 {
-    centred(&large_font, FACE_WIDTH / 2, NOTICE_TOP, head, amber);
-    centred(&small_font, FACE_WIDTH / 2, NOTICE_TOP + 40, first, dim);
-    centred(&small_font, FACE_WIDTH / 2, NOTICE_TOP + 62, second, dim);
+    centred(&large_font, FACE_WIDTH / 2, NOTICE_TOP, head, ink, FULL);
+    centred(&small_font, FACE_WIDTH / 2, NOTICE_TOP + 40, first, ink, SOFT);
+    centred(&small_font, FACE_WIDTH / 2, NOTICE_TOP + 62, second, ink, SOFT);
 }
 
 void face_draw(uint16_t *pixels, const radio_t *r)
 {
     page = pixels;
-    box(0, 0, FACE_WIDTH, FACE_HEIGHT, glass);
+    lamp();
     if (!r->mac) return notice("Waiting for the Mac", "Plug in the cable and run", "etere-diy");
 #if CONFIG_ETERE_ROTARY
     const char *const silent = "Etere.AI: no answer";
@@ -200,21 +235,21 @@ void face_draw(uint16_t *pixels, const radio_t *r)
     const char *state = !r->power ? "OFF" : r->scanning ? "SCANNING" : r->online ? "ONLINE" : "CONNECTING";
 #if CONFIG_ETERE_ROTARY
     ring(r);
-    centred(&small_font, FACE_WIDTH / 2, 32, state, r->online && r->power ? amber : dim);
-    centred(&large_font, FACE_WIDTH / 2, 56, r->mode, amber);
+    centred(&small_font, FACE_WIDTH / 2, 30, state, ink, r->online && r->power ? FULL : SOFT);
+    centred(&large_font, FACE_WIDTH / 2, 53, r->mode, ink, FULL);
     if (!r->menu) {
-        if (radio_tunes(r)) centred(&small_font, FACE_WIDTH / 2, 168, step, dim);
+        if (radio_tunes(r)) centred(&small_font, FACE_WIDTH / 2, 168, step, ink, SOFT);
         const int s = radio_s_tenths(r);
         char level[8];
         snprintf(level, sizeof level, s > 90 ? "S9+%d" : "S%d", s > 90 ? s - 90 : s / 10);
-        if (s) centred(&large_font, FACE_WIDTH / 2, 194, level, s > 90 ? hot : amber);
+        if (s) centred(&large_font, FACE_WIDTH / 2, 192, level, s > 90 ? hot : ink, FULL);
     }
     enum { NAME_WIDTH = 176 };
 #else
-    text(&large_font, 12, 6, r->mode, amber);
-    if (radio_tunes(r)) centred(&small_font, FACE_WIDTH / 2, 10, step, dim);
-    text(&small_font, FACE_WIDTH - 12 - width(&small_font, state), 10, state, r->online && r->power ? amber : dim);
-    enum { NAME_WIDTH = FACE_WIDTH - 24 };
+    enum { EDGE = 14, HEAD = FIGURES_TOP > 40 ? 12 : 5, NAME_WIDTH = FACE_WIDTH - 2 * EDGE };
+    const int after = plate(&small_font, EDGE, HEAD, r->mode);
+    if (radio_tunes(r)) text(&small_font, after + 14, HEAD, step, ink, FULL);
+    text(&small_font, FACE_WIDTH - EDGE - width(&small_font, state), HEAD, state, ink, r->online && r->power ? FULL : SOFT);
 #endif
 
     frequency(r);
@@ -225,13 +260,13 @@ void face_draw(uint16_t *pixels, const radio_t *r)
 #if CONFIG_ETERE_ROTARY
     if (r->menu) return menu(r);
 #endif
-    centred(&small_font, FACE_WIDTH / 2, NAME_TOP, name, dim);
+    centred(&small_font, FACE_WIDTH / 2, NAME_TOP, name, ink, FULL);
 #if CONFIG_ETERE_ROTARY
 #elif CONFIG_ETERE_EMBED
     if (r->menu) menu(r);
     else meter(r);
 #else
+    box(EDGE, NAME_TOP - 7, FACE_WIDTH - 2 * EDGE, 1, ink, 5);
     meter(r);
-    keys(r);
 #endif
 }

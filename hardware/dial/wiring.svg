@@ -140,25 +140,25 @@
 <circle cx="564" cy="708" r="5" fill="#d9a53a" stroke="#7a6a3c"/>
 <text x="578" y="712" font-size="12" text-anchor="start" font-weight="400" fill="#1c1c1c">2</text>
 <rect x="550" y="740" width="216" height="82" rx="8" fill="#f3f0e8" stroke="#5d5a50"/>
-<text x="562" y="760" font-size="12.5" text-anchor="start" font-weight="700" fill="#1c1c1c">SW1  Key 1</text>
+<text x="562" y="760" font-size="12.5" text-anchor="start" font-weight="700" fill="#1c1c1c">SW1  Key 1, MX switch</text>
 <circle cx="564" cy="780" r="5" fill="#d9a53a" stroke="#7a6a3c"/>
 <text x="578" y="784" font-size="12" text-anchor="start" font-weight="400" fill="#1c1c1c">1</text>
 <circle cx="564" cy="804" r="5" fill="#d9a53a" stroke="#7a6a3c"/>
 <text x="578" y="808" font-size="12" text-anchor="start" font-weight="400" fill="#1c1c1c">2</text>
 <rect x="550" y="836" width="216" height="82" rx="8" fill="#f3f0e8" stroke="#5d5a50"/>
-<text x="562" y="856" font-size="12.5" text-anchor="start" font-weight="700" fill="#1c1c1c">SW2  Key 2</text>
+<text x="562" y="856" font-size="12.5" text-anchor="start" font-weight="700" fill="#1c1c1c">SW2  Key 2, MX switch</text>
 <circle cx="564" cy="876" r="5" fill="#d9a53a" stroke="#7a6a3c"/>
 <text x="578" y="880" font-size="12" text-anchor="start" font-weight="400" fill="#1c1c1c">1</text>
 <circle cx="564" cy="900" r="5" fill="#d9a53a" stroke="#7a6a3c"/>
 <text x="578" y="904" font-size="12" text-anchor="start" font-weight="400" fill="#1c1c1c">2</text>
 <rect x="550" y="932" width="216" height="82" rx="8" fill="#f3f0e8" stroke="#5d5a50"/>
-<text x="562" y="952" font-size="12.5" text-anchor="start" font-weight="700" fill="#1c1c1c">SW3  Key 3</text>
+<text x="562" y="952" font-size="12.5" text-anchor="start" font-weight="700" fill="#1c1c1c">SW3  Key 3, MX switch</text>
 <circle cx="564" cy="972" r="5" fill="#d9a53a" stroke="#7a6a3c"/>
 <text x="578" y="976" font-size="12" text-anchor="start" font-weight="400" fill="#1c1c1c">1</text>
 <circle cx="564" cy="996" r="5" fill="#d9a53a" stroke="#7a6a3c"/>
 <text x="578" y="1000" font-size="12" text-anchor="start" font-weight="400" fill="#1c1c1c">2</text>
 <rect x="550" y="1028" width="216" height="82" rx="8" fill="#f3f0e8" stroke="#5d5a50"/>
-<text x="562" y="1048" font-size="12.5" text-anchor="start" font-weight="700" fill="#1c1c1c">SW4  Key 4</text>
+<text x="562" y="1048" font-size="12.5" text-anchor="start" font-weight="700" fill="#1c1c1c">SW4  Key 4, MX switch</text>
 <circle cx="564" cy="1068" r="5" fill="#d9a53a" stroke="#7a6a3c"/>
 <text x="578" y="1072" font-size="12" text-anchor="start" font-weight="400" fill="#1c1c1c">1</text>
 <circle cx="564" cy="1092" r="5" fill="#d9a53a" stroke="#7a6a3c"/>
