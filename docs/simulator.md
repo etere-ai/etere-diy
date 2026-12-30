@@ -9,6 +9,7 @@ Nothing here transmits.
 - [Your firmware](#your-firmware)
 - [A board of your own](#a-board-of-your-own)
 - [The radios](#the-radios)
+- [A MIDI controller](#a-midi-controller)
 - [With the real Etere.AI](#with-the-real-etereai)
 - [With an AI](#with-an-ai)
 - [Commands](#commands)
@@ -140,6 +141,30 @@ stations and a teleprinter are around 14.074 MHz. *Connect* shows every command 
 The ports listen on this computer only. `--lan` opens the radios to your home network, never the window.
 
 Tested with Hamlib 4.7.2. If a program does not get on with it, [tell us](https://github.com/etere-ai/etere-diy/issues) which.
+
+## A MIDI controller
+
+On a Mac, a controller with knobs and keys that every program with MIDI sees as one plugged in. It needs no bench and no board:
+
+```sh
+etere-simulator midi ctr2-dial "turn 100 5" "press 31"     # knob 100 five clicks up, then key 31
+etere-simulator midi                                       # the same, typed: Ctrl-D pulls it out
+```
+
+`ctr2-midi`, `ctr2-dial`, `ctr2-max` and `ctr2-bluetooth` have the port names of the CTR2 controllers by
+[Lynovation](https://ctr2.lynovation.com), for programs that recognise them; any other word is a name of yours. Knobs are control changes, keys
+are notes, all on channel 1.
+
+| Order | What it sends |
+|---|---|
+| `turn KNOB CLICKS` | 65 for each click up, 63 for each down: an endless knob that says its speed around 64 |
+| `step KNOB CLICKS` | 1 up, 126 down: the other usual kind of endless knob |
+| `set KNOB VALUE` | the value, 0 to 127: a knob with two ends |
+| `press KEY [MS]` | a note on, and its note off after 60 ms or as long as you say |
+| `down KEY`, `up KEY` | one half of it: pull the plug with a key down and see that your program lets it go |
+| `wait MS` | nothing, for that long |
+
+It is ours and not Lynovation's, and says nothing about how a real one behaves over Bluetooth.
 
 ## With the real Etere.AI
 

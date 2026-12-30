@@ -24,7 +24,7 @@ must not reach a program on your computer.
 | `index.html`, `desk.css`, `radios.mjs`, `develop.mjs`, `engine.mjs` | What only the program on a computer has: its window, the radios, the commands, the way to the shared board |
 | `air.mjs` | The stations: each makes its own signal, as I and Q |
 | `zbitx.mjs` | A radio that speaks the network protocol of the HF Signals zBitx |
-| `server/` | `cli.mjs` the command, `serve.mjs` the page and the ports, `board.mjs` the shared board, `project.mjs` finds a firmware in a build folder, `mcp.mjs` the tools of an AI, `rig.mjs` and `rtl.mjs` the radios, `test.mjs` tries all of it |
+| `server/` | `cli.mjs` the command, `serve.mjs` the page and the ports, `board.mjs` the shared board, `project.mjs` finds a firmware in a build folder, `mcp.mjs` the tools of an AI, `rig.mjs` and `rtl.mjs` the radios, `midi.mjs` the MIDI controller, `test.mjs` tries all of it |
 | `builds.json` | Each build: its wires, and where display, knob and keys are in its picture |
 
 In a page of yours:

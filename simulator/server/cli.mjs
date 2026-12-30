@@ -23,6 +23,8 @@ const HELP = `etere-simulator: simulated ESP32 boards, a transceiver and a recei
   etere-simulator screen FILE.png  its display, as a picture
   etere-simulator trace PINS SECONDS FILE.vcd   the logic analyser on those pins, as 4,5,6; for PulseView and GTKWave
   etere-simulator radio [HZ MODE]  where the simulated radio is, or put it there
+  etere-simulator midi [MODEL] [ORDER...]   a MIDI controller with knobs and keys, on a Mac: ctr2-dial, ctr2-midi, ctr2-max,
+                                   ctr2-bluetooth or a name of yours. Orders as "turn 100 5" "press 31", or typed. Needs no bench
   etere-simulator stop             take the board off the bench
   etere-simulator mcp              the same for an AI: an MCP server on stdin and stdout
 
@@ -93,6 +95,7 @@ const orders = {
     const { hz, mode, dbm, ptt } = await there.state();
     console.log(`${hz} Hz ${mode} ${dbm} dBm${ptt ? ' transmitting' : ''}`);
   },
+  midi: async () => (await import('./midi.mjs')).controller(...(rest.length ? [rest[0], rest.slice(1)] : [])),
   stop: () => there.stop(),
   async mcp() {
     // An AI's program starts this and expects a silent stdout. A bench of the user's, open already, is the one to work on.

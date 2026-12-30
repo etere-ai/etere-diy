@@ -202,6 +202,28 @@ if (existsSync(path.join(ROOT, `dist/etere-dial-${VERSION}.bin`))) {
   await assert.rejects(bench.run({ spec: { name: 'x', devices: [] }, image: Buffer.alloc(100_000) }), /image/);
 } else console.log('no firmware in dist/: the boards are not tried');
 
+{ // The MIDI controller: what each order sends and, on a Mac, a port that others see and that takes it.
+  const { plug, strokes } = await import('./midi.mjs');
+  assert.deepEqual(strokes('turn 100 2'), [[0xb0, 100, 65], 20, [0xb0, 100, 65], 20]);
+  assert.deepEqual(strokes('turn 100 -1'), [[0xb0, 100, 63], 20]);
+  assert.deepEqual(strokes('step 7 -1'), [[0xb0, 7, 126], 20]);
+  assert.deepEqual(strokes('set 101 127'), [[0xb0, 101, 127]]);
+  assert.deepEqual(strokes('press 31 5'), [[0x90, 31, 127], 5, [0x80, 31, 0]]);
+  for (const wrong of ['set 101 128', 'press', 'turn 100', 'sing 1']) assert.throws(() => strokes(wrong));
+  if (process.platform === 'darwin') {
+    // Another program listens, as Etere.AI does: osascript cannot, so the count of sources is what it sees.
+    const sources = () => new Promise((done) => {
+      const look = spawn('/usr/bin/osascript', ['-l', 'JavaScript', '-e', "ObjC.import('CoreMIDI'); $.MIDIGetNumberOfSources()"]);
+      look.stdout.on('data', (b) => done(Number(b)));
+    });
+    const before = await sources(), midi = await plug('etere-simulator test');
+    assert.equal(await sources(), before + 1);
+    await midi.send('turn 100 3');
+    await midi.close();
+    assert.equal(await sources(), before);
+  }
+}
+
 page.close(); app.close(); for (const d of doors) d.close(); table.close();
 rmSync(socket, { force: true });
 console.log('simulator: ok');
