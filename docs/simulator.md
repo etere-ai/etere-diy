@@ -160,6 +160,7 @@ are notes, all on channel 1.
 | `turn KNOB CLICKS` | 65 for each click up, 63 for each down: an endless knob that says its speed around 64 |
 | `step KNOB CLICKS` | 1 up, 126 down: the other usual kind of endless knob |
 | `set KNOB VALUE` | the value, 0 to 127: a knob with two ends |
+| `notes KNOB CLICKS` | a CTR2 dial of the Buttons type, 100 to 117: a note for each click, 60 to the left and 61 to the right for dial 100, 62 and 63 for 101 |
 | `press KEY [MS]` | a note on, and its note off after 60 ms or as long as you say |
 | `down KEY`, `up KEY` | one half of it: pull the plug with a key down and see that your program lets it go |
 | `wait MS` | nothing, for that long |

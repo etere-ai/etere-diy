@@ -208,8 +208,10 @@ if (existsSync(path.join(ROOT, `dist/etere-dial-${VERSION}.bin`))) {
   assert.deepEqual(strokes('turn 100 -1'), [[0xb0, 100, 63], 20]);
   assert.deepEqual(strokes('step 7 -1'), [[0xb0, 7, 126], 20]);
   assert.deepEqual(strokes('set 101 127'), [[0xb0, 101, 127]]);
+  assert.deepEqual(strokes('notes 100 1'), [[0x90, 61, 127], [0x80, 61, 0], 20]);
+  assert.deepEqual(strokes('notes 117 -1'), [[0x90, 94, 127], [0x80, 94, 0], 20]);
   assert.deepEqual(strokes('press 31 5'), [[0x90, 31, 127], 5, [0x80, 31, 0]]);
-  for (const wrong of ['set 101 128', 'press', 'turn 100', 'sing 1']) assert.throws(() => strokes(wrong));
+  for (const wrong of ['set 101 128', 'press', 'turn 100', 'notes 99 1', 'sing 1']) assert.throws(() => strokes(wrong));
   if (process.platform === 'darwin') {
     // Another program listens, as Etere.AI does: osascript cannot, so the count of sources is what it sees.
     const sources = () => new Promise((done) => {
