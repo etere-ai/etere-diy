@@ -2,7 +2,7 @@
 # Makes the two disk images people download, dist/Etere-Hardware-Simulator-arm64.dmg and dist/Etere-Hardware-Simulator-intel.dmg: signed and notarized.
 #
 # Needs a "Developer ID Application" certificate in the keychain and an App Store Connect key for the notary: ASC_PRIVATE_KEY_PATH,
-# ASC_KEY_ID and ASC_ISSUER_ID in the environment, or in the file ASC_ENV points to. SKIP_BUILD=1 takes the apps already built.
+# ASC_KEY_ID and ASC_ISSUER_ID in the environment, or in the file ASC_ENV points to. SKIP_BUILD=1 takes the apps already built, ONLY=arm64 or intel makes one.
 set -euo pipefail
 cd "${0:A:h:h}"
 identity=${SIGNING_IDENTITY:-Developer ID Application}
@@ -24,6 +24,7 @@ if [[ ${SKIP_BUILD:-} != 1 ]]; then
     app/build.sh x86_64
 fi
 for arch name in arm64 arm64 x86_64 intel; do
+    [[ -z ${ONLY:-} || $ONLY == $name ]] || continue
     app="$out/$arch/Etere Hardware Simulator.app" dmg="dist/Etere-Hardware-Simulator-$name.dmg"
     # The app gets a ticket of its own, so it opens without internet once copied out.
     ditto -c -k --keepParent "$app" "$out/app.zip"
@@ -33,7 +34,7 @@ for arch name in arm64 arm64 x86_64 intel; do
     mkdir "$out/image"
     ditto "$app" "$out/image/Etere Hardware Simulator.app"
     ln -s /Applications "$out/image/Applications"
-    hdiutil create -quiet -ov -volname "Etere Hardware Simulator" -srcfolder "$out/image" -format ULMO -fs HFS+ "$dmg"
+    hdiutil create -ov -volname "Etere Hardware Simulator" -srcfolder "$out/image" -format ULMO -fs HFS+ "$dmg"
     rm -rf "$out/image"
     codesign --force --timestamp -s "$identity" "$dmg"
     notarize "$dmg"
