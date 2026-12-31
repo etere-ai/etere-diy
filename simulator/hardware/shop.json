@@ -11,7 +11,7 @@
   ],
   [
    "module",
-   "Boards for your circuit"
+   "Boards and parts for your circuit"
   ],
   [
    "etere",
@@ -180,7 +180,7 @@
   {
    "key": "display28",
    "name": "Elecrow 2.8\" ILI9341",
-   "group": "boards",
+   "group": "display",
    "shop": "Elecrow",
    "under": 10,
    "says": "The colour display that Etere Dial uses: build the tuning knob with a screen from our free plans.",
@@ -205,7 +205,7 @@
   {
    "key": "starter",
    "name": "Elecrow Upgraded Electronics Kit",
-   "group": "boards",
+   "group": "module",
    "shop": "Elecrow",
    "under": 10,
    "says": "More than 300 pieces in one box: breadboard, jumper wires, buttons, LEDs, buzzers and resistors, with the 220 ohm one for Etere Dial.",
@@ -304,7 +304,7 @@
    "under": 700,
    "says": "A whole station you can carry in one hand.",
    "chips": [
-    "With {radio} and Hamlib",
+    "With Etere.AI and Hamlib",
     "Shortwave, FM and planes",
     "Replaceable battery"
    ],
@@ -332,7 +332,7 @@
    "under": 600,
    "says": "It fits in one hand and has the battery inside. Take it up a hill, then back home plug it into your computer and control it from there.",
    "chips": [
-    "With {radio} and Hamlib",
+    "With Etere.AI and Hamlib",
     "4-inch screen",
     "3000 mAh battery"
    ],
@@ -360,7 +360,7 @@
    "under": 500,
    "says": "The front panel comes off: the radio sits under the table, the controls sit in front of you. It connects to your computer through an interface.",
    "chips": [
-    "With {radio} and Hamlib",
+    "With Etere.AI and Hamlib",
     "20 W on transmit",
     "0.5 to 30 MHz"
    ],
