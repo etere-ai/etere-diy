@@ -15,6 +15,11 @@ enum { POWER = 1, WOKEN = 2, SOFT = 3, WATCHDOG = 4, ASLEEP = 8, HALT = 9 };    
 
 static uint8_t sent[1 << 16];
 static uint32_t sent_n;
+// The ROM and the SDK write their own log at 74880 baud, before the sketch sets its speed: a monitor at that speed shows a few signs without
+// sense. It is held here, and comes out only if a second later the port is still theirs, or if the chip stops.
+static uint8_t log_of_boot[8192];
+static uint32_t log_n;
+static bool booting;
 static uint8_t due[4096];                                         // for the serial port, which takes it at its own speed
 static uint32_t due_from, due_n;
 static uint32_t due_part;
@@ -47,6 +52,8 @@ static void start(int from)
         E.tick_epoch = E.tick;
     }
     E.boot_count++;
+    booting = true;
+    log_n = 0;
     E.call_depth = 0;
     E.fault_jmp = NULL;
     E.boot_cycles = E.cycles;
@@ -56,12 +63,21 @@ static void start(int from)
     rom_boot();
 }
 
+static void show_boot(void)
+{
+    if (!booting) return;
+    booting = false;
+    if (log_n > sizeof sent - sent_n) log_n = sizeof sent - sent_n;
+    memcpy(sent + sent_n, log_of_boot, log_n);
+    sent_n += log_n;
+}
+
 /** One millisecond, or a little more when it ends inside an interrupt. 0 when the chip can go no further: `reason` says why. */
 EXPORT(run) int run(void)
 {
     int from = setjmp(E.reset_jmp);
     if (from) again = from;
-    if (again == HALT) return 0;
+    if (again == HALT) { show_boot(); return 0; }
     if (again == ASLEEP) {
         E.tick += 160000;
         if (E.tick < wakes) return 1;
@@ -69,6 +85,7 @@ EXPORT(run) int run(void)
     }
     if (again) { int how = again; again = 0; start(how); }
     cpu_run(0);
+    if (E.tick - E.tick_epoch > 160000000) show_boot();
     return 1;
 }
 /** Whether the firmware has called a part of the ROM that is not here: said once, in `reason`. */
@@ -119,7 +136,14 @@ void host_service(void)
 
 void uart_tx_byte(int u, uint8_t b)
 {
-    if (u == 0 && soc_uart_on_pad(0) && sent_n < sizeof sent) sent[sent_n++] = b;
+    if (u || !soc_uart_on_pad(0)) return;
+    if (!booting) { if (sent_n < sizeof sent) sent[sent_n++] = b; }
+    else if (log_n < sizeof log_of_boot) log_of_boot[log_n++] = b;
+}
+
+void uart_rate(int u, uint32_t baud)
+{
+    if (u == 0 && (baud < 74000 || baud > 75800)) booting = false;
 }
 
 void pin_edge(int n, int to, char mode)

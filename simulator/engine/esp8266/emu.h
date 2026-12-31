@@ -162,6 +162,7 @@ void soc_flash_command(uint32_t cmd);
 uint32_t spi_flash_read(uint32_t addr, void *dst, uint32_t n);
 uint32_t spi_flash_write(uint32_t addr, const void *src, uint32_t n);
 uint32_t spi_flash_erase(uint32_t addr, uint32_t n);
+void uart_rate(int u, uint32_t baud);                       // the program has set the speed of a port
 void soc_set_analogue(uint32_t reading);
 void uart_tx_byte(int u, uint8_t b);
 __attribute__((noreturn)) void emu_sleep(uint64_t ticks);  // deep sleep, for so many E.tick

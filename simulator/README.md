@@ -67,6 +67,7 @@ is the original; ours are, in the files of theirs:
 - SPI on the chip's own pins, and pins that let go of the line, for displays;
 - the analogue pin, a serial port that takes the time of its bytes, and deep sleep, from which the chip wakes as if D0 were wired to RST;
 - the errors a real chip gives and theirs forgave: an address out of step, a byte read straight from the flash (`PROGMEM` without `pgm_read_byte`);
+- the log of the ROM and of the SDK, which they write at 74880 baud before the sketch sets its speed, kept back unless the port stays at that;
 - some more calls of the ROM (interrupts held off, as MicroPython does, and strings);
 - a way out of the interpreter every millisecond, for a worker.
 
