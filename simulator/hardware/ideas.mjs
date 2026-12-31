@@ -3,7 +3,9 @@ import { boards, Model } from './viewer.mjs';
 
 const AMBER = '#ffb547', DIM = '#6d5a3a', RED = '#ff5a43', GREEN = '#5fd38d', BLUE = '#6db7ff', INK = '#f6f3ea', DARK = '#0b0c0e';
 /** The glass of each board, in dots. */
-const GLASS = { embed: [320, 170], embed4732: [320, 170], pager: [480, 222], rotary: [240, 240], advance: [320, 240], dial: [320, 240] };
+const GLASS = { embed: [320, 170], embed4732: [320, 170], pager: [480, 222], rotary: [240, 240], advance: [320, 240], dial: [320, 240], d1mini: [128, 64], uno: [128, 64] };
+/** How many dots of the picture for one of the glass: the small ones are drawn finer. */
+const fine = ([w]) => (w < 200 ? 6 : 2);
 const TAU = Math.PI * 2;
 
 // Small painters: `g` is the display, W and H its size, t the seconds since it was opened.
@@ -54,6 +56,15 @@ export const ideas = [
     draw(g, W, H, t) { text(g, '9.410 kHz', 14, 24, 36, AMBER, 'left'); text(g, `S${Math.round(fading(t) * 9)}`, W - 14, 24, 36, INK, 'right'); for (let y = 60; y < 230; y += 40) line(g, 10, y, 310, y, '#26241f', 1); g.beginPath(); for (let x = 10; x <= 310; x += 3) g.lineTo(x, 225 - 160 * fading(t - (310 - x) / 40)); g.strokeStyle = GREEN; g.lineWidth = 3; g.stroke(); } },
   { board: 'rotary', kind: 'Measure', title: 'Spirit level', wish: 'A spirit level with an MPU6050 sensor: a bubble that moves on a round glass and the angle in degrees in the middle. The edge turns green when it is level. Pushing sets the zero.',
     draw(g, W, H, t) { const x = 46 * Math.sin(t * 0.8) * Math.cos(t * 0.3), y = 40 * Math.cos(t * 0.6), far = Math.hypot(x, y); arc(g, 120, 120, 108, 0, TAU, far < 14 ? GREEN : AMBER, 8); arc(g, 120, 120, 30, 0, TAU, DIM, 2); line(g, 20, 120, 220, 120, '#33302a', 1); line(g, 120, 20, 120, 220, '#33302a', 1); g.beginPath(); g.arc(120 + x, 120 + y, 22, 0, TAU); g.fillStyle = far < 14 ? GREEN : '#d6ff6b'; g.fill(); text(g, `${(far / 6).toFixed(1)}°`, 120, 192, 36, INK); } },
+  // Displays of one colour.
+  { board: 'd1mini', kind: 'Tune', title: 'Pocket tuner', wish: 'The frequency of the radio in large figures on the small display, the mode on top and the signal as a bar under it. The knob tunes, pushing it changes the step between 100 Hz, 1 and 5 kHz.',
+    draw(g, W, H, t) { text(g, 'USB', 4, 7, 13, INK, 'left'); text(g, 'STEP 1k', W - 4, 7, 13, INK, 'right'); text(g, `14.${String(60 + Math.floor(t * 1.5) % 30).padStart(3, '0')}`, W / 2, 32, 34, INK); g.strokeStyle = INK; g.lineWidth = 1; g.strokeRect(2.5, 51.5, W - 5, 10); g.fillStyle = INK; g.fillRect(5, 54, (W - 10) * fading(t), 6); } },
+  { board: 'd1mini', kind: 'Home', title: 'Thirsty plant', wish: 'A soil moisture sensor on A0 tells how much water the plant has, as a percentage and as a flower pot that fills up. Under a limit that I choose with the knob the display flashes and says to water it.',
+    draw(g, W, H, t) { const wet = 0.5 + 0.4 * Math.cos(t * 0.6); text(g, `${Math.round(wet * 100)}%`, 88, 24, 34, INK); if (wet > 0.3 || t % 0.8 < 0.5) text(g, wet > 0.3 ? 'all is well' : 'WATER ME', 88, 50, 14, INK); g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(12, 28); g.lineTo(18, 60); g.lineTo(42, 60); g.lineTo(48, 28); g.closePath(); g.stroke(); g.fillStyle = INK; g.fillRect(20, 58 - 26 * wet, 20, 26 * wet); line(g, 30, 28, 30, 8, INK); g.beginPath(); g.ellipse(37, 11, 7, 3, -0.5, 0, TAU); g.ellipse(23, 16, 7, 3, 0.5, 0, TAU); g.fill(); } },
+  { board: 'uno', kind: 'Tune', title: 'Band switch', wish: 'A list of shortwave bands from 80 to 10 metres on the small display. The knob goes through them, pushing it tunes the radio to the chosen one and the light of the board blinks.',
+    draw(g, W, H, t) { const all = [['80 m', '3.700'], ['40 m', '7.100'], ['20 m', '14.200'], ['15 m', '21.300']], on = Math.floor(t / 1.2) % 4; all.forEach(([m, f], i) => { if (i === on) { g.fillStyle = INK; g.fillRect(0, i * 16, W, 15); } text(g, m, 6, i * 16 + 8, 14, i === on ? DARK : INK, 'left'); text(g, f, W - 6, i * 16 + 8, 14, i === on ? DARK : INK, 'right'); }); } },
+  { board: 'uno', kind: 'Play', title: 'Two dice', wish: 'Two dice: pushing the knob rolls them, they turn faster and then slower until they stop, and the sum is written beside them. Turning the knob chooses one, two or three dice.',
+    draw(g, W, H, t) { const u = t % 4, roll = u < 1.4 ? Math.floor(t * 9) : Math.floor(t / 4) * 7 + 3, faces = [roll % 6 + 1, (roll * 5 + 2) % 6 + 1], dots = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]]; faces.forEach((n, d) => { const x = 4 + d * 42; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.roundRect(x, 14, 36, 36, 6); g.stroke(); g.fillStyle = INK; for (const k of dots[n]) { g.beginPath(); g.arc(x + 9 + (k % 3) * 9, 23 + Math.floor(k / 3) * 9, 3, 0, TAU); g.fill(); } }); if (u >= 1.4) text(g, String(faces[0] + faces[1]), 108, 33, 34, INK); } },
   { board: 'knob', kind: 'Tune', title: 'The smallest tuner', wish: 'A knob with no display: turning it tunes the radio by 1 kHz, turning it while it is pushed tunes by 100 kHz. The first key starts the scan, the second changes the mode.' },
 ];
 
@@ -66,14 +77,14 @@ export function gallery(place, chosen) {
   place.append(make('div', { className: 'id' }, make('div', { className: 'id-place' }, stage, make('div', { className: 'id-said' }, on, name, wish, go)), make('nav', {}, kinds, row)));
   const model = new Model(stage, { near: 1.3 }), canvas = make('canvas'), g = canvas.getContext('2d');
   let now, from = 0, kind = 'All', shown = null;
-  const frame = () => { requestAnimationFrame(frame); if (document.hidden) return; for (const [c, idea, w, h] of small) if (c.isConnected && c.dataset.near) paint(c.getContext('2d'), idea, w, h, performance.now() / 1000, c.width / w); if (now?.draw) paint(g, now, ...GLASS[now.board], (performance.now() - from) / 1000, 2); };
+  const frame = () => { requestAnimationFrame(frame); if (document.hidden) return; for (const [c, idea, w, h] of small) if (c.isConnected && c.dataset.near) paint(c.getContext('2d'), idea, w, h, performance.now() / 1000, c.width / w); if (now?.draw) paint(g, now, ...GLASS[now.board], (performance.now() - from) / 1000, fine(GLASS[now.board])); };
   const paint = (g, idea, w, h, t, by) => { g.setTransform(by, 0, 0, by, 0, 0); g.fillStyle = DARK; g.fillRect(0, 0, w, h); g.save(); idea.draw(g, w, h, t); g.restore(); };
   const small = [], near = new IntersectionObserver((all) => all.forEach((e) => { e.isIntersecting ? e.target.dataset.near = '1' : delete e.target.dataset.near; }));
   async function show(idea) {
     now = idea; from = performance.now();
     name.textContent = idea.title; wish.textContent = idea.wish; on.textContent = boards[idea.board].title;
     for (const b of row.children) b.setAttribute('aria-pressed', b.dataset.title === idea.title);
-    if (idea.draw) [canvas.width, canvas.height] = GLASS[idea.board].map((n) => n * 2);
+    if (idea.draw) [canvas.width, canvas.height] = GLASS[idea.board].map((n) => n * fine(GLASS[idea.board]));
     if (shown === idea.board) { model.live(idea.draw ? canvas : null); return; }
     stage.classList.add('waiting'); shown = idea.board; model.screen = idea.draw ? canvas : null;
     try { await model.show(idea.board); } catch { on.textContent = 'The model could not be opened.'; }
@@ -83,7 +94,7 @@ export function gallery(place, chosen) {
     small.length = 0;
     row.replaceChildren(...ideas.filter((i) => kind === 'All' || i.kind === kind).map((i) => {
       const b = make('button', { type: 'button', onclick: () => show(i) }, make('b', { textContent: i.title }), make('small', { textContent: boards[i.board].title }));
-      if (i.draw) { const [w, h] = GLASS[i.board], c = make('canvas', { width: w, height: h }); if (i.board === 'rotary') c.className = 'round'; small.push([c, i, w, h]); near.observe(c); b.prepend(c); } else b.prepend(make('i', { textContent: 'No display' }));
+      if (i.draw) { const [w, h] = GLASS[i.board], c = make('canvas', { width: w < 200 ? w * 3 : w, height: w < 200 ? h * 3 : h }); if (i.board === 'rotary') c.className = 'round'; small.push([c, i, w, h]); near.observe(c); b.prepend(c); } else b.prepend(make('i', { textContent: 'No display' }));
       b.dataset.title = i.title; b.setAttribute('aria-pressed', i === now);
       return b;
     }));
