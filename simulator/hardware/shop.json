@@ -1,0 +1,483 @@
+{
+ "day": "2026-12-31",
+ "groups": [
+  [
+   "boards",
+   "Boards to program"
+  ],
+  [
+   "etere",
+   "Radios to connect"
+  ],
+  [
+   "home",
+   "Radios for home"
+  ],
+  [
+   "pocket",
+   "Pocket radios"
+  ],
+  [
+   "antenna",
+   "Antennas and tools"
+  ],
+  [
+   "mesh",
+   "Messages without a network"
+  ]
+ ],
+ "note": "The shops sell and ship. These are affiliate links: we earn a commission and you pay the same price. Price brackets are in US dollars. The 15 dollars off come with our code ETEREAI, which goes into the Radioddity basket by itself: check it before you pay.",
+ "items": [
+  {
+   "key": "embed4732",
+   "name": "LILYGO T-Embed SI4732",
+   "group": "boards",
+   "shop": "LILYGO",
+   "under": 40,
+   "says": "A pocket radio with a colour display and a knob. The receiver is inside: AM, FM, shortwave and longwave. It plays by itself, and with the open source firmware of the ATS-Mini Etere.AI tunes it from the iPhone, the iPad and the Mac.",
+   "chips": [
+    "SI4732 receiver",
+    "ESP32-S3",
+    "900 mAh battery"
+   ],
+   "picture": "https://etereai.com/img/hardware/embed4732-1-800.webp",
+   "buy": "https://lilygo.cc/products/t-embed-si4732?bg_ref=UKS4azUFBl",
+   "board": "embed4732",
+   "code": {
+    "name": "ATS-Mini",
+    "url": "https://github.com/esp32-si4732/ats-mini",
+    "licence": "MIT"
+   }
+  },
+  {
+   "key": "tembed",
+   "name": "LILYGO T-Embed",
+   "group": "boards",
+   "shop": "LILYGO",
+   "under": 40,
+   "says": "The same little box without the radio: a display, a knob and a processor to program. Our free Etere Dial firmware makes it a tuning knob for Etere.AI on Mac and Android. You load it from our page, with Chrome or Edge.",
+   "chips": [
+    "1.9 inch display",
+    "ESP32-S3",
+    "Knob"
+   ],
+   "picture": "https://etereai.com/img/hardware/tembed-1-800.webp",
+   "buy": "https://lilygo.cc/products/t-embed?bg_ref=UKS4azUFBl",
+   "board": "embed",
+   "code": {
+    "name": "LILYGO's own examples",
+    "url": "https://github.com/Xinyuan-LilyGO/T-Embed",
+    "licence": "MIT"
+   }
+  },
+  {
+   "key": "pager",
+   "name": "LILYGO T-LoRa Pager",
+   "group": "boards",
+   "shop": "LILYGO",
+   "under": 100,
+   "says": "A pager with a keyboard, a wheel and a long colour display. With our free Etere Dial firmware the wheel tunes Etere.AI on Mac and Android. With Meshtastic it sends messages with no mobile network and no Wi-Fi. You choose, and you can change your mind.",
+   "chips": [
+    "2.33 inch display",
+    "Wheel and keyboard",
+    "LoRa, GPS and NFC"
+   ],
+   "picture": "https://etereai.com/img/hardware/pager-1-800.webp",
+   "buy": "https://lilygo.cc/products/t-lora-pager?bg_ref=UKS4azUFBl",
+   "board": "pager",
+   "code": {
+    "name": "LilyGoLib",
+    "url": "https://github.com/Xinyuan-LilyGO/LilyGoLib",
+    "licence": "MIT"
+   }
+  },
+  {
+   "key": "rotary",
+   "name": "Elecrow CrowPanel Rotary 1.28\"",
+   "group": "boards",
+   "shop": "Elecrow",
+   "under": 30,
+   "says": "A round touch display with the knob all around it, like the dial of an instrument. With our free Etere Dial firmware it tunes Etere.AI on Mac and Android. You load it from the browser. The first picture is our render with that firmware on, the last our render without the case.",
+   "chips": [
+    "Round 1.28 inch display",
+    "ESP32-S3",
+    "Knob and touch"
+   ],
+   "picture": "https://etereai.com/img/hardware/rotary-1-800.webp",
+   "buy": "https://www.awin1.com/cread.php?awinmid=82721&awinaffid=3203142&ued=https%3A%2F%2Fwww.elecrow.com%2Fcrowpanel-1-28inch-hmi-esp32-rotary-display-240-240-ips-round-touch-knob-screen.html",
+   "board": "rotary",
+   "code": {
+    "name": "Elecrow's own examples",
+    "url": "https://github.com/Elecrow-RD/CrowPanel-1.28inch-HMI-ESP32-Rotary-Display-240-240-IPS-Round-Touch-Knob-Screen",
+    "licence": null
+   }
+  },
+  {
+   "key": "advance28",
+   "name": "Elecrow CrowPanel Advance 2.8\"",
+   "group": "boards",
+   "shop": "Elecrow",
+   "under": 30,
+   "says": "A touch display with an ESP32-S3, ready made. With our free Etere Dial firmware it is a panel for Etere.AI on Mac and Android: drag to tune, tap a figure to choose the step, six keys always in sight. Or draw a panel of your own with LVGL.",
+   "chips": [
+    "2.8 inch IPS touch",
+    "ESP32-S3",
+    "Six keys"
+   ],
+   "picture": "https://etereai.com/img/hardware/advance28-1-800.webp",
+   "buy": "https://www.awin1.com/cread.php?awinmid=82721&awinaffid=3203142&ued=https%3A%2F%2Fwww.elecrow.com%2Fcrowpanel-advance-2-8-hmi-esp32-ai-display-320x240-artificial-ips-intelligent-touchscreen.html",
+   "board": "advance",
+   "code": {
+    "name": "Elecrow's own examples",
+    "url": "https://github.com/Elecrow-RD/CrowPanel-Advance-2.8-HMI-ESP32-S3-AI-Powered-IPS-Touch-Screen-320x240",
+    "licence": null
+   }
+  },
+  {
+   "key": "display28",
+   "name": "Elecrow 2.8\" ILI9341",
+   "group": "boards",
+   "shop": "Elecrow",
+   "under": 10,
+   "says": "The colour display that Etere Dial uses: build the tuning knob with a screen from our free plans.",
+   "chips": [
+    "320 x 240 pixels",
+    "ILI9341, SPI",
+    "50 x 86 mm"
+   ],
+   "picture": "https://etereai.com/img/hardware/display28-1-800.webp",
+   "buy": "https://www.awin1.com/cread.php?awinmid=82721&awinaffid=3203142&ued=https%3A%2F%2Fwww.elecrow.com%2F2-8-inch-320x240-spi-serial-tft-lcd-module-display-with-driver-ic-ili9341.html",
+   "board": "dial"
+  },
+  {
+   "key": "starter",
+   "name": "Elecrow Upgraded Electronics Kit",
+   "group": "boards",
+   "shop": "Elecrow",
+   "under": 10,
+   "says": "More than 300 pieces in one box: breadboard, jumper wires, buttons, LEDs, buzzers and resistors, with the 220 ohm one for Etere Dial.",
+   "chips": [
+    "830-point breadboard",
+    "Jumper wires",
+    "Power module"
+   ],
+   "picture": "https://etereai.com/img/hardware/starter-1-800.webp",
+   "buy": "https://www.awin1.com/cread.php?awinmid=82721&awinaffid=3203142&ued=https%3A%2F%2Fwww.elecrow.com%2Felecrow-upgraded-electronics-kit.html",
+   "board": "knob"
+  },
+  {
+   "key": "m1",
+   "name": "Elecrow ThinkNode M1",
+   "group": "mesh",
+   "shop": "Elecrow",
+   "under": 60,
+   "says": "Send messages from one radio to the next, with no mobile network and no Wi-Fi. Clip it to your rucksack before a hike.",
+   "chips": [
+    "Meshtastic, LoRa",
+    "1.54 inch e-paper",
+    "GPS"
+   ],
+   "picture": "https://etereai.com/img/hardware/m1-1-800.webp",
+   "buy": "https://www.awin1.com/cread.php?awinmid=82721&awinaffid=3203142&ued=https%3A%2F%2Fwww.elecrow.com%2Fthinknode-m1-meshtastic-lora-signal-transceiver-powered-by-nrf52840-with-154-screen-support-gps.html",
+   "code": {
+    "name": "Meshtastic",
+    "url": "https://github.com/meshtastic/firmware",
+    "licence": "GPL-3.0"
+   }
+  },
+  {
+   "key": "m5",
+   "name": "Elecrow ThinkNode M5",
+   "group": "mesh",
+   "shop": "Elecrow",
+   "under": 60,
+   "says": "Messages without a network, with an ESP32-S3 inside for those who want to put their hands on it. It has Wi-Fi and Bluetooth too.",
+   "chips": [
+    "Meshtastic, ESP32-S3",
+    "E-paper and GPS",
+    "1200 mAh battery"
+   ],
+   "picture": "https://etereai.com/img/hardware/m5-1-800.webp",
+   "buy": "https://www.awin1.com/cread.php?awinmid=82721&awinaffid=3203142&ued=https%3A%2F%2Fwww.elecrow.com%2Fthinknode-m5-meshtastic-lora-signal-transceiver-esp32-s3-1-54-screen-gps-function.html",
+   "code": {
+    "name": "Meshtastic",
+    "url": "https://github.com/meshtastic/firmware",
+    "licence": "GPL-3.0"
+   }
+  },
+  {
+   "key": "dp666",
+   "name": "Raddy DP-666",
+   "group": "pocket",
+   "shop": "Radioddity",
+   "under": 150,
+   "says": "For anyone who loves chasing faraway stations.",
+   "chips": [
+    "For listening to broadcasters",
+    "Up to 15 hours",
+    "Two antennas included"
+   ],
+   "picture": "https://etereai.com/img/hardware/dp666-1-800.webp",
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-dp-666%3Fref%3Duyujibnc",
+   "off": 15
+  },
+  {
+   "key": "x6200",
+   "name": "Xiegu X6200",
+   "group": "etere",
+   "shop": "Radioddity",
+   "under": 850,
+   "says": "A whole station you can carry in one hand.",
+   "chips": [
+    "With {radio} and Hamlib",
+    "Shortwave, FM and planes",
+    "Replaceable battery"
+   ],
+   "picture": "https://etereai.com/img/hardware/x6200-1-800.webp",
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-x6200%3Fref%3Duyujibnc",
+   "off": 15,
+   "code": {
+    "name": "Hamlib, the driver of the radio",
+    "url": "https://github.com/Hamlib/Hamlib/tree/master/rigs/icom",
+    "licence": "LGPL-2.1"
+   }
+  },
+  {
+   "key": "x6100",
+   "name": "Xiegu X6100",
+   "group": "etere",
+   "shop": "Radioddity",
+   "under": 700,
+   "says": "It fits in one hand and has the battery inside. Take it up a hill, then back home plug it into your computer and control it from there.",
+   "chips": [
+    "With {radio} and Hamlib",
+    "4-inch screen",
+    "3000 mAh battery"
+   ],
+   "picture": "https://etereai.com/img/hardware/x6100-1-800.webp",
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-x6100%3Fref%3Duyujibnc",
+   "off": 15,
+   "code": {
+    "name": "Hamlib, the driver of the radio",
+    "url": "https://github.com/Hamlib/Hamlib/tree/master/rigs/icom",
+    "licence": "LGPL-2.1"
+   }
+  },
+  {
+   "key": "g90",
+   "name": "Xiegu G90",
+   "group": "etere",
+   "shop": "Radioddity",
+   "under": 550,
+   "says": "The front panel comes off: the radio sits under the table, the controls sit in front of you. It connects to your computer through an interface.",
+   "chips": [
+    "With {radio} and Hamlib",
+    "20 W on transmit",
+    "0.5 to 30 MHz"
+   ],
+   "picture": "https://etereai.com/img/hardware/g90-1-800.webp",
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-g90-hf-transceiver%3Fref%3Duyujibnc",
+   "off": 15,
+   "code": {
+    "name": "Hamlib, the driver of the radio",
+    "url": "https://github.com/Hamlib/Hamlib/tree/master/rigs/icom",
+    "licence": "LGPL-2.1"
+   }
+  },
+  {
+   "key": "hf008",
+   "name": "Radioddity HF-008",
+   "group": "antenna",
+   "shop": "Radioddity",
+   "under": 120,
+   "says": "A shortwave antenna that comes apart and fits in a rucksack. It goes on a magnetic mount, which you buy separately.",
+   "chips": [
+    "From 3.5 to 50 MHz",
+    "0.7 kg",
+    "PL-259 plug"
+   ],
+   "picture": "https://etereai.com/img/hardware/hf008-1-800.webp",
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fradioddity-hf008-antenna%3Fref%3Duyujibnc",
+   "off": 15
+  },
+  {
+   "key": "de19",
+   "name": "Xiegu DE-19",
+   "group": "etere",
+   "shop": "Radioddity",
+   "under": 100,
+   "says": "Xiegu's USB interface, to go between your computer and the radio. The maker lists it for the G90, G106 and X5105.",
+   "chips": [
+    "USB to your computer",
+    "For control and data",
+    "For the Xiegu G90"
+   ],
+   "picture": "https://etereai.com/img/hardware/de19-1-800.webp",
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-de-19%3Fref%3Duyujibnc",
+   "off": 15
+  },
+  {
+   "key": "mlite880",
+   "name": "Raddy MLite-880",
+   "group": "home",
+   "shop": "Radioddity",
+   "under": 350,
+   "says": "See signals before you hear them. The spectrum moves across the screen and you go straight to where someone's talking.",
+   "chips": [
+    "Spectrum and waterfall",
+    "SSB, CW and aircraft",
+    "5000 mAh battery"
+   ],
+   "picture": "https://etereai.com/img/hardware/mlite880-1-800.webp",
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-mlite-880%3Fref%3Duyujibnc",
+   "off": 15
+  },
+  {
+   "key": "dsp2",
+   "name": "Raddy Malahit DSP2",
+   "group": "pocket",
+   "shop": "Radioddity",
+   "under": 500,
+   "says": "From longwave to 2 GHz in an aluminium case. You see the spectrum, tap a line and read FT8 and Morse on the screen.",
+   "chips": [
+    "From 10 kHz to 2 GHz",
+    "Decodes FT8 and CW",
+    "3.5-inch touchscreen"
+   ],
+   "picture": "https://etereai.com/img/hardware/dsp2-1-800.webp",
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-dsp2%3Fref%3Duyujibnc",
+   "off": 15,
+   "out": true
+  },
+  {
+   "key": "ats200",
+   "name": "Raddy Malahit ATS200",
+   "group": "pocket",
+   "shop": "Radioddity",
+   "under": 150,
+   "says": "It fits in a jacket pocket. Follow aircraft from the balcony, then in the evening move on to radio hams and shortwave.",
+   "chips": [
+    "2.4-inch touchscreen",
+    "SSB and airband",
+    "Bluetooth and headphones"
+   ],
+   "picture": "https://etereai.com/img/hardware/ats200-1-800.webp",
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-ats200%3Fref%3Duyujibnc",
+   "off": 15
+  },
+  {
+   "key": "rf780",
+   "name": "Raddy RF780",
+   "group": "pocket",
+   "shop": "Radioddity",
+   "under": 150,
+   "says": "Clip it to your rucksack and off you go. When you hear something lovely, press REC, and the broadcast stays on the microSD.",
+   "chips": [
+    "Just 158 g",
+    "Records to microSD",
+    "SSB, aircraft and CB"
+   ],
+   "picture": "https://etereai.com/img/hardware/rf780-1-800.webp",
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-rf780%3Fref%3Duyujibnc",
+   "off": 15
+  },
+  {
+   "key": "rf320",
+   "name": "Raddy RF320",
+   "group": "pocket",
+   "shop": "Radioddity",
+   "under": 100,
+   "says": "The radio for trying things out without spending much. FM, shortwave and planes, with a big wheel to turn and an app to control it from your phone.",
+   "chips": [
+    "Shortwave and airband",
+    "Bluetooth and microSD",
+    "Replaceable battery"
+   ],
+   "picture": "https://etereai.com/img/hardware/rf320-1-800.webp",
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-rf320%3Fref%3Duyujibnc",
+   "off": 15
+  },
+  {
+   "key": "rf919",
+   "name": "Raddy RF919",
+   "group": "home",
+   "shop": "Radioddity",
+   "under": 350,
+   "says": "A big radio, made to sit in the middle of the room.",
+   "chips": [
+    "20 W speaker",
+    "SSB and airband",
+    "1600 memories"
+   ],
+   "picture": "https://etereai.com/img/hardware/rf919-1-800.webp",
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-rf919%3Fref%3Duyujibnc",
+   "off": 15
+  },
+  {
+   "key": "sw001",
+   "name": "Raddy SW001",
+   "group": "antenna",
+   "shop": "Radioddity",
+   "under": 30,
+   "says": "Three metres of wire and a clip. Clip it to your radio's whip, hang it from the window and give shortwave more antenna.",
+   "chips": [
+    "3 metre wire",
+    "Clips on in a moment",
+    "Listed for the RF919"
+   ],
+   "picture": "https://etereai.com/img/hardware/sw001-1-800.webp",
+   "buy": "https://www.radioddity.com/products/raddy-sw001?ref=uyujibnc"
+  },
+  {
+   "key": "donutwb",
+   "name": "Raddy Donut WB",
+   "group": "antenna",
+   "shop": "Radioddity",
+   "under": 15,
+   "says": "A light loop in place of the whip, handy on the table and when you travel. It's the same type you already get in the box with the DP-666.",
+   "chips": [
+    "10 kHz to 180 MHz",
+    "Male SMA connector",
+    "12.5 x 10 cm"
+   ],
+   "picture": "https://etereai.com/img/hardware/donutwb-1-800.webp",
+   "buy": "https://www.radioddity.com/products/raddy-donut-wb-antenna?ref=uyujibnc"
+  },
+  {
+   "key": "donutmwsw",
+   "name": "Raddy Donut MW + SW",
+   "group": "antenna",
+   "shop": "Radioddity",
+   "under": 30,
+   "says": "Red for medium wave, blue for shortwave. Fit the loop you need, turn the little wheel and tune it to the station.",
+   "chips": [
+    "Two antennas",
+    "Medium wave and shortwave",
+    "Male SMA connector"
+   ],
+   "picture": "https://etereai.com/img/hardware/donutmwsw-1-800.webp",
+   "buy": "https://www.radioddity.com/products/raddy-donut-mw-sw-antenna?ref=uyujibnc"
+  },
+  {
+   "key": "nanovna",
+   "name": "NanoVNA-H4",
+   "group": "antenna",
+   "shop": "Radioddity",
+   "under": 150,
+   "says": "Do you build your own antennas? Connect one and see straight away which frequency it works on, before you climb up on the roof.",
+   "chips": [
+    "10 kHz to 1.5 GHz",
+    "4 inch touchscreen",
+    "Calibration kit included"
+   ],
+   "picture": "https://etereai.com/img/hardware/nanovna-1-800.webp",
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fnanovna-h4%3Fref%3Duyujibnc",
+   "off": 15,
+   "code": {
+    "name": "NanoVNA-H",
+    "url": "https://github.com/hugen79/NanoVNA-H",
+    "licence": null
+   }
+  }
+ ]
+}

@@ -1,0 +1,1059 @@
+{
+ "knob": {
+  "title": "Etere Knob",
+  "solder": true,
+  "bare": true,
+  "parts": [
+   {
+    "part": "EC11 encoder with push",
+    "used": true,
+    "pins": [
+     [
+      "C",
+      "GND",
+      "#222222"
+     ],
+     [
+      "E",
+      "GND",
+      "#222222"
+     ],
+     [
+      "A",
+      "3",
+      "#1f6fd6"
+     ],
+     [
+      "B",
+      "4",
+      "#1d9a50"
+     ],
+     [
+      "D",
+      "5",
+      "#e08a00"
+     ]
+    ]
+   },
+   {
+    "part": "Key 1, MX switch",
+    "used": true,
+    "pins": [
+     [
+      "2",
+      "GND",
+      "#222222"
+     ],
+     [
+      "1",
+      "6",
+      "#8a4bc9"
+     ]
+    ]
+   },
+   {
+    "part": "Key 2, MX switch",
+    "used": true,
+    "pins": [
+     [
+      "2",
+      "GND",
+      "#222222"
+     ],
+     [
+      "1",
+      "7",
+      "#d2388c"
+     ]
+    ]
+   }
+  ]
+ },
+ "dial": {
+  "title": "Etere Dial",
+  "solder": true,
+  "bare": true,
+  "parts": [
+   {
+    "part": "2.8 inch ILI9341 SPI display, 320 x 240",
+    "used": true,
+    "pins": [
+     [
+      "GND",
+      "GND",
+      "#222222"
+     ],
+     [
+      "VCC",
+      "3V3",
+      "#d8262c"
+     ],
+     [
+      "DC",
+      "9",
+      "#12a3a3"
+     ],
+     [
+      "CS",
+      "10",
+      "#e08a00"
+     ],
+     [
+      "SDI",
+      "11",
+      "#1f6fd6"
+     ],
+     [
+      "SCK",
+      "12",
+      "#c9a800"
+     ],
+     [
+      "LED",
+      "R1 2",
+      "#8a4bc9"
+     ],
+     [
+      "RESET",
+      "14",
+      "#1d9a50"
+     ]
+    ]
+   },
+   {
+    "part": "EC11 encoder with push",
+    "used": true,
+    "pins": [
+     [
+      "C",
+      "GND",
+      "#222222"
+     ],
+     [
+      "E",
+      "GND",
+      "#222222"
+     ],
+     [
+      "A",
+      "4",
+      "#1f6fd6"
+     ],
+     [
+      "B",
+      "5",
+      "#1d9a50"
+     ],
+     [
+      "D",
+      "6",
+      "#e08a00"
+     ]
+    ]
+   },
+   {
+    "part": "220 ohm, 1/4 W",
+    "used": true,
+    "pins": [
+     [
+      "1",
+      "13",
+      "#8a4bc9"
+     ],
+     [
+      "2",
+      "DS1 LED",
+      "#8a4bc9"
+     ]
+    ]
+   },
+   {
+    "part": "Key 1, MX switch",
+    "used": true,
+    "pins": [
+     [
+      "2",
+      "GND",
+      "#222222"
+     ],
+     [
+      "1",
+      "7",
+      "#8a4bc9"
+     ]
+    ]
+   },
+   {
+    "part": "Key 2, MX switch",
+    "used": true,
+    "pins": [
+     [
+      "2",
+      "GND",
+      "#222222"
+     ],
+     [
+      "1",
+      "15",
+      "#d2388c"
+     ]
+    ]
+   },
+   {
+    "part": "Key 3, MX switch",
+    "used": true,
+    "pins": [
+     [
+      "2",
+      "GND",
+      "#222222"
+     ],
+     [
+      "1",
+      "16",
+      "#8b5a2b"
+     ]
+    ]
+   },
+   {
+    "part": "Key 4, MX switch",
+    "used": true,
+    "pins": [
+     [
+      "2",
+      "GND",
+      "#222222"
+     ],
+     [
+      "1",
+      "17",
+      "#7d8590"
+     ]
+    ]
+   }
+  ]
+ },
+ "embed": {
+  "title": "LILYGO T-Embed",
+  "source": "LILYGO, T-Embed, examples/factory/pin_config.h",
+  "bare": true,
+  "parts": [
+   {
+    "part": "ST7789 display, 320 x 170",
+    "bus": "SPI",
+    "used": true,
+    "pins": [
+     [
+      "SCK",
+      "12"
+     ],
+     [
+      "MOSI",
+      "11"
+     ],
+     [
+      "CS",
+      "10"
+     ],
+     [
+      "DC",
+      "13"
+     ],
+     [
+      "RESET",
+      "9"
+     ],
+     [
+      "LIGHT",
+      "15"
+     ]
+    ]
+   },
+   {
+    "part": "Power switch of the display",
+    "used": true,
+    "pins": [
+     [
+      "ON when high",
+      "46"
+     ]
+    ]
+   },
+   {
+    "part": "Knob, and its push",
+    "used": true,
+    "pins": [
+     [
+      "A",
+      "2"
+     ],
+     [
+      "B",
+      "1"
+     ],
+     [
+      "PUSH, also BOOT",
+      "0"
+     ]
+    ]
+   },
+   {
+    "part": "USB-C, to the Mac or the phone",
+    "used": true,
+    "pins": [
+     [
+      "D-",
+      "19"
+     ],
+     [
+      "D+",
+      "20"
+     ]
+    ]
+   },
+   {
+    "part": "APA102 lights",
+    "bus": "SPI",
+    "used": false,
+    "pins": [
+     [
+      "CLK",
+      "45"
+     ],
+     [
+      "DI",
+      "42"
+     ]
+    ]
+   },
+   {
+    "part": "TF card",
+    "bus": "SPI",
+    "used": false,
+    "pins": [
+     [
+      "CS",
+      "39"
+     ],
+     [
+      "SCLK",
+      "40"
+     ],
+     [
+      "MOSI",
+      "41"
+     ],
+     [
+      "MISO",
+      "38"
+     ]
+    ]
+   },
+   {
+    "part": "Speaker, MAX98357A",
+    "bus": "I2S",
+    "used": false,
+    "pins": [
+     [
+      "BCLK",
+      "7"
+     ],
+     [
+      "WCLK",
+      "5"
+     ],
+     [
+      "DOUT",
+      "6"
+     ]
+    ]
+   },
+   {
+    "part": "Microphones, ES7210",
+    "bus": "I2S",
+    "used": false,
+    "pins": [
+     [
+      "MCLK",
+      "48"
+     ],
+     [
+      "BCLK",
+      "47"
+     ],
+     [
+      "LRCK",
+      "21"
+     ],
+     [
+      "DIN",
+      "14"
+     ]
+    ]
+   },
+   {
+    "part": "Grove socket",
+    "used": false,
+    "pins": [
+     [
+      "IO44",
+      "44"
+     ],
+     [
+      "IO43",
+      "43"
+     ]
+    ]
+   }
+  ]
+ },
+ "embed4732": {
+  "title": "LILYGO T-Embed SI4732",
+  "source": "LILYGO's pin map of the T-Embed SI4732, and the source of ATS-Mini 2.51",
+  "bare": false,
+  "parts": [
+   {
+    "part": "Si4732 receiver, address 0x63",
+    "bus": "I2C",
+    "used": true,
+    "pins": [
+     [
+      "SDA",
+      "18"
+     ],
+     [
+      "SCL",
+      "8"
+     ],
+     [
+      "RESET",
+      "16"
+     ],
+     [
+      "AUDIO, to the ESP32",
+      "17"
+     ]
+    ]
+   },
+   {
+    "part": "ST7789 display, 320 x 170",
+    "bus": "SPI",
+    "used": true,
+    "pins": [
+     [
+      "SCK",
+      "12"
+     ],
+     [
+      "MOSI",
+      "11"
+     ],
+     [
+      "CS",
+      "10"
+     ],
+     [
+      "DC",
+      "13"
+     ],
+     [
+      "RESET",
+      "9"
+     ],
+     [
+      "LIGHT",
+      "15"
+     ]
+    ]
+   },
+   {
+    "part": "Power of display and radio",
+    "used": true,
+    "pins": [
+     [
+      "ON when high",
+      "46"
+     ]
+    ]
+   },
+   {
+    "part": "Knob, and its push",
+    "used": true,
+    "pins": [
+     [
+      "A",
+      "2"
+     ],
+     [
+      "B",
+      "1"
+     ],
+     [
+      "PUSH, also BOOT",
+      "0"
+     ]
+    ]
+   },
+   {
+    "part": "USB-C, to write the firmware",
+    "used": true,
+    "pins": [
+     [
+      "D-",
+      "19"
+     ],
+     [
+      "D+",
+      "20"
+     ]
+    ]
+   },
+   {
+    "part": "Speaker, MAX98357A",
+    "bus": "I2S",
+    "used": false,
+    "pins": [
+     [
+      "BCLK",
+      "7"
+     ],
+     [
+      "WCLK",
+      "5"
+     ],
+     [
+      "DOUT",
+      "6"
+     ]
+    ]
+   },
+   {
+    "part": "APA102 lights",
+    "bus": "SPI",
+    "used": false,
+    "pins": [
+     [
+      "CLK",
+      "45"
+     ],
+     [
+      "DI",
+      "42"
+     ]
+    ]
+   },
+   {
+    "part": "Grove socket",
+    "used": false,
+    "pins": [
+     [
+      "IO44",
+      "44"
+     ],
+     [
+      "IO43",
+      "43"
+     ]
+    ]
+   }
+  ]
+ },
+ "pager": {
+  "title": "LILYGO T-LoRa Pager",
+  "source": "LILYGO, LilyGoLib, docs/lilygo-t-lora-pager.md",
+  "bare": false,
+  "parts": [
+   {
+    "part": "ST7796 display, 480 x 222",
+    "bus": "SPI",
+    "used": true,
+    "pins": [
+     [
+      "SCK, shared",
+      "35"
+     ],
+     [
+      "MOSI, shared",
+      "34"
+     ],
+     [
+      "CS",
+      "38"
+     ],
+     [
+      "DC",
+      "37"
+     ],
+     [
+      "LIGHT",
+      "42"
+     ]
+    ]
+   },
+   {
+    "part": "Kept silent on the same bus",
+    "bus": "SPI",
+    "used": true,
+    "pins": [
+     [
+      "CS of the NFC, high",
+      "39"
+     ],
+     [
+      "CS of the LoRa, high",
+      "36"
+     ],
+     [
+      "CS of the TF card, high",
+      "21"
+     ]
+    ]
+   },
+   {
+    "part": "Wheel, and its push",
+    "used": true,
+    "pins": [
+     [
+      "A",
+      "40"
+     ],
+     [
+      "B",
+      "41"
+     ],
+     [
+      "PUSH",
+      "7"
+     ]
+    ]
+   },
+   {
+    "part": "USB-C, to the Mac or the phone",
+    "used": true,
+    "pins": [
+     [
+      "D-",
+      "19"
+     ],
+     [
+      "D+",
+      "20"
+     ]
+    ]
+   },
+   {
+    "part": "LoRa radio, SX1262",
+    "bus": "SPI",
+    "used": false,
+    "pins": [
+     [
+      "RESET",
+      "47"
+     ],
+     [
+      "BUSY",
+      "48"
+     ],
+     [
+      "IRQ",
+      "14"
+     ],
+     [
+      "MISO, shared",
+      "33"
+     ]
+    ]
+   },
+   {
+    "part": "Sound, ES8311",
+    "bus": "I2S",
+    "used": false,
+    "pins": [
+     [
+      "MCLK",
+      "10"
+     ],
+     [
+      "SCK",
+      "11"
+     ],
+     [
+      "WS",
+      "18"
+     ],
+     [
+      "DOUT",
+      "45"
+     ],
+     [
+      "DIN",
+      "17"
+     ]
+    ]
+   },
+   {
+    "part": "Keyboard, power, clock, motion",
+    "bus": "I2C",
+    "used": false,
+    "pins": [
+     [
+      "SDA",
+      "3"
+     ],
+     [
+      "SCL",
+      "2"
+     ],
+     [
+      "Keyboard INT",
+      "6"
+     ],
+     [
+      "Clock INT",
+      "1"
+     ],
+     [
+      "Motion INT",
+      "8"
+     ]
+    ]
+   },
+   {
+    "part": "GNSS, MIA-M10Q",
+    "bus": "UART",
+    "used": false,
+    "pins": [
+     [
+      "TX",
+      "12"
+     ],
+     [
+      "RX",
+      "4"
+     ],
+     [
+      "PPS",
+      "13"
+     ]
+    ]
+   },
+   {
+    "part": "12-pin socket on top",
+    "used": false,
+    "pins": [
+     [
+      "IO9",
+      "9"
+     ],
+     [
+      "TX",
+      "43"
+     ],
+     [
+      "RX",
+      "44"
+     ]
+    ]
+   },
+   {
+    "part": "BOOT key",
+    "used": false,
+    "pins": [
+     [
+      "BOOT",
+      "0"
+     ]
+    ]
+   }
+  ]
+ },
+ "rotary": {
+  "title": "Elecrow CrowPanel Rotary 1.28\"",
+  "source": "Elecrow's schematic of the board",
+  "bare": true,
+  "parts": [
+   {
+    "part": "GC9A01 round display, 240 x 240",
+    "bus": "SPI",
+    "used": true,
+    "pins": [
+     [
+      "SCK",
+      "10"
+     ],
+     [
+      "MOSI",
+      "11"
+     ],
+     [
+      "CS",
+      "9"
+     ],
+     [
+      "DC",
+      "3"
+     ],
+     [
+      "RESET",
+      "14"
+     ],
+     [
+      "LIGHT",
+      "46"
+     ]
+    ]
+   },
+   {
+    "part": "Power switches",
+    "used": true,
+    "pins": [
+     [
+      "Display, ON when high",
+      "1"
+     ],
+     [
+      "Sockets, ON when high",
+      "2"
+     ]
+    ]
+   },
+   {
+    "part": "Ring, and its push",
+    "used": true,
+    "pins": [
+     [
+      "A",
+      "45"
+     ],
+     [
+      "B",
+      "42"
+     ],
+     [
+      "PUSH",
+      "41"
+     ]
+    ]
+   },
+   {
+    "part": "USB, on the 4 and the 12-pin socket",
+    "used": true,
+    "pins": [
+     [
+      "D-",
+      "19"
+     ],
+     [
+      "D+",
+      "20"
+     ]
+    ]
+   },
+   {
+    "part": "Serial, 115200, on its own socket",
+    "bus": "UART",
+    "used": true,
+    "pins": [
+     [
+      "TX",
+      "43"
+     ],
+     [
+      "RX",
+      "44"
+     ]
+    ]
+   },
+   {
+    "part": "Touch panel",
+    "bus": "I2C",
+    "used": false,
+    "pins": [
+     [
+      "INT",
+      "5"
+     ],
+     [
+      "SDA",
+      "6"
+     ],
+     [
+      "SCL",
+      "7"
+     ],
+     [
+      "RESET",
+      "13"
+     ]
+    ]
+   },
+   {
+    "part": "Five WS2812 lights",
+    "used": false,
+    "pins": [
+     [
+      "DIN",
+      "48"
+     ]
+    ]
+   }
+  ]
+ },
+ "advance": {
+  "title": "Elecrow CrowPanel Advance 2.8\"",
+  "source": "Elecrow's schematics V1.0, V1.1, V1.2 and V1.3: the pins we use are the same on all four",
+  "bare": true,
+  "parts": [
+   {
+    "part": "ST7789 display, 320 x 240",
+    "bus": "SPI",
+    "used": true,
+    "pins": [
+     [
+      "SCK",
+      "42"
+     ],
+     [
+      "MOSI",
+      "39"
+     ],
+     [
+      "CS",
+      "40"
+     ],
+     [
+      "DC",
+      "41"
+     ],
+     [
+      "LIGHT",
+      "38"
+     ]
+    ]
+   },
+   {
+    "part": "Touch panel, FT6336, address 0x38",
+    "bus": "I2C",
+    "used": true,
+    "pins": [
+     [
+      "SDA",
+      "15"
+     ],
+     [
+      "SCL",
+      "16"
+     ],
+     [
+      "RESET",
+      "48"
+     ],
+     [
+      "INT, not needed",
+      "47"
+     ]
+    ]
+   },
+   {
+    "part": "USB-C of the chip",
+    "used": true,
+    "pins": [
+     [
+      "D-",
+      "19"
+     ],
+     [
+      "D+",
+      "20"
+     ]
+    ]
+   },
+   {
+    "part": "USB-C, UART0, a CH340K",
+    "bus": "UART",
+    "used": true,
+    "pins": [
+     [
+      "TX",
+      "43"
+     ],
+     [
+      "RX",
+      "44"
+     ]
+    ]
+   },
+   {
+    "part": "TF card",
+    "bus": "SPI",
+    "used": false,
+    "pins": [
+     [
+      "CS",
+      "7"
+     ],
+     [
+      "SCK",
+      "5"
+     ],
+     [
+      "MOSI",
+      "6"
+     ],
+     [
+      "MISO",
+      "4"
+     ]
+    ]
+   },
+   {
+    "part": "Speaker",
+    "bus": "I2S",
+    "used": false,
+    "pins": [
+     [
+      "BCLK",
+      "13"
+     ],
+     [
+      "LRCLK",
+      "11"
+     ],
+     [
+      "SDIN",
+      "12"
+     ]
+    ]
+   },
+   {
+    "part": "Radio module or microphone",
+    "bus": "SPI",
+    "used": false,
+    "pins": [
+     [
+      "CLK",
+      "10"
+     ],
+     [
+      "MISO",
+      "9"
+     ],
+     [
+      "MOSI",
+      "3"
+     ]
+    ]
+   },
+   {
+    "part": "Buzzer",
+    "used": false,
+    "pins": [
+     [
+      "BEEP",
+      "8"
+     ]
+    ]
+   }
+  ]
+ }
+}

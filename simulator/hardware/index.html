@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Etere, the hardware</title>
+<link rel="stylesheet" href="room.css"><style>html, body { margin: 0; height: 100%; background: #0d0e10; } main { height: 100%; }</style>
+<main></main>
+<script type="module">
+import { room } from './room.mjs';
+const asked = new URLSearchParams(location.search);
+window.hardware = room(document.querySelector('main'), asked.get('board') ?? 'embed', { bare: asked.has('bare') });
+</script>
+</html>

@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 928 686" width="928" height="686" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Elecrow CrowPanel Advance 2.8&quot;, wiring and pins"><rect width="100%" height="100%" fill="#fff"/><text x="24" y="40" font-size="25" text-anchor="start" font-weight="700" fill="#1c1c1c">Elecrow CrowPanel Advance 2.8"</text>
+<text x="24" y="64" font-size="13" text-anchor="start" font-weight="400" fill="#5d5a50">How it is wired inside. In colour, what Etere Dial uses; in grey, the rest of the board.</text>
+<rect x="376" y="92" width="176" height="522" rx="10" fill="#22313f"/>
+<text x="464.0" y="347.0" font-size="18" text-anchor="middle" font-weight="700" fill="#fff">ESP32-S3</text>
+<text x="464.0" y="367.0" font-size="12" text-anchor="middle" font-weight="400" fill="#a9b8c4">GPIO</text>
+<rect x="24" y="130.0" width="262" height="154" rx="8" fill="#fbf7ec" stroke="#1f6fb2" stroke-width="2"/>
+<text x="36" y="150.0" font-size="12.5" text-anchor="start" font-weight="700" fill="#1c1c1c">ST7789 display, 320 x 240</text>
+<text x="276" y="150.0" font-size="11" text-anchor="end" font-weight="700" fill="#1f6fb2">SPI</text>
+<path d="M286 170.0H376" stroke="#1f6fb2" stroke-width="3"/>
+<circle cx="286" cy="170.0" r="4.5" fill="#1f6fb2"/><circle cx="376" cy="170.0" r="4.5" fill="#1f6fb2"/>
+<text x="274" y="174.0" font-size="12" text-anchor="end" font-weight="400" fill="#1c1c1c">SCK</text>
+<text x="388" y="174.0" font-size="13" text-anchor="start" font-weight="700" fill="#fff">42</text>
+<path d="M286 194.0H376" stroke="#1f6fb2" stroke-width="3"/>
+<circle cx="286" cy="194.0" r="4.5" fill="#1f6fb2"/><circle cx="376" cy="194.0" r="4.5" fill="#1f6fb2"/>
+<text x="274" y="198.0" font-size="12" text-anchor="end" font-weight="400" fill="#1c1c1c">MOSI</text>
+<text x="388" y="198.0" font-size="13" text-anchor="start" font-weight="700" fill="#fff">39</text>
+<path d="M286 218.0H376" stroke="#1f6fb2" stroke-width="3"/>
+<circle cx="286" cy="218.0" r="4.5" fill="#1f6fb2"/><circle cx="376" cy="218.0" r="4.5" fill="#1f6fb2"/>
+<text x="274" y="222.0" font-size="12" text-anchor="end" font-weight="400" fill="#1c1c1c">CS</text>
+<text x="388" y="222.0" font-size="13" text-anchor="start" font-weight="700" fill="#fff">40</text>
+<path d="M286 242.0H376" stroke="#1f6fb2" stroke-width="3"/>
+<circle cx="286" cy="242.0" r="4.5" fill="#1f6fb2"/><circle cx="376" cy="242.0" r="4.5" fill="#1f6fb2"/>
+<text x="274" y="246.0" font-size="12" text-anchor="end" font-weight="400" fill="#1c1c1c">DC</text>
+<text x="388" y="246.0" font-size="13" text-anchor="start" font-weight="700" fill="#fff">41</text>
+<path d="M286 266.0H376" stroke="#1f6fb2" stroke-width="3"/>
+<circle cx="286" cy="266.0" r="4.5" fill="#1f6fb2"/><circle cx="376" cy="266.0" r="4.5" fill="#1f6fb2"/>
+<text x="274" y="270.0" font-size="12" text-anchor="end" font-weight="400" fill="#1c1c1c">LIGHT</text>
+<text x="388" y="270.0" font-size="13" text-anchor="start" font-weight="700" fill="#fff">38</text>
+<rect x="24" y="300.0" width="262" height="130" rx="8" fill="#fbf7ec" stroke="#8a4bb0" stroke-width="2"/>
+<text x="36" y="320.0" font-size="12.5" text-anchor="start" font-weight="700" fill="#1c1c1c">Touch panel, FT6336, address 0x38</text>
+<text x="276" y="320.0" font-size="11" text-anchor="end" font-weight="700" fill="#8a4bb0">I2C</text>
+<path d="M286 340.0H376" stroke="#8a4bb0" stroke-width="3"/>
+<circle cx="286" cy="340.0" r="4.5" fill="#8a4bb0"/><circle cx="376" cy="340.0" r="4.5" fill="#8a4bb0"/>
+<text x="274" y="344.0" font-size="12" text-anchor="end" font-weight="400" fill="#1c1c1c">SDA</text>
+<text x="388" y="344.0" font-size="13" text-anchor="start" font-weight="700" fill="#fff">15</text>
+<path d="M286 364.0H376" stroke="#8a4bb0" stroke-width="3"/>
+<circle cx="286" cy="364.0" r="4.5" fill="#8a4bb0"/><circle cx="376" cy="364.0" r="4.5" fill="#8a4bb0"/>
+<text x="274" y="368.0" font-size="12" text-anchor="end" font-weight="400" fill="#1c1c1c">SCL</text>
+<text x="388" y="368.0" font-size="13" text-anchor="start" font-weight="700" fill="#fff">16</text>
+<path d="M286 388.0H376" stroke="#8a4bb0" stroke-width="3"/>
+<circle cx="286" cy="388.0" r="4.5" fill="#8a4bb0"/><circle cx="376" cy="388.0" r="4.5" fill="#8a4bb0"/>
+<text x="274" y="392.0" font-size="12" text-anchor="end" font-weight="400" fill="#1c1c1c">RESET</text>
+<text x="388" y="392.0" font-size="13" text-anchor="start" font-weight="700" fill="#fff">48</text>
+<path d="M286 412.0H376" stroke="#8a4bb0" stroke-width="3"/>
+<circle cx="286" cy="412.0" r="4.5" fill="#8a4bb0"/><circle cx="376" cy="412.0" r="4.5" fill="#8a4bb0"/>
+<text x="274" y="416.0" font-size="12" text-anchor="end" font-weight="400" fill="#1c1c1c">INT, not needed</text>
+<text x="388" y="416.0" font-size="13" text-anchor="start" font-weight="700" fill="#fff">47</text>
+<rect x="24" y="446.0" width="262" height="130" rx="8" fill="#f6f5f2" stroke="#a9a69c" stroke-width="1"/>
+<text x="36" y="466.0" font-size="12.5" text-anchor="start" font-weight="700" fill="#77746a">TF card</text>
+<text x="276" y="466.0" font-size="11" text-anchor="end" font-weight="700" fill="#a9a69c">SPI</text>
+<path d="M286 486.0H376" stroke="#a9a69c" stroke-width="1.5"/>
+<circle cx="286" cy="486.0" r="4.5" fill="#a9a69c"/><circle cx="376" cy="486.0" r="4.5" fill="#a9a69c"/>
+<text x="274" y="490.0" font-size="12" text-anchor="end" font-weight="400" fill="#77746a">CS</text>
+<text x="388" y="490.0" font-size="13" text-anchor="start" font-weight="400" fill="#8b99a5">7</text>
+<path d="M286 510.0H376" stroke="#a9a69c" stroke-width="1.5"/>
+<circle cx="286" cy="510.0" r="4.5" fill="#a9a69c"/><circle cx="376" cy="510.0" r="4.5" fill="#a9a69c"/>
+<text x="274" y="514.0" font-size="12" text-anchor="end" font-weight="400" fill="#77746a">SCK</text>
+<text x="388" y="514.0" font-size="13" text-anchor="start" font-weight="400" fill="#8b99a5">5</text>
+<path d="M286 534.0H376" stroke="#a9a69c" stroke-width="1.5"/>
+<circle cx="286" cy="534.0" r="4.5" fill="#a9a69c"/><circle cx="376" cy="534.0" r="4.5" fill="#a9a69c"/>
+<text x="274" y="538.0" font-size="12" text-anchor="end" font-weight="400" fill="#77746a">MOSI</text>
+<text x="388" y="538.0" font-size="13" text-anchor="start" font-weight="400" fill="#8b99a5">6</text>
+<path d="M286 558.0H376" stroke="#a9a69c" stroke-width="1.5"/>
+<circle cx="286" cy="558.0" r="4.5" fill="#a9a69c"/><circle cx="376" cy="558.0" r="4.5" fill="#a9a69c"/>
+<text x="274" y="562.0" font-size="12" text-anchor="end" font-weight="400" fill="#77746a">MISO</text>
+<text x="388" y="562.0" font-size="13" text-anchor="start" font-weight="400" fill="#8b99a5">4</text>
+<rect x="642" y="104.0" width="262" height="82" rx="8" fill="#fbf7ec" stroke="#c98a12" stroke-width="2"/>
+<text x="654" y="124.0" font-size="12.5" text-anchor="start" font-weight="700" fill="#1c1c1c">USB-C of the chip</text>
+<path d="M642 144.0H552" stroke="#c98a12" stroke-width="3"/>
+<circle cx="642" cy="144.0" r="4.5" fill="#c98a12"/><circle cx="552" cy="144.0" r="4.5" fill="#c98a12"/>
+<text x="654" y="148.0" font-size="12" text-anchor="start" font-weight="400" fill="#1c1c1c">D-</text>
+<text x="540" y="148.0" font-size="13" text-anchor="end" font-weight="700" fill="#fff">19</text>
+<path d="M642 168.0H552" stroke="#c98a12" stroke-width="3"/>
+<circle cx="642" cy="168.0" r="4.5" fill="#c98a12"/><circle cx="552" cy="168.0" r="4.5" fill="#c98a12"/>
+<text x="654" y="172.0" font-size="12" text-anchor="start" font-weight="400" fill="#1c1c1c">D+</text>
+<text x="540" y="172.0" font-size="13" text-anchor="end" font-weight="700" fill="#fff">20</text>
+<rect x="642" y="202.0" width="262" height="82" rx="8" fill="#fbf7ec" stroke="#b3541e" stroke-width="2"/>
+<text x="654" y="222.0" font-size="12.5" text-anchor="start" font-weight="700" fill="#1c1c1c">USB-C, UART0, a CH340K</text>
+<text x="894" y="222.0" font-size="11" text-anchor="end" font-weight="700" fill="#b3541e">UART</text>
+<path d="M642 242.0H552" stroke="#b3541e" stroke-width="3"/>
+<circle cx="642" cy="242.0" r="4.5" fill="#b3541e"/><circle cx="552" cy="242.0" r="4.5" fill="#b3541e"/>
+<text x="654" y="246.0" font-size="12" text-anchor="start" font-weight="400" fill="#1c1c1c">TX</text>
+<text x="540" y="246.0" font-size="13" text-anchor="end" font-weight="700" fill="#fff">43</text>
+<path d="M642 266.0H552" stroke="#b3541e" stroke-width="3"/>
+<circle cx="642" cy="266.0" r="4.5" fill="#b3541e"/><circle cx="552" cy="266.0" r="4.5" fill="#b3541e"/>
+<text x="654" y="270.0" font-size="12" text-anchor="start" font-weight="400" fill="#1c1c1c">RX</text>
+<text x="540" y="270.0" font-size="13" text-anchor="end" font-weight="700" fill="#fff">44</text>
+<rect x="642" y="300.0" width="262" height="106" rx="8" fill="#f6f5f2" stroke="#a9a69c" stroke-width="1"/>
+<text x="654" y="320.0" font-size="12.5" text-anchor="start" font-weight="700" fill="#77746a">Speaker</text>
+<text x="894" y="320.0" font-size="11" text-anchor="end" font-weight="700" fill="#a9a69c">I2S</text>
+<path d="M642 340.0H552" stroke="#a9a69c" stroke-width="1.5"/>
+<circle cx="642" cy="340.0" r="4.5" fill="#a9a69c"/><circle cx="552" cy="340.0" r="4.5" fill="#a9a69c"/>
+<text x="654" y="344.0" font-size="12" text-anchor="start" font-weight="400" fill="#77746a">BCLK</text>
+<text x="540" y="344.0" font-size="13" text-anchor="end" font-weight="400" fill="#8b99a5">13</text>
+<path d="M642 364.0H552" stroke="#a9a69c" stroke-width="1.5"/>
+<circle cx="642" cy="364.0" r="4.5" fill="#a9a69c"/><circle cx="552" cy="364.0" r="4.5" fill="#a9a69c"/>
+<text x="654" y="368.0" font-size="12" text-anchor="start" font-weight="400" fill="#77746a">LRCLK</text>
+<text x="540" y="368.0" font-size="13" text-anchor="end" font-weight="400" fill="#8b99a5">11</text>
+<path d="M642 388.0H552" stroke="#a9a69c" stroke-width="1.5"/>
+<circle cx="642" cy="388.0" r="4.5" fill="#a9a69c"/><circle cx="552" cy="388.0" r="4.5" fill="#a9a69c"/>
+<text x="654" y="392.0" font-size="12" text-anchor="start" font-weight="400" fill="#77746a">SDIN</text>
+<text x="540" y="392.0" font-size="13" text-anchor="end" font-weight="400" fill="#8b99a5">12</text>
+<rect x="642" y="422.0" width="262" height="106" rx="8" fill="#f6f5f2" stroke="#a9a69c" stroke-width="1"/>
+<text x="654" y="442.0" font-size="12.5" text-anchor="start" font-weight="700" fill="#77746a">Radio module or microphone</text>
+<text x="894" y="442.0" font-size="11" text-anchor="end" font-weight="700" fill="#a9a69c">SPI</text>
+<path d="M642 462.0H552" stroke="#a9a69c" stroke-width="1.5"/>
+<circle cx="642" cy="462.0" r="4.5" fill="#a9a69c"/><circle cx="552" cy="462.0" r="4.5" fill="#a9a69c"/>
+<text x="654" y="466.0" font-size="12" text-anchor="start" font-weight="400" fill="#77746a">CLK</text>
+<text x="540" y="466.0" font-size="13" text-anchor="end" font-weight="400" fill="#8b99a5">10</text>
+<path d="M642 486.0H552" stroke="#a9a69c" stroke-width="1.5"/>
+<circle cx="642" cy="486.0" r="4.5" fill="#a9a69c"/><circle cx="552" cy="486.0" r="4.5" fill="#a9a69c"/>
+<text x="654" y="490.0" font-size="12" text-anchor="start" font-weight="400" fill="#77746a">MISO</text>
+<text x="540" y="490.0" font-size="13" text-anchor="end" font-weight="400" fill="#8b99a5">9</text>
+<path d="M642 510.0H552" stroke="#a9a69c" stroke-width="1.5"/>
+<circle cx="642" cy="510.0" r="4.5" fill="#a9a69c"/><circle cx="552" cy="510.0" r="4.5" fill="#a9a69c"/>
+<text x="654" y="514.0" font-size="12" text-anchor="start" font-weight="400" fill="#77746a">MOSI</text>
+<text x="540" y="514.0" font-size="13" text-anchor="end" font-weight="400" fill="#8b99a5">3</text>
+<rect x="642" y="544.0" width="262" height="58" rx="8" fill="#f6f5f2" stroke="#a9a69c" stroke-width="1"/>
+<text x="654" y="564.0" font-size="12.5" text-anchor="start" font-weight="700" fill="#77746a">Buzzer</text>
+<path d="M642 584.0H552" stroke="#a9a69c" stroke-width="1.5"/>
+<circle cx="642" cy="584.0" r="4.5" fill="#a9a69c"/><circle cx="552" cy="584.0" r="4.5" fill="#a9a69c"/>
+<text x="654" y="588.0" font-size="12" text-anchor="start" font-weight="400" fill="#77746a">BEEP</text>
+<text x="540" y="588.0" font-size="13" text-anchor="end" font-weight="400" fill="#8b99a5">8</text>
+<text x="24" y="652" font-size="11.5" text-anchor="start" font-weight="400" fill="#5d5a50">Pins from: Elecrow's schematics V1.0, V1.1, V1.2 and V1.3: the pins we use are the same on all four.</text>
+<text x="24" y="670" font-size="11.5" text-anchor="start" font-weight="400" fill="#5d5a50">Drawn by Andrea Piani, CERN-OHL-P-2.0. Everything here is wired by the maker: there is nothing to solder.</text></svg>
