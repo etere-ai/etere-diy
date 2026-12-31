@@ -17,4 +17,4 @@ await p.locator('[data-view=round]').click(); await p.waitForSelector('.bench-ro
 await p.screenshot({path:S+'/window.png'}); ok('3D open',await p.locator('.hw-parts li').count()>2);
 await p.locator('[data-view=device]').click(); ok('back',await p.locator('.bench-round').count()===0);
 for(const n of ['round','board','round'])await p.locator(`[data-view=${n}]`).click(); await p.getByRole('tab',{name:'Etere Dial'}).click(); await p.waitForTimeout(500); ok('another device closes it',await p.locator('.bench-round').count()===0);
-}catch(x){bad=1;console.log('NO ',x.message);await p.screenshot({path:S+'/window.png'})} await b.close(); e.kill(); process.exitCode=bad;
+}catch(x){bad=1;console.log('NO ',x.message);await p.screenshot({path:S+'/window.png'})} await b.close(); e.kill(); process.exit(bad);

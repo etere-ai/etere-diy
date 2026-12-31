@@ -32,3 +32,14 @@ jobs:
           python scripts/board.py ${{ matrix.model }}
       - uses: actions/upload-artifact@v4
         with: { name: "etere-${{ matrix.model }}", path: dist/ }
+  # The whole bench, with the firmware just built on its boards: "logic" has none and leaves that part out.
+  bench:
+    needs: emulator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { pattern: etere-*, path: dist, merge-multiple: true }
+      - run: ls dist && test -f "dist/etere-dial-$(cat firmware/VERSION).bin" && node simulator/server/test.mjs
