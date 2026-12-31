@@ -52,11 +52,13 @@
     "ESP32-S3",
     "900 mAh battery"
    ],
-   "picture": "https://etereai.com/img/hardware/embed4732-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/embed4732-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/embed4732-1-800.webp",
-    "https://etereai.com/img/hardware/embed4732-2-800.webp",
-    "https://etereai.com/img/hardware/embed4732-3-800.webp"
+    "https://studio.etereai.com/shop/embed4732-1.webp",
+    "https://studio.etereai.com/shop/embed4732-2.webp",
+    "https://studio.etereai.com/shop/embed4732-3.webp",
+    "https://studio.etereai.com/shop/embed4732-4.webp",
+    "https://studio.etereai.com/shop/embed4732-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-embed-si4732?bg_ref=UKS4azUFBl",
    "board": "embed4732",
@@ -71,18 +73,20 @@
    "name": "LILYGO T-Embed",
    "group": "boards",
    "shop": "LILYGO",
-   "under": 40,
+   "under": 30,
    "says": "The same little box without the radio: a display, a knob and a processor to program. Our free Etere Dial firmware makes it a tuning knob for Etere.AI on Mac and Android. You load it from our page, with Chrome or Edge.",
    "chips": [
     "1.9 inch display",
     "ESP32-S3",
     "Knob"
    ],
-   "picture": "https://etereai.com/img/hardware/tembed-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/tembed-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/tembed-1-800.webp",
-    "https://etereai.com/img/hardware/tembed-2-800.webp",
-    "https://etereai.com/img/hardware/tembed-3-800.webp"
+    "https://studio.etereai.com/shop/tembed-1.webp",
+    "https://studio.etereai.com/shop/tembed-2.webp",
+    "https://studio.etereai.com/shop/tembed-3.webp",
+    "https://studio.etereai.com/shop/tembed-4.webp",
+    "https://studio.etereai.com/shop/tembed-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-embed?bg_ref=UKS4azUFBl",
    "board": "embed",
@@ -104,11 +108,13 @@
     "Wheel and keyboard",
     "LoRa, GPS and NFC"
    ],
-   "picture": "https://etereai.com/img/hardware/pager-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/pager-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/pager-1-800.webp",
-    "https://etereai.com/img/hardware/pager-2-800.webp",
-    "https://etereai.com/img/hardware/pager-3-800.webp"
+    "https://studio.etereai.com/shop/pager-1.webp",
+    "https://studio.etereai.com/shop/pager-2.webp",
+    "https://studio.etereai.com/shop/pager-3.webp",
+    "https://studio.etereai.com/shop/pager-4.webp",
+    "https://studio.etereai.com/shop/pager-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-lora-pager?bg_ref=UKS4azUFBl",
    "board": "pager",
@@ -272,17 +278,20 @@
    "name": "Raddy DP-666",
    "group": "pocket",
    "shop": "Radioddity",
-   "under": 150,
+   "under": 125,
    "says": "For anyone who loves chasing faraway stations.",
    "chips": [
     "For listening to broadcasters",
     "Up to 15 hours",
     "Two antennas included"
    ],
-   "picture": "https://etereai.com/img/hardware/dp666-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/dp666-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/dp666-1-800.webp",
-    "https://etereai.com/img/hardware/dp666-2-800.webp"
+    "https://studio.etereai.com/shop/dp666-1.webp",
+    "https://studio.etereai.com/shop/dp666-2.webp",
+    "https://studio.etereai.com/shop/dp666-3.webp",
+    "https://studio.etereai.com/shop/dp666-4.webp",
+    "https://studio.etereai.com/shop/dp666-5.webp"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-dp-666%3Fref%3Duyujibnc",
    "off": 15
@@ -292,17 +301,20 @@
    "name": "Xiegu X6200",
    "group": "etere",
    "shop": "Radioddity",
-   "under": 850,
+   "under": 700,
    "says": "A whole station you can carry in one hand.",
    "chips": [
     "With {radio} and Hamlib",
     "Shortwave, FM and planes",
     "Replaceable battery"
    ],
-   "picture": "https://etereai.com/img/hardware/x6200-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/x6200-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/x6200-1-800.webp",
-    "https://etereai.com/img/hardware/x6200-2-800.webp"
+    "https://studio.etereai.com/shop/x6200-1.webp",
+    "https://studio.etereai.com/shop/x6200-2.webp",
+    "https://studio.etereai.com/shop/x6200-3.webp",
+    "https://studio.etereai.com/shop/x6200-4.webp",
+    "https://studio.etereai.com/shop/x6200-5.webp"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-x6200%3Fref%3Duyujibnc",
    "off": 15,
@@ -317,17 +329,20 @@
    "name": "Xiegu X6100",
    "group": "etere",
    "shop": "Radioddity",
-   "under": 700,
+   "under": 600,
    "says": "It fits in one hand and has the battery inside. Take it up a hill, then back home plug it into your computer and control it from there.",
    "chips": [
     "With {radio} and Hamlib",
     "4-inch screen",
     "3000 mAh battery"
    ],
-   "picture": "https://etereai.com/img/hardware/x6100-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/x6100-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/x6100-1-800.webp",
-    "https://etereai.com/img/hardware/x6100-2-800.webp"
+    "https://studio.etereai.com/shop/x6100-1.webp",
+    "https://studio.etereai.com/shop/x6100-2.webp",
+    "https://studio.etereai.com/shop/x6100-3.webp",
+    "https://studio.etereai.com/shop/x6100-4.webp",
+    "https://studio.etereai.com/shop/x6100-5.webp"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-x6100%3Fref%3Duyujibnc",
    "off": 15,
@@ -342,16 +357,20 @@
    "name": "Xiegu G90",
    "group": "etere",
    "shop": "Radioddity",
-   "under": 550,
+   "under": 500,
    "says": "The front panel comes off: the radio sits under the table, the controls sit in front of you. It connects to your computer through an interface.",
    "chips": [
     "With {radio} and Hamlib",
     "20 W on transmit",
     "0.5 to 30 MHz"
    ],
-   "picture": "https://etereai.com/img/hardware/g90-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/g90-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/g90-1-800.webp"
+    "https://studio.etereai.com/shop/g90-1.webp",
+    "https://studio.etereai.com/shop/g90-2.webp",
+    "https://studio.etereai.com/shop/g90-3.webp",
+    "https://studio.etereai.com/shop/g90-4.webp",
+    "https://studio.etereai.com/shop/g90-5.webp"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-g90-hf-transceiver%3Fref%3Duyujibnc",
    "off": 15,
@@ -366,17 +385,20 @@
    "name": "Radioddity HF-008",
    "group": "antenna",
    "shop": "Radioddity",
-   "under": 120,
+   "under": 100,
    "says": "A shortwave antenna that comes apart and fits in a rucksack. It goes on a magnetic mount, which you buy separately.",
    "chips": [
     "From 3.5 to 50 MHz",
     "0.7 kg",
     "PL-259 plug"
    ],
-   "picture": "https://etereai.com/img/hardware/hf008-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/hf008-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/hf008-1-800.webp",
-    "https://etereai.com/img/hardware/hf008-2-800.webp"
+    "https://studio.etereai.com/shop/hf008-1.webp",
+    "https://studio.etereai.com/shop/hf008-2.webp",
+    "https://studio.etereai.com/shop/hf008-3.webp",
+    "https://studio.etereai.com/shop/hf008-4.webp",
+    "https://studio.etereai.com/shop/hf008-5.webp"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fradioddity-hf008-antenna%3Fref%3Duyujibnc",
    "off": 15
@@ -386,17 +408,20 @@
    "name": "Xiegu DE-19",
    "group": "etere",
    "shop": "Radioddity",
-   "under": 100,
+   "under": 70,
    "says": "Xiegu's USB interface, to go between your computer and the radio. The maker lists it for the G90, G106 and X5105.",
    "chips": [
     "USB to your computer",
     "For control and data",
     "For the Xiegu G90"
    ],
-   "picture": "https://etereai.com/img/hardware/de19-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/de19-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/de19-1-800.webp",
-    "https://etereai.com/img/hardware/de19-2-800.webp"
+    "https://studio.etereai.com/shop/de19-1.webp",
+    "https://studio.etereai.com/shop/de19-2.webp",
+    "https://studio.etereai.com/shop/de19-3.webp",
+    "https://studio.etereai.com/shop/de19-4.webp",
+    "https://studio.etereai.com/shop/de19-5.webp"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-de-19%3Fref%3Duyujibnc",
    "off": 15
@@ -406,17 +431,20 @@
    "name": "Raddy MLite-880",
    "group": "home",
    "shop": "Radioddity",
-   "under": 350,
+   "under": 300,
    "says": "See signals before you hear them. The spectrum moves across the screen and you go straight to where someone's talking.",
    "chips": [
     "Spectrum and waterfall",
     "SSB, CW and aircraft",
     "5000 mAh battery"
    ],
-   "picture": "https://etereai.com/img/hardware/mlite880-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/mlite880-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/mlite880-1-800.webp",
-    "https://etereai.com/img/hardware/mlite880-2-800.webp"
+    "https://studio.etereai.com/shop/mlite880-1.webp",
+    "https://studio.etereai.com/shop/mlite880-2.webp",
+    "https://studio.etereai.com/shop/mlite880-3.webp",
+    "https://studio.etereai.com/shop/mlite880-4.webp",
+    "https://studio.etereai.com/shop/mlite880-5.webp"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-mlite-880%3Fref%3Duyujibnc",
    "off": 15
@@ -426,17 +454,20 @@
    "name": "Raddy Malahit DSP2",
    "group": "pocket",
    "shop": "Radioddity",
-   "under": 500,
+   "under": 400,
    "says": "From longwave to 2 GHz in an aluminium case. You see the spectrum, tap a line and read FT8 and Morse on the screen.",
    "chips": [
     "From 10 kHz to 2 GHz",
     "Decodes FT8 and CW",
     "3.5-inch touchscreen"
    ],
-   "picture": "https://etereai.com/img/hardware/dsp2-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/dsp2-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/dsp2-1-800.webp",
-    "https://etereai.com/img/hardware/dsp2-2-800.webp"
+    "https://studio.etereai.com/shop/dsp2-1.webp",
+    "https://studio.etereai.com/shop/dsp2-2.webp",
+    "https://studio.etereai.com/shop/dsp2-3.webp",
+    "https://studio.etereai.com/shop/dsp2-4.webp",
+    "https://studio.etereai.com/shop/dsp2-5.webp"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-dsp2%3Fref%3Duyujibnc",
    "off": 15,
@@ -447,17 +478,20 @@
    "name": "Raddy Malahit ATS200",
    "group": "pocket",
    "shop": "Radioddity",
-   "under": 150,
+   "under": 125,
    "says": "It fits in a jacket pocket. Follow aircraft from the balcony, then in the evening move on to radio hams and shortwave.",
    "chips": [
     "2.4-inch touchscreen",
     "SSB and airband",
     "Bluetooth and headphones"
    ],
-   "picture": "https://etereai.com/img/hardware/ats200-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/ats200-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/ats200-1-800.webp",
-    "https://etereai.com/img/hardware/ats200-2-800.webp"
+    "https://studio.etereai.com/shop/ats200-1.webp",
+    "https://studio.etereai.com/shop/ats200-2.webp",
+    "https://studio.etereai.com/shop/ats200-3.webp",
+    "https://studio.etereai.com/shop/ats200-4.webp",
+    "https://studio.etereai.com/shop/ats200-5.webp"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-ats200%3Fref%3Duyujibnc",
    "off": 15
@@ -467,16 +501,20 @@
    "name": "Raddy RF780",
    "group": "pocket",
    "shop": "Radioddity",
-   "under": 150,
+   "under": 100,
    "says": "Clip it to your rucksack and off you go. When you hear something lovely, press REC, and the broadcast stays on the microSD.",
    "chips": [
     "Just 158 g",
     "Records to microSD",
     "SSB, aircraft and CB"
    ],
-   "picture": "https://etereai.com/img/hardware/rf780-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/rf780-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/rf780-1-800.webp"
+    "https://studio.etereai.com/shop/rf780-1.webp",
+    "https://studio.etereai.com/shop/rf780-2.webp",
+    "https://studio.etereai.com/shop/rf780-3.webp",
+    "https://studio.etereai.com/shop/rf780-4.webp",
+    "https://studio.etereai.com/shop/rf780-5.webp"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-rf780%3Fref%3Duyujibnc",
    "off": 15
@@ -486,17 +524,20 @@
    "name": "Raddy RF320",
    "group": "pocket",
    "shop": "Radioddity",
-   "under": 100,
+   "under": 80,
    "says": "The radio for trying things out without spending much. FM, shortwave and planes, with a big wheel to turn and an app to control it from your phone.",
    "chips": [
     "Shortwave and airband",
     "Bluetooth and microSD",
     "Replaceable battery"
    ],
-   "picture": "https://etereai.com/img/hardware/rf320-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/rf320-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/rf320-1-800.webp",
-    "https://etereai.com/img/hardware/rf320-2-800.webp"
+    "https://studio.etereai.com/shop/rf320-1.webp",
+    "https://studio.etereai.com/shop/rf320-2.webp",
+    "https://studio.etereai.com/shop/rf320-3.webp",
+    "https://studio.etereai.com/shop/rf320-4.webp",
+    "https://studio.etereai.com/shop/rf320-5.webp"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-rf320%3Fref%3Duyujibnc",
    "off": 15
@@ -506,18 +547,20 @@
    "name": "Raddy RF919",
    "group": "home",
    "shop": "Radioddity",
-   "under": 350,
+   "under": 300,
    "says": "A big radio, made to sit in the middle of the room.",
    "chips": [
     "20 W speaker",
     "SSB and airband",
     "1600 memories"
    ],
-   "picture": "https://etereai.com/img/hardware/rf919-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/rf919-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/rf919-1-800.webp",
-    "https://etereai.com/img/hardware/rf919-2-800.webp",
-    "https://etereai.com/img/hardware/rf919-3-800.webp"
+    "https://studio.etereai.com/shop/rf919-1.webp",
+    "https://studio.etereai.com/shop/rf919-2.webp",
+    "https://studio.etereai.com/shop/rf919-3.webp",
+    "https://studio.etereai.com/shop/rf919-4.webp",
+    "https://studio.etereai.com/shop/rf919-5.webp"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-rf919%3Fref%3Duyujibnc",
    "off": 15
@@ -527,17 +570,20 @@
    "name": "Raddy SW001",
    "group": "antenna",
    "shop": "Radioddity",
-   "under": 30,
+   "under": 25,
    "says": "Three metres of wire and a clip. Clip it to your radio's whip, hang it from the window and give shortwave more antenna.",
    "chips": [
     "3 metre wire",
     "Clips on in a moment",
     "Listed for the RF919"
    ],
-   "picture": "https://etereai.com/img/hardware/sw001-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/sw001-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/sw001-1-800.webp",
-    "https://etereai.com/img/hardware/sw001-2-800.webp"
+    "https://studio.etereai.com/shop/sw001-1.webp",
+    "https://studio.etereai.com/shop/sw001-2.webp",
+    "https://studio.etereai.com/shop/sw001-3.webp",
+    "https://studio.etereai.com/shop/sw001-4.webp",
+    "https://studio.etereai.com/shop/sw001-5.webp"
    ],
    "buy": "https://www.radioddity.com/products/raddy-sw001?ref=uyujibnc"
   },
@@ -546,17 +592,20 @@
    "name": "Raddy Donut WB",
    "group": "antenna",
    "shop": "Radioddity",
-   "under": 15,
+   "under": 10,
    "says": "A light loop in place of the whip, handy on the table and when you travel. It's the same type you already get in the box with the DP-666.",
    "chips": [
     "10 kHz to 180 MHz",
     "Male SMA connector",
     "12.5 x 10 cm"
    ],
-   "picture": "https://etereai.com/img/hardware/donutwb-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/donutwb-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/donutwb-1-800.webp",
-    "https://etereai.com/img/hardware/donutwb-2-800.webp"
+    "https://studio.etereai.com/shop/donutwb-1.webp",
+    "https://studio.etereai.com/shop/donutwb-2.webp",
+    "https://studio.etereai.com/shop/donutwb-3.webp",
+    "https://studio.etereai.com/shop/donutwb-4.webp",
+    "https://studio.etereai.com/shop/donutwb-5.webp"
    ],
    "buy": "https://www.radioddity.com/products/raddy-donut-wb-antenna?ref=uyujibnc"
   },
@@ -565,16 +614,20 @@
    "name": "Raddy Donut MW + SW",
    "group": "antenna",
    "shop": "Radioddity",
-   "under": 30,
+   "under": 25,
    "says": "Red for medium wave, blue for shortwave. Fit the loop you need, turn the little wheel and tune it to the station.",
    "chips": [
     "Two antennas",
     "Medium wave and shortwave",
     "Male SMA connector"
    ],
-   "picture": "https://etereai.com/img/hardware/donutmwsw-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/donutmwsw-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/donutmwsw-1-800.webp"
+    "https://studio.etereai.com/shop/donutmwsw-1.webp",
+    "https://studio.etereai.com/shop/donutmwsw-2.webp",
+    "https://studio.etereai.com/shop/donutmwsw-3.webp",
+    "https://studio.etereai.com/shop/donutmwsw-4.webp",
+    "https://studio.etereai.com/shop/donutmwsw-5.webp"
    ],
    "buy": "https://www.radioddity.com/products/raddy-donut-mw-sw-antenna?ref=uyujibnc"
   },
@@ -583,16 +636,20 @@
    "name": "NanoVNA-H4",
    "group": "antenna",
    "shop": "Radioddity",
-   "under": 150,
+   "under": 100,
    "says": "Do you build your own antennas? Connect one and see straight away which frequency it works on, before you climb up on the roof.",
    "chips": [
     "10 kHz to 1.5 GHz",
     "4 inch touchscreen",
     "Calibration kit included"
    ],
-   "picture": "https://etereai.com/img/hardware/nanovna-1-800.webp",
+   "picture": "https://studio.etereai.com/shop/nanovna-1.webp",
    "pictures": [
-    "https://etereai.com/img/hardware/nanovna-1-800.webp"
+    "https://studio.etereai.com/shop/nanovna-1.webp",
+    "https://studio.etereai.com/shop/nanovna-2.webp",
+    "https://studio.etereai.com/shop/nanovna-3.webp",
+    "https://studio.etereai.com/shop/nanovna-4.webp",
+    "https://studio.etereai.com/shop/nanovna-5.webp"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fnanovna-h4%3Fref%3Duyujibnc",
    "off": 15,
@@ -607,7 +664,7 @@
    "name": "LILYGO T-Display-S3",
    "group": "display",
    "shop": "LILYGO",
-   "under": 20,
+   "under": 10,
    "says": "The small display board most first projects start from. Two buttons, plenty of free pins and a battery socket.",
    "chips": [
     "1.9 inch, 170 x 320",
@@ -617,7 +674,10 @@
    "picture": "https://studio.etereai.com/shop/tdisplays3-1.webp",
    "pictures": [
     "https://studio.etereai.com/shop/tdisplays3-1.webp",
-    "https://studio.etereai.com/shop/tdisplays3-2.webp"
+    "https://studio.etereai.com/shop/tdisplays3-2.webp",
+    "https://studio.etereai.com/shop/tdisplays3-3.webp",
+    "https://studio.etereai.com/shop/tdisplays3-4.webp",
+    "https://studio.etereai.com/shop/tdisplays3-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-display-s3?bg_ref=UKS4azUFBl",
    "model": "https://studio.etereai.com/shop/tdisplays3.glb",
@@ -642,7 +702,7 @@
    "name": "LILYGO T-Display-S3 AMOLED 1.43",
    "group": "display",
    "shop": "LILYGO",
-   "under": 40,
+   "under": 35,
    "says": "A round AMOLED display with deep blacks, for a clock, a gauge or the dial of a radio.",
    "chips": [
     "466 x 466, round",
@@ -651,7 +711,11 @@
    ],
    "picture": "https://studio.etereai.com/shop/amoled143-1.webp",
    "pictures": [
-    "https://studio.etereai.com/shop/amoled143-1.webp"
+    "https://studio.etereai.com/shop/amoled143-1.webp",
+    "https://studio.etereai.com/shop/amoled143-2.webp",
+    "https://studio.etereai.com/shop/amoled143-3.webp",
+    "https://studio.etereai.com/shop/amoled143-4.webp",
+    "https://studio.etereai.com/shop/amoled143-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-display-s3-amoled-1-64?bg_ref=UKS4azUFBl",
    "model": "https://studio.etereai.com/shop/amoled143.glb",
@@ -676,7 +740,7 @@
    "name": "LILYGO T-Encoder Pro",
    "group": "display",
    "shop": "LILYGO",
-   "under": 40,
+   "under": 35,
    "says": "A knob with a round AMOLED display in the middle. It can be the tuning knob of your radio.",
    "chips": [
     "Knob and touch",
@@ -687,7 +751,9 @@
    "pictures": [
     "https://studio.etereai.com/shop/tencoder-1.webp",
     "https://studio.etereai.com/shop/tencoder-2.webp",
-    "https://studio.etereai.com/shop/tencoder-3.webp"
+    "https://studio.etereai.com/shop/tencoder-3.webp",
+    "https://studio.etereai.com/shop/tencoder-4.webp",
+    "https://studio.etereai.com/shop/tencoder-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-encoder-pro?bg_ref=UKS4azUFBl",
    "code": {
@@ -718,7 +784,9 @@
    "pictures": [
     "https://studio.etereai.com/shop/tcircle-1.webp",
     "https://studio.etereai.com/shop/tcircle-2.webp",
-    "https://studio.etereai.com/shop/tcircle-3.webp"
+    "https://studio.etereai.com/shop/tcircle-3.webp",
+    "https://studio.etereai.com/shop/tcircle-4.webp",
+    "https://studio.etereai.com/shop/tcircle-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-circle-s3?bg_ref=UKS4azUFBl",
    "code": {
@@ -749,7 +817,9 @@
    "pictures": [
     "https://studio.etereai.com/shop/tpanel-1.webp",
     "https://studio.etereai.com/shop/tpanel-2.webp",
-    "https://studio.etereai.com/shop/tpanel-3.webp"
+    "https://studio.etereai.com/shop/tpanel-3.webp",
+    "https://studio.etereai.com/shop/tpanel-4.webp",
+    "https://studio.etereai.com/shop/tpanel-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-panel-s3?bg_ref=UKS4azUFBl",
    "model": "https://studio.etereai.com/shop/tpanel.glb",
@@ -774,7 +844,7 @@
    "name": "LILYGO T-Display P4",
    "group": "display",
    "shop": "LILYGO",
-   "under": 120,
+   "under": 125,
    "says": "The fast one: an ESP32-P4 behind a large touch display, in a case that looks like a rugged phone.",
    "chips": [
     "ESP32-P4",
@@ -784,7 +854,10 @@
    "picture": "https://studio.etereai.com/shop/tdisplayp4-1.webp",
    "pictures": [
     "https://studio.etereai.com/shop/tdisplayp4-1.webp",
-    "https://studio.etereai.com/shop/tdisplayp4-2.webp"
+    "https://studio.etereai.com/shop/tdisplayp4-2.webp",
+    "https://studio.etereai.com/shop/tdisplayp4-3.webp",
+    "https://studio.etereai.com/shop/tdisplayp4-4.webp",
+    "https://studio.etereai.com/shop/tdisplayp4-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-display-p4?bg_ref=UKS4azUFBl",
    "model": "https://studio.etereai.com/shop/tdisplayp4.glb",
@@ -805,7 +878,7 @@
    "name": "LILYGO T-Keyboard S3 Pro",
    "group": "display",
    "shop": "LILYGO",
-   "under": 65,
+   "under": 70,
    "says": "Four keys with a display inside each one, and a knob. The label on the key is whatever your program draws.",
    "chips": [
     "Four display keys",
@@ -815,7 +888,10 @@
    "picture": "https://studio.etereai.com/shop/tkeyboard-1.webp",
    "pictures": [
     "https://studio.etereai.com/shop/tkeyboard-1.webp",
-    "https://studio.etereai.com/shop/tkeyboard-2.webp"
+    "https://studio.etereai.com/shop/tkeyboard-2.webp",
+    "https://studio.etereai.com/shop/tkeyboard-3.webp",
+    "https://studio.etereai.com/shop/tkeyboard-4.webp",
+    "https://studio.etereai.com/shop/tkeyboard-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-keyboard-s3-pro?bg_ref=UKS4azUFBl",
    "code": {
@@ -835,7 +911,7 @@
    "name": "LILYGO T5 4.7 inch e-paper",
    "group": "display",
    "shop": "LILYGO",
-   "under": 45,
+   "under": 40,
    "says": "An electronic paper display that keeps its picture with no power. Good for schedules, weather and band conditions.",
    "chips": [
     "960 x 540, 16 greys",
@@ -845,7 +921,10 @@
    "picture": "https://studio.etereai.com/shop/t547-1.webp",
    "pictures": [
     "https://studio.etereai.com/shop/t547-1.webp",
-    "https://studio.etereai.com/shop/t547-2.webp"
+    "https://studio.etereai.com/shop/t547-2.webp",
+    "https://studio.etereai.com/shop/t547-3.webp",
+    "https://studio.etereai.com/shop/t547-4.webp",
+    "https://studio.etereai.com/shop/t547-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t5-4-7-inch-e-paper-v2-3?bg_ref=UKS4azUFBl",
    "model": "https://studio.etereai.com/shop/t547.glb",
@@ -881,7 +960,9 @@
    "pictures": [
     "https://studio.etereai.com/shop/tqtc6-1.webp",
     "https://studio.etereai.com/shop/tqtc6-2.webp",
-    "https://studio.etereai.com/shop/tqtc6-3.webp"
+    "https://studio.etereai.com/shop/tqtc6-3.webp",
+    "https://studio.etereai.com/shop/tqtc6-4.webp",
+    "https://studio.etereai.com/shop/tqtc6-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-qt-c6?bg_ref=UKS4azUFBl",
    "code": {
@@ -901,7 +982,7 @@
    "name": "LILYGO T-Camera Plus S3",
    "group": "display",
    "shop": "LILYGO",
-   "under": 40,
+   "under": 35,
    "says": "A camera on one side and a touch display on the other, with microphone and speaker.",
    "chips": [
     "Camera",
@@ -911,7 +992,10 @@
    "picture": "https://studio.etereai.com/shop/tcamera-1.webp",
    "pictures": [
     "https://studio.etereai.com/shop/tcamera-1.webp",
-    "https://studio.etereai.com/shop/tcamera-2.webp"
+    "https://studio.etereai.com/shop/tcamera-2.webp",
+    "https://studio.etereai.com/shop/tcamera-3.webp",
+    "https://studio.etereai.com/shop/tcamera-4.webp",
+    "https://studio.etereai.com/shop/tcamera-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-camera-plus-s3?bg_ref=UKS4azUFBl",
    "code": {
@@ -941,7 +1025,10 @@
    "picture": "https://studio.etereai.com/shop/t7s3-1.webp",
    "pictures": [
     "https://studio.etereai.com/shop/t7s3-1.webp",
-    "https://studio.etereai.com/shop/t7s3-2.webp"
+    "https://studio.etereai.com/shop/t7s3-2.webp",
+    "https://studio.etereai.com/shop/t7s3-3.webp",
+    "https://studio.etereai.com/shop/t7s3-4.webp",
+    "https://studio.etereai.com/shop/t7s3-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t7-s3?bg_ref=UKS4azUFBl",
    "model": "https://studio.etereai.com/shop/t7s3.glb",
@@ -977,7 +1064,9 @@
    "pictures": [
     "https://studio.etereai.com/shop/tdongle-1.webp",
     "https://studio.etereai.com/shop/tdongle-2.webp",
-    "https://studio.etereai.com/shop/tdongle-3.webp"
+    "https://studio.etereai.com/shop/tdongle-3.webp",
+    "https://studio.etereai.com/shop/tdongle-4.webp",
+    "https://studio.etereai.com/shop/tdongle-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-dongle-s3?bg_ref=UKS4azUFBl",
    "code": {
@@ -997,7 +1086,7 @@
    "name": "LILYGO T-FPGA",
    "group": "module",
    "shop": "LILYGO",
-   "under": 25,
+   "under": 20,
    "says": "An ESP32-S3 next to a small FPGA, for those who want to draw their own logic.",
    "chips": [
     "Gowin GW1NSR-4C",
@@ -1006,7 +1095,11 @@
    ],
    "picture": "https://studio.etereai.com/shop/tfpga-1.webp",
    "pictures": [
-    "https://studio.etereai.com/shop/tfpga-1.webp"
+    "https://studio.etereai.com/shop/tfpga-1.webp",
+    "https://studio.etereai.com/shop/tfpga-2.webp",
+    "https://studio.etereai.com/shop/tfpga-3.webp",
+    "https://studio.etereai.com/shop/tfpga-4.webp",
+    "https://studio.etereai.com/shop/tfpga-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-fpga?bg_ref=UKS4azUFBl",
    "code": {
@@ -1036,7 +1129,10 @@
    "picture": "https://studio.etereai.com/shop/tcan485-1.webp",
    "pictures": [
     "https://studio.etereai.com/shop/tcan485-1.webp",
-    "https://studio.etereai.com/shop/tcan485-2.webp"
+    "https://studio.etereai.com/shop/tcan485-2.webp",
+    "https://studio.etereai.com/shop/tcan485-3.webp",
+    "https://studio.etereai.com/shop/tcan485-4.webp",
+    "https://studio.etereai.com/shop/tcan485-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-can485?bg_ref=UKS4azUFBl",
    "code": {
@@ -1056,7 +1152,7 @@
    "name": "LILYGO T-2CAN",
    "group": "module",
    "shop": "LILYGO",
-   "under": 30,
+   "under": 25,
    "says": "Two separate CAN buses on one board, to read one and write to the other.",
    "chips": [
     "Two CAN buses",
@@ -1065,7 +1161,11 @@
    ],
    "picture": "https://studio.etereai.com/shop/t2can-1.webp",
    "pictures": [
-    "https://studio.etereai.com/shop/t2can-1.webp"
+    "https://studio.etereai.com/shop/t2can-1.webp",
+    "https://studio.etereai.com/shop/t2can-2.webp",
+    "https://studio.etereai.com/shop/t2can-3.webp",
+    "https://studio.etereai.com/shop/t2can-4.webp",
+    "https://studio.etereai.com/shop/t2can-5.webp"
    ],
    "buy": "https://lilygo.cc/products/t-2can?bg_ref=UKS4azUFBl",
    "model": "https://studio.etereai.com/shop/t2can.glb",
@@ -1090,7 +1190,7 @@
    "name": "LILYGO T-Connect Pro",
    "group": "module",
    "shop": "LILYGO",
-   "under": 75,
+   "under": 80,
    "says": "For the electrical cabinet: a touch display, wired buses, Ethernet, LoRa and a relay in one box.",
    "chips": [
     "CAN, RS485, RS232",
@@ -1112,6 +1212,14 @@
      "name": "3D file of the maker",
      "url": "https://github.com/Xinyuan-LilyGO/T-Connect-Pro/blob/main/3D_File/h76100.stl"
     }
+   ],
+   "picture": "https://studio.etereai.com/shop/tconnect-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/tconnect-1.webp",
+    "https://studio.etereai.com/shop/tconnect-2.webp",
+    "https://studio.etereai.com/shop/tconnect-3.webp",
+    "https://studio.etereai.com/shop/tconnect-4.webp",
+    "https://studio.etereai.com/shop/tconnect-5.webp"
    ]
   },
   {
@@ -1137,6 +1245,14 @@
      "name": "3D file of the maker",
      "url": "https://github.com/Xinyuan-LilyGO/T-Deck-Pro/blob/master/case/surface-covre.stl"
     }
+   ],
+   "picture": "https://studio.etereai.com/shop/tdeckpro-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/tdeckpro-1.webp",
+    "https://studio.etereai.com/shop/tdeckpro-2.webp",
+    "https://studio.etereai.com/shop/tdeckpro-3.webp",
+    "https://studio.etereai.com/shop/tdeckpro-4.webp",
+    "https://studio.etereai.com/shop/tdeckpro-5.webp"
    ]
   },
   {
@@ -1144,7 +1260,7 @@
    "name": "LILYGO T-Echo",
    "group": "mesh",
    "shop": "LILYGO",
-   "under": 55,
+   "under": 45,
    "says": "A small Meshtastic node with an e-paper display that lasts for days on one charge.",
    "chips": [
     "LoRa and GPS",
@@ -1166,6 +1282,14 @@
      "name": "3D file of the maker",
      "url": "https://github.com/Xinyuan-LilyGO/T-Echo/blob/main/dimensions/t-echo_3d.stl"
     }
+   ],
+   "picture": "https://studio.etereai.com/shop/techo-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/techo-1.webp",
+    "https://studio.etereai.com/shop/techo-2.webp",
+    "https://studio.etereai.com/shop/techo-3.webp",
+    "https://studio.etereai.com/shop/techo-4.webp",
+    "https://studio.etereai.com/shop/techo-5.webp"
    ]
   },
   {
@@ -1180,7 +1304,16 @@
     "Portable"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-g106%3Fref%3Duyujibnc",
-   "off": 15
+   "off": 15,
+   "under": 250,
+   "picture": "https://studio.etereai.com/shop/g106-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/g106-1.webp",
+    "https://studio.etereai.com/shop/g106-2.webp",
+    "https://studio.etereai.com/shop/g106-3.webp",
+    "https://studio.etereai.com/shop/g106-4.webp",
+    "https://studio.etereai.com/shop/g106-5.webp"
+   ]
   },
   {
    "key": "xpa125b",
@@ -1194,7 +1327,16 @@
     "1.8 to 30 MHz"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-xpa125b%3Fref%3Duyujibnc",
-   "off": 15
+   "off": 15,
+   "under": 600,
+   "picture": "https://studio.etereai.com/shop/xpa125b-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/xpa125b-1.webp",
+    "https://studio.etereai.com/shop/xpa125b-2.webp",
+    "https://studio.etereai.com/shop/xpa125b-3.webp",
+    "https://studio.etereai.com/shop/xpa125b-4.webp",
+    "https://studio.etereai.com/shop/xpa125b-5.webp"
+   ]
   },
   {
    "key": "gy03",
@@ -1206,7 +1348,16 @@
     "3 watts",
     "3.5 mm plug"
    ],
-   "buy": "https://www.radioddity.com/products/xiegu-gy03-external-speaker?ref=uyujibnc"
+   "buy": "https://www.radioddity.com/products/xiegu-gy03-external-speaker?ref=uyujibnc",
+   "under": 40,
+   "picture": "https://studio.etereai.com/shop/gy03-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/gy03-1.webp",
+    "https://studio.etereai.com/shop/gy03-2.webp",
+    "https://studio.etereai.com/shop/gy03-3.webp",
+    "https://studio.etereai.com/shop/gy03-4.webp",
+    "https://studio.etereai.com/shop/gy03-5.webp"
+   ]
   },
   {
    "key": "vg4",
@@ -1219,7 +1370,16 @@
     "Vertical"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-vg4%3Fref%3Duyujibnc",
-   "off": 15
+   "off": 15,
+   "under": 300,
+   "picture": "https://studio.etereai.com/shop/vg4-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/vg4-1.webp",
+    "https://studio.etereai.com/shop/vg4-2.webp",
+    "https://studio.etereai.com/shop/vg4-3.webp",
+    "https://studio.etereai.com/shop/vg4-4.webp",
+    "https://studio.etereai.com/shop/vg4-5.webp"
+   ]
   },
   {
    "key": "rf760",
@@ -1233,7 +1393,16 @@
     "Airband and marine"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-rf760%3Fref%3Duyujibnc",
-   "off": 15
+   "off": 15,
+   "under": 90,
+   "picture": "https://studio.etereai.com/shop/rf760-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/rf760-1.webp",
+    "https://studio.etereai.com/shop/rf760-2.webp",
+    "https://studio.etereai.com/shop/rf760-3.webp",
+    "https://studio.etereai.com/shop/rf760-4.webp",
+    "https://studio.etereai.com/shop/rf760-5.webp"
+   ]
   },
   {
    "key": "rf75a",
@@ -1246,7 +1415,16 @@
     "Weather band",
     "USB-C"
    ],
-   "buy": "https://www.radioddity.com/products/raddy-rf75a?ref=uyujibnc"
+   "buy": "https://www.radioddity.com/products/raddy-rf75a?ref=uyujibnc",
+   "under": 60,
+   "picture": "https://studio.etereai.com/shop/rf75a-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/rf75a-1.webp",
+    "https://studio.etereai.com/shop/rf75a-2.webp",
+    "https://studio.etereai.com/shop/rf75a-3.webp",
+    "https://studio.etereai.com/shop/rf75a-4.webp",
+    "https://studio.etereai.com/shop/rf75a-5.webp"
+   ]
   },
   {
    "key": "rf750",
@@ -1258,7 +1436,16 @@
     "FM, AM and shortwave",
     "Pocket size"
    ],
-   "buy": "https://www.radioddity.com/products/raddy-rf750-plus?ref=uyujibnc"
+   "buy": "https://www.radioddity.com/products/raddy-rf750-plus?ref=uyujibnc",
+   "under": 60,
+   "picture": "https://studio.etereai.com/shop/rf750-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/rf750-1.webp",
+    "https://studio.etereai.com/shop/rf750-2.webp",
+    "https://studio.etereai.com/shop/rf750-3.webp",
+    "https://studio.etereai.com/shop/rf750-4.webp",
+    "https://studio.etereai.com/shop/rf750-5.webp"
+   ]
   },
   {
    "key": "db25d",
@@ -1272,7 +1459,16 @@
     "Bluetooth"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fradioddity-db25d%3Fref%3Duyujibnc",
-   "off": 15
+   "off": 15,
+   "under": 250,
+   "picture": "https://studio.etereai.com/shop/db25d-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/db25d-1.webp",
+    "https://studio.etereai.com/shop/db25d-2.webp",
+    "https://studio.etereai.com/shop/db25d-3.webp",
+    "https://studio.etereai.com/shop/db25d-4.webp",
+    "https://studio.etereai.com/shop/db25d-5.webp"
+   ]
   },
   {
    "key": "db20g",
@@ -1286,7 +1482,16 @@
     "GMRS, USA"
    ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fradioddity-db20g%3Fref%3Duyujibnc",
-   "off": 15
+   "off": 15,
+   "under": 90,
+   "picture": "https://studio.etereai.com/shop/db20g-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/db20g-1.webp",
+    "https://studio.etereai.com/shop/db20g-2.webp",
+    "https://studio.etereai.com/shop/db20g-3.webp",
+    "https://studio.etereai.com/shop/db20g-4.webp",
+    "https://studio.etereai.com/shop/db20g-5.webp"
+   ]
   }
  ]
 }
