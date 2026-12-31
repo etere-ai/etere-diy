@@ -21,6 +21,8 @@ MADE = {
     "pager": dict(name="LILYGO T-LoRa Pager", devices=["35:34:38:37:st7796-222x480"], turned=90, encoder=[41, 40], push=7, wheel=True),
     "rotary": dict(name="CrowPanel Rotary", devices=["10:11:9:3:gc9a01"], turned=0, encoder=[45, 42], push=41, round=True),
     "advance": dict(name="CrowPanel Advance 2.8", devices=["42:39:40:41:st7789", "0:0x38:ft5x06"], turned=90, touch=True),
+    "d1mini": dict(name="Wemos D1 mini", devices=["4:5:0x3c:ssd1306"], turned=0, encoder=[14, 12], push=13, leds=[dict(name="builtin", pin=2, low=True)], firmware="firmware/d1mini/d1mini.bin"),
+    "uno": dict(name="Arduino Uno", devices=["0:0x3c:ssd1306"], turned=0, encoder=[2, 3], push=4, leds=[dict(name="builtin", pin=13)], firmware="firmware/uno/uno.hex"),
 }
 OURS = {"knob": "Etere Knob", "dial": "Etere Dial"}
 
@@ -28,7 +30,7 @@ OURS = {"knob": "Etere Knob", "dial": "Etere Dial"}
 def places(renders):
     was = json.loads(BUILDS.read_text())
     builds = {}
-    for key in ("knob", "dial", "embed", "embed4732", "pager", "rotary", "advance"):
+    for key in ("knob", "dial", "embed", "embed4732", "pager", "rotary", "advance", "d1mini", "uno"):
         found = Path(renders, f"{key}.json")
         # A picture that has not changed keeps its places.
         at = json.loads(found.read_text()) if found.exists() else {k: was[key][k] for k in ("knob", "screen", "keys") if k in was[key]}
