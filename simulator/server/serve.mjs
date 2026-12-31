@@ -2,6 +2,7 @@
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { EventEmitter } from 'node:events';
 import http from 'node:http';
+import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STATIONS } from '../air.mjs';
@@ -10,6 +11,9 @@ import { Rig, openKenwood, openRigctld } from './rig.mjs';
 import { open as openRTL } from './rtl.mjs';
 import { open as openAirspy } from './airspy.mjs';
 import { install, installed, start } from './install.mjs';
+
+// Node gives up on an address after 250 ms, too soon for a slow line: the firmware and the apps are downloaded from here.
+net.setDefaultAutoSelectFamilyAttemptTimeout(5000);
 
 const PAGE = fileURLToPath(new URL('..', import.meta.url)), ROOT = path.join(PAGE, '..');
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', mjs: 'text/javascript', js: 'text/javascript', json: 'application/json', wasm: 'application/wasm', jpg: 'image/jpeg', svg: 'image/svg+xml' };
