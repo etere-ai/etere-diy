@@ -34,7 +34,7 @@ export async function studio(card, bar) {
   draw();
   card.replaceChildren(make('div', {}, make('h2', {}, 'Etere Studio'),
     make('p', {}, 'Say what you want in your own words: an AI writes the firmware, runs it on a simulated board and corrects it by looking at the display. One click then brings it here, to the logic analyser and the radios. The simulator works on its own too: Studio is for who would rather not write the program.'),
-    say, far, keys[0]), make('img', { src: 'embed.jpg', alt: 'LILYGO T-Embed with an amber display and a metal knob' }));
+    say, far, keys[0]), make('img', { src: 'embed.jpg', alt: 'LILYGO T-Embed with an amber display and a black knob' }));
   card.hidden = false;
   bar.append(keys[1]);
   // It may be installed from elsewhere, or thrown away, while this window is open.
