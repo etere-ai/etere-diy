@@ -49,7 +49,7 @@ tar xzf "$tar" -C "$contents/Helpers" --strip-components 2 "node-v$node-darwin-$
 tree="$resources/etere"
 rsync -a --exclude test.mjs --exclude .DS_Store simulator "$tree/"
 rsync -a --exclude test.mjs --include '*.mjs' --exclude '*' mac/ "$tree/mac/"
-for board in $boards embed4732 zbitx; do
+for board in $boards embed4732 zbitx d1mini uno; do
     mkdir -p "$tree/hardware/$board"
     cp "hardware/$board/"*.jpg "$tree/hardware/$board/"
     rm -f "$tree/hardware/$board/parts.jpg"
