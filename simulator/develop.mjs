@@ -41,7 +41,7 @@ export async function develop(root, yours) {
       ['Displays', 'ST7789, ILI9341, GC9A01, ST7735, ILI9486, ILI9488 and SSD1351, on SPI. ESP32-S3 only'],
       ['Sensors', 'BMP280, BME280 and others on I2C; WS2812 LEDs. ESP32-S3 only'],
       ['Pins', 'Buttons, encoders, and a logic analyser that writes VCD for PulseView and GTKWave'],
-      ['Radios', 'Hamlib rigctld, Kenwood TS-2000 CAT, rtl_tcp and HF Signals zBitx, each on its port'])),
+      ['Radios', 'Hamlib rigctld, Kenwood TS-2000 CAT, rtl_tcp, Airspy HF+ Discovery and Mini on SPY Server, and HF Signals zBitx, each on its port'])),
     make('section', {}, make('h2', {}, 'What is not'), rows(
       ['Radio waves', 'Nothing is transmitted or received. The stations are made here'],
       ['Analogue parts', 'No voltages, no noise, no antenna: a circuit still has to be measured'],

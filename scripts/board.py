@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """The firmware of the real boards, as it is written on them, in esp32sim (https://github.com/mikroverk/esp32sim, MIT).
 
-    scripts/board.py knob|dial|embed|rotary|sdr [picture.png]     the picture: Dial only
+    scripts/board.py knob|dial|embed|rotary|pager|advance|sdr [picture.png]     the picture: Dial only
 
 scripts/emulator.py runs a build of its own, with the pins, the USB port and the display's driver left out. Here nothing is left
 out: the knob and the keys are levels on the pins, the Mac is on the chip's USB port, and the Dial's ILI9341 is wired where
-hardware/dial/circuit.json says. The displays of the T-Embed (ST7789) and of the Rotary (GC9A01) are not in esp32sim 0.5.0.
+hardware/dial/circuit.json says. The displays of the boards wired by
+their makers are not in esp32sim 0.5.0: simulator/server/test.mjs looks at those, and touches the CrowPanel Advance.
 Needs the build made by scripts/build.sh, without --emulated, and the mask ROMs that ESP-IDF installs.
 """
 import hashlib
@@ -28,7 +29,7 @@ HOSTS = {("Darwin", "arm64"): ("macos-arm64", "9fe73c6cdfb1bbb704e43cdad1db73c78
          ("Linux", "x86_64"): ("linux-x86_64", "455e2b03bda5f6c7faadc00140fd5000e793d077e708c17e5140743554dbcf14"),
          ("Linux", "aarch64"): ("linux-arm64", "e1d056229bc5e788f21e5bf48e251718ef64059db706181f741f668aada9d33b")}
 # The boards wired by their makers: encoder A, B and push, from docs/pins.md.
-MAKERS = {"embed": (2, 1, 0), "rotary": (45, 42, 41)}
+MAKERS = {"embed": (2, 1, 0), "rotary": (45, 42, 41), "pager": (41, 40, 7)}
 
 
 def find():
@@ -140,6 +141,10 @@ def main(model, picture=None):
         expect("starts, and says what is missing on a board with no parts", [s for s in said if s[0] in "HE"],
                [hello, "E no Si5351 on the I2C bus"])
         return
+    if model == "advance":
+        said, _ = run(model)
+        expect("starts and says hello, with nothing under its glass", [s for s in said if s[0] in "HAE"], [hello])
+        return
     radio = [(1.0, "serial S 14074000 USB -73 1 1 0"), (1.1, "serial N esp32sim"), (3.0, "serial S 14074000 USB -73 1 1 0")]
     if model in MAKERS:
         a, b, push = MAKERS[model]
@@ -176,7 +181,7 @@ def main(model, picture=None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] not in ("knob", "dial", "embed", "rotary", "sdr"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("knob", "dial", "embed", "rotary", "pager", "advance", "sdr"):
         sys.exit(__doc__)
     main(*sys.argv[1:3])
     print(f"{sys.argv[1]}, the firmware of the real board: ok")

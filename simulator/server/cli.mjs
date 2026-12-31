@@ -11,13 +11,14 @@ import { bench, serve } from './serve.mjs';
 const HELP = `etere-simulator: simulated ESP32 boards, a transceiver and a receiver, for Etere.AI and any other radio program.
 
   etere-simulator                  open the bench in the browser
-  etere-simulator run WHAT         start a board on it. WHAT is knob, dial, embed or rotary; a merged .bin; the folder Arduino, ESP-IDF or
-                                   PlatformIO build in; or a .json that describes a board of yours (docs/simulator.md)
+  etere-simulator run WHAT         start a board on it. WHAT is knob, dial, embed, rotary, pager, advance or embed4732; a
+                                   merged .bin; the folder Arduino, ESP-IDF or PlatformIO build in; or a .json that describes a board of yours (docs/simulator.md)
       --part SPEC                  a part wired to a firmware of yours, as 12:11:10:9:ili9341 or 0:0x76:bme280. As many as you need
       --psram                      the module has PSRAM
       --to etere | HOST:PORT       what the board's USB cable ends in: Etere.AI, or a rigctld
   etere-simulator turn CLICKS      turn the knob; -3 is three clicks to the left
   etere-simulator press KEY [MS]   press a key by name, "knob", or a pin by number
+  etere-simulator touch X Y [X2 Y2]   tap the display, or drag a finger over it
   etere-simulator say TEXT         a line on the board's USB serial port (--uart: on UART0)
   etere-simulator serial           the last lines the board wrote
   etere-simulator screen FILE.png  its display, as a picture
@@ -33,6 +34,8 @@ Opening the bench:
   --rigctld 4532   Hamlib's network protocol ("NET rigctl", model 2)
   --kenwood 4533   a Kenwood TS-2000 on a TCP line (Hamlib model 2014)
   --rtl 1234       an RTL-SDR on the network (rtl_tcp)
+  --airspyhf 5555  an Airspy HF+ Discovery behind a SPY Server
+  --airspymini 5556   an Airspy Mini behind another
   --zbitx 8081     an HF Signals zBitx
   --lan            open the radios, never the page, to the home network
 A door that is taken stays shut and the page says so; 0 leaves it out.`;
@@ -41,13 +44,13 @@ const number = (n) => ({ type: 'string', default: String(n) }), yes = { type: 'b
 // A negative number is clicks to the left, not an option.
 const args = process.argv.slice(2), at = args.indexOf('turn') + 1, left = at && /^-\d+$/.test(args[at] ?? '') ? args.splice(at, 1) : [];
 const { values: o, positionals: [order, ...rest] } = parseArgs({ args, allowPositionals: true, options: {
-  port: number(8460), rigctld: number(4532), kenwood: number(4533), rtl: number(1234), zbitx: number(8081), lan: yes, 'no-browser': yes, app: yes, help: yes,
+  port: number(8460), rigctld: number(4532), kenwood: number(4533), rtl: number(1234), airspyhf: number(5555), airspymini: number(5556), zbitx: number(8081), lan: yes, 'no-browser': yes, app: yes, help: yes,
   part: { type: 'string', multiple: true }, psram: yes, to: { type: 'string' }, uart: yes,
 } });
 rest.unshift(...left);
 
 async function open() {
-  const table = await bench({ rigctld: Number(o.rigctld), kenwood: Number(o.kenwood), rtl: Number(o.rtl), zbitx: Number(o.zbitx), host: o.lan ? '0.0.0.0' : '127.0.0.1' });
+  const table = await bench({ rigctld: Number(o.rigctld), kenwood: Number(o.kenwood), rtl: Number(o.rtl), airspyhf: Number(o.airspyhf), airspymini: Number(o.airspymini), zbitx: Number(o.zbitx), host: o.lan ? '0.0.0.0' : '127.0.0.1' });
   const page = await serve(table, Number(o.port)).catch((e) => e.code === 'EADDRINUSE' ? serve(table, 0) : Promise.reject(e));
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(0));
   return { table, page };
@@ -58,8 +61,8 @@ function browse(url) {
 }
 async function stay() {
   const { table, page } = await open();
-  for (const [name, d] of Object.entries(table.doors)) console.log(`${name.padEnd(8)} ${d.open ? `127.0.0.1:${d.port}` : `port ${d.port} is taken (${d.why})`}`);
-  console.log(`page     ${page.url}`);
+  for (const [name, d] of Object.entries(table.doors)) console.log(`${name.padEnd(10)} ${d.open ? `127.0.0.1:${d.port}` : `port ${d.port} is taken (${d.why})`}`);
+  console.log(`page       ${page.url}`);
   // The app (app/) holds the other end of this pipe: when it goes, so does this.
   if (o.app) process.stdin.on('end', () => process.exit(0)).resume();
   else if (!o['no-browser']) browse(page.url);
@@ -69,13 +72,14 @@ async function stay() {
 const there = client(o.port), up = () => there.state().then(() => true, (e) => { if (e.cause?.code === 'ECONNREFUSED') return false; throw e; });
 const orders = {
   async run() {
-    if (!rest[0]) throw new Error('run what? knob, dial, embed, rotary, a .bin, a folder or a .json');
+    if (!rest[0]) throw new Error('run what? knob, dial, embed, rotary, pager, advance, embed4732, a .bin, a folder or a .json');
     const what = project(rest[0], { parts: o.part, psram: o.psram, to: o.to });
     const { name, chip } = await (await up() ? there : await stay()).run(what);
     console.log(`${name} runs on a simulated ${chip.toUpperCase()}`);
   },
   turn: () => there.act({ turn: Number(rest[0]) }),
   press: () => there.act({ press: rest[0], ms: rest[1] && Number(rest[1]) }),
+  touch: () => there.act({ drag: rest.map(Number) }),
   say: () => there.act({ say: rest.join(' '), port: o.uart ? 'uart' : 'usb' }),
   serial: async () => { for (const { who, line } of (await there.state()).lines) console.log(who === 'board' ? line : `${who}: ${line}`); },
   async screen() {

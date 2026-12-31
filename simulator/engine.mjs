@@ -40,7 +40,7 @@ export function engine(came) {
     picture?.abort();
     watch(picture = new AbortController());
     return {
-      chip: spec.chip, pin: (n, high) => act({ pin: n, high: Boolean(high) }), say: (line, port) => act({ say: line, port }), turn: (clicks) => act({ turn: clicks }),
+      chip: spec.chip, pin: (n, high) => act({ pin: n, high: Boolean(high) }), say: (line, port) => act({ say: line, port }), turn: (clicks) => act({ turn: clicks }), finger: (x, y, down) => act({ touch: [x, y, down] }),
       trace: (cmd, pins) => act({ trace: cmd, pins }), waves: () => fetch('board/trace.vcd').then((r) => r.text()),
       stop: () => { on = {}; here = null; picture?.abort(); picture = null; post('board/stop').catch(() => {}); },
     };

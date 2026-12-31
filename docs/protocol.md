@@ -8,7 +8,7 @@ space separates its fields. Unknown lines are ignored on both sides, so either c
 
 | Line | Meaning |
 |---|---|
-| `H 1 <model> <firmware>` | Hello: protocol 1, `knob`, `dial`, `embed` (the Dial on a T-Embed), `rotary` (on a CrowPanel Rotary) or `sdr`, version. Sent at start, and as the answer to `?` |
+| `H 1 <model> <firmware>` | Hello: protocol 1, `knob`, `dial`, `embed` (the Dial on a T-Embed), `rotary` (on a CrowPanel Rotary), `pager` (on a T-LoRa Pager), `advance` (on a CrowPanel Advance 2.8) or `sdr`, version. Sent at start, and as the answer to `?` |
 | `T <hz>` | The knob moved the dial by this many hertz, signed |
 | `A <action>` | A key: `power`, `mode`, `scan`, `next`, `prev`, `save` |
 

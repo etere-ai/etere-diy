@@ -44,6 +44,11 @@ export async function turn(chip, { encoder: [a, b], halves }, clicks, spun) {
   }
 }
 
+/** Where on the panel's own rows and columns the point `x`, `y` of the picture is, once the picture is `turned` upright: a touch chip counts as they do. */
+export function under(turned, wide, high, x, y) {
+  return { 0: [x, y], 90: [y, high - 1 - x], 180: [wide - 1 - x, high - 1 - y], 270: [wide - 1 - y, x] }[turned];
+}
+
 let wasm;
 const roms = {};
 
@@ -101,10 +106,13 @@ export async function start({ image, devices = [], psram = false, on }) {
   // Everyone who asks waits for the same answer.
   let asked = null;
   const clock = () => asked ??= ask('clock', { op: 'clock' }).finally(() => { asked = null; });
-  const order = (o) => running && worker.postMessage({ op: 'text', data: JSON.stringify(o) });
+  const order = (o, after = 0) => running && worker.postMessage({ op: 'text', data: JSON.stringify(o), after });
   return {
     chip: chip.name,
-    pin: (n, high) => order({ t: 'btn', pin: n, v: high ? 0 : 1 }),
+    /** Moves a wire, now or `after` so many seconds of the chip's time. */
+    pin: (n, high, after) => order({ t: 'btn', pin: n, v: high ? 0 : 1 }, after),
+    /** A finger on the panel, in its own columns and rows; for a board with an ft5x06. */
+    touch: (x, y, down) => order({ t: 'touch', x, y, down: down ? 1 : 0 }),
     /** Until `seconds` of the chip's time have gone by; at once when it stops. */
     async rest(seconds) {
       const until = await clock() + seconds;

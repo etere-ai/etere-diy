@@ -86,7 +86,7 @@ function traffic(words) {
       const low = paper.scrollHeight - paper.scrollTop - paper.clientHeight < 30;
       if (!rows.length) paper.textContent = '';
       row = { door, line, n: 0, answer: make('span'), count: make('i') };
-      paper.append(make('div', {}, make('i', {}, door.padEnd(8)), make('b', {}, line.slice(0, 80)), row.answer, row.count));
+      paper.append(make('div', {}, make('i', {}, door.padEnd(10)), make('b', {}, line.slice(0, 80)), row.answer, row.count));
       rows.push(row);
       if (rows.length > 200) { rows.shift(); paper.firstChild.remove(); }
       if (low) paper.scrollTop = paper.scrollHeight;

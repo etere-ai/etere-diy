@@ -28,10 +28,11 @@ const app = http.createServer((q, a) => {
   a.end(JSON.stringify(etere));
 }).listen(socket);
 
-const table = await radios({ rigctld: 0, kenwood: 0, rtl: 0, zbitx: 0 });
+const table = await radios({ rigctld: 0, kenwood: 0, rtl: 0, airspyhf: 0, airspymini: 0, zbitx: 0 });
 const { openKenwood, openRigctld } = await import('./rig.mjs');
 const { open } = await import('./rtl.mjs');
-const doors = [await openRigctld(table.rig, { port: 0 }), await openKenwood(table.rig, { port: 0 }), await open({ port: 0 })];
+const { open: openAirspy } = await import('./airspy.mjs');
+const doors = [await openRigctld(table.rig, { port: 0 }), await openKenwood(table.rig, { port: 0 }), await open({ port: 0 }), await openAirspy({ port: 0, model: 'hf' }), await openAirspy({ port: 0, model: 'mini' })];
 const { rig } = table;
 
 function talk(port) {
@@ -92,16 +93,48 @@ function talk(port) {
   assert.ok(strength(50000) > strength(-50000) + 25, `carrier ${strength(50000)}, its mirror ${strength(-50000)}`);
 }
 
+// The two Airspys, as a program meets their SPY Server: who they are, then I and Q in 16 bits with the carrier where the table says.
+for (const [at, type, hz, station] of [[3, 2, 9550000, 9600000], [4, 1, 100_000_000, null]]) {
+  const line = net.connect(doors[at].port, '127.0.0.1'), got = [];
+  let kept = Buffer.alloc(0);
+  line.on('data', (b) => {
+    for (kept = Buffer.concat([kept, b]); kept.length >= 20 && kept.length >= 20 + kept.readUInt32LE(16);) {
+      got.push({ type: kept.readUInt32LE(4) & 0xffff, body: kept.subarray(20, 20 + kept.readUInt32LE(16)) });
+      kept = kept.subarray(20 + kept.readUInt32LE(16));
+    }
+  });
+  const say = (order, ...body) => { const b = Buffer.alloc(8 + 4 * body.length); [order, 4 * body.length, ...body].forEach((v, i) => b.writeUInt32LE(v, 4 * i)); line.write(b); };
+  const hello = Buffer.concat([Buffer.alloc(12), Buffer.from('test')]);
+  hello.writeUInt32LE(0, 0); hello.writeUInt32LE(8, 4); hello.writeUInt32LE(2 << 24 | 1700, 8);
+  line.write(hello);
+  await sleep(200);
+  const device = got.find((m) => m.type === 0).body, stages = device.readUInt32LE(16);
+  assert.deepEqual([device.length, device.readUInt32LE(0), got.find((m) => m.type === 1).body.length], [48, type, 36]);
+  say(2, 0, 1); say(2, 100, 2); say(2, 101, hz); say(2, 102, Math.min(2, stages)); say(2, 1, 1);
+  await sleep(600);
+  line.destroy();
+  const rate = device.readUInt32LE(8) >> Math.min(2, stages), iq = Buffer.concat(got.filter((m) => m.type === 101).map((m) => m.body));
+  assert.ok(iq.length > rate * 4 * 0.2, `only ${iq.length} bytes`);
+  if (station) {
+    const n = 16384, from = iq.length - 4 * n;
+    const strength = (f) => { let re = 0, im = 0; for (let i = 0; i < n; i++) { const w = 2 * Math.PI * f * i / rate, a = iq.readInt16LE(from + 4 * i), b = iq.readInt16LE(from + 4 * i + 2); re += a * Math.cos(w) + b * Math.sin(w); im += b * Math.cos(w) - a * Math.sin(w); } return 10 * Math.log10((re * re + im * im) / n ** 2 + 1e-9); };
+    assert.ok(strength(station - hz) > strength(hz - station) + 25, `carrier ${strength(station - hz)}, its mirror ${strength(hz - station)}`);
+  }
+}
+
 const page = await serve(table, 0), here = page.url.slice(0, -1), port = Number(new URL(page.url).port);
 
 // Every device with its case and without, and the board of each chip.
 for (const [key, build] of Object.entries(BUILDS)) {
+  assert.ok(build.knob || build.touch, key);
+  for (const [x, y] of [build.screen, build.knob].filter(Boolean).flat()) assert.ok(x >= 0 && x <= 1200 && y >= 0 && y <= 800, `${key}: ${x}, ${y}`);
+  if (!build.board) continue;
   const { knob, screen, keys } = build.board;
   for (const [with_, without] of [[build.knob, knob], [build.screen, screen]]) assert.equal(Boolean(with_), Boolean(without), key);
   assert.deepEqual(keys.map((k) => [k.name, k.pin]), build.keys.map((k) => [k.name, k.pin]), key);
   for (const [x, y] of [screen, ...keys.map((k) => k.at)].filter(Boolean).flat()) assert.ok(x >= 0 && x <= 1200 && y >= 0 && y <= 800, `${key}: ${x}, ${y}`);
 }
-for (const name of [...Object.keys(BUILDS).flatMap((key) => [key, `${key}-board`]), 'esp32-board', 'esp32s3-board', 'esp32c3-board', 'esp32c6-board']) {
+for (const name of [...Object.keys(BUILDS).flatMap((key) => (BUILDS[key].board ? [key, `${key}-board`] : [key])), 'esp32-board', 'esp32s3-board', 'esp32c3-board', 'esp32c6-board']) {
   const answer = await fetch(`${here}/${name}.jpg`);
   assert.equal(answer.status, 200, name);
   assert.equal(Buffer.from(await answer.arrayBuffer()).readUInt16BE(0), 0xffd8, name);
@@ -120,7 +153,7 @@ const ours = { Origin: here, 'X-Etere': '1' };
 
 const bench = client(port), news = [];
 page.board.on('news', (x) => news.push(x));
-const wait = async (wanted, what) => { for (let i = 0; i < 1500; i++) { const x = news.find(wanted); if (x) { news.length = 0; return x; } await sleep(10); } assert.fail(`never came: ${what ?? wanted}, but ${JSON.stringify(news.slice(-20))}`); };
+const wait = async (wanted, what) => { for (let i = 0; i < 1500; i++) { const x = news.find(wanted); if (x) { news.length = 0; return x; } await sleep(10); } assert.fail(`never came: ${what ?? wanted}, but ${JSON.stringify(news.filter((x) => !x.speed).slice(-20))}`); };
 const line = (start) => wait((x) => x.line?.startsWith(start), start);
 const firmware = (key) => project(path.join(ROOT, `dist/etere-${key}-${VERSION}.bin`)).image;
 
@@ -136,7 +169,7 @@ if (existsSync(path.join(ROOT, `dist/etere-dial-${VERSION}.bin`))) {
   assert.ok(asked.includes('/power?on=0') && asked.includes('/scan?do=start'), asked.join());
 
   // Another on the radio of the bench. Not a click is lost, on either kind of encoder, and none counts for two.
-  for (const [key, clicks] of [['rotary', 12], ['embed', -12]]) {
+  for (const [key, clicks] of [['rotary', 12], ['embed', -12], ['pager', 7]]) {
     rig.set({ hz: 7050000, mode: 'CW' });
     await bench.run(project(key));
     await line('S 7050000 CW');
@@ -144,7 +177,34 @@ if (existsSync(path.join(ROOT, `dist/etere-dial-${VERSION}.bin`))) {
     await line(`S ${7050000 + 1000 * clicks} CW`);
   }
 
+  // A finger is a knob, chooses the step from the figures and presses the keys, on a picture that FLIP has turned too.
+  rig.set({ hz: 7050000, mode: 'CW' });
+  await bench.run(project('advance'));
+  await line('S 7050000 CW');
+  await bench.act({ drag: [60, 120, 84, 120] });
+  await line('S 7051000 CW');
+  for (let flips = 0; flips < 2; flips++) {
+    // The finger is on the glass: with the picture upside down, the same figure is at the opposite corner.
+    const on = (...at) => (flips ? at.map((v, i) => (i % 2 ? 239 : 319) - v) : at);
+    await bench.act({ drag: on(300, 60) }); // the last figure: 10 Hz
+    const was = rig.hz;
+    await bench.act({ drag: on(60, 120, 84, 120) });
+    await line(`S ${was + 10} CW`);
+    await bench.act({ drag: on(290, 210) });
+  }
+  await assert.rejects(bench.act({ turn: 1 }), /no knob/);
+
+  // The T-Embed SI4732 with the firmware it is sold with: it starts, finds its receiver and draws.
+  await bench.run(project('embed4732'));
+  const colours = () => new Set(page.board.frame?.dots ?? []).size;
+  for (let i = 0; i < 300 && colours() < 3; i++) await sleep(100);
+  await bench.act({ press: 'knob' }); // the first time it shows where its manual is, and waits for the knob
+  for (let i = 0; i < 300 && colours() < 6; i++) await sleep(100);
+  assert.ok(colours() >= 6, `ATS-Mini has drawn nothing: ${colours()} colours`);
+  await assert.rejects(bench.act({ drag: [1, 1] }), /feels nothing/);
+
   // The display is what is on the glass: a round one lit in the middle and dark in the corners, written from left to right.
+  rig.set({ hz: 7038000, mode: 'CW' });
   await bench.run(project('rotary'));
   await line('S 7038000 CW');
   const dark = (x) => {

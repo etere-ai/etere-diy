@@ -33,7 +33,7 @@ A bench for people who write firmware and radio programs, on the Mac and in the 
   encoders, a serial console and a logic analyser that writes VCD.
 - **With the case or without**: one press on the picture and the device becomes its bare boards, wired on the table. The firmware goes on.
 - **Radios your programs can connect to**: a transceiver behind Hamlib's `rigctld` or as a Kenwood TS-2000, an RTL-SDR on `rtl_tcp`, an
-  HF Signals zBitx. With stations to hear: CW, RTTY, FT8, AM, FM. Nothing is transmitted.
+  Airspy HF+ Discovery and an Airspy Mini on SPY Server, an HF Signals zBitx. With stations to hear: CW, RTTY, FT8, AM, FM. Nothing is transmitted.
 - **Etere.AI itself**: the simulated knob tunes the real app, and the simulated display follows it.
 - **Your AI at the bench**: Claude Code, Codex, Gemini and whatever speaks MCP can run a board, look at its display, turn its knob and read
   its serial port.
@@ -42,6 +42,7 @@ A bench for people who write firmware and radio programs, on the Mac and in the 
 |---|---|---|
 | ![Etere Dial, the boards inside](hardware/dial/board.jpg) | ![CrowPanel Rotary, the two sides of its board](hardware/rotary/board.jpg) | ![T-Embed, the two sides of its board](hardware/embed/board.jpg) |
 | ![Etere Knob, the boards inside](hardware/knob/board.jpg) | ![zBitx, a layout of ours from its public circuit](hardware/zbitx/board.jpg) | ![ESP32-S3-DevKitC-1](hardware/boards/esp32s3.jpg) |
+| ![CrowPanel Advance 2.8, the two sides of its board](hardware/advance/board.jpg) | ![T-LoRa Pager with the frequency on its display](hardware/pager/photo.jpg) | ![T-Embed SI4732 with its aerial](hardware/embed4732/photo.jpg) |
 
 | | |
 |---|---|
@@ -62,15 +63,33 @@ claude mcp add etere-simulator -- etere-simulator mcp    # the bench for Claude 
 
 **[The guide](docs/simulator.md)**: every command, boards of your own, the radios, AI tools, and what to do when it does not start.
 
-## The five builds
+## The builds
 
 | | |
 |---|---|
-| <a href="hardware/knob"><img src="hardware/knob/photo.jpg" width="420" alt="Etere Knob: a graphite front with a turned aluminium knob and two keys"></a> | **[Etere Knob](hardware/knob)**<br>A real tuning knob and two keys. No display.<br><br>*Parts:* ESP32-C3 SuperMini, one encoder, two key switches |
-| <a href="hardware/dial"><img src="hardware/dial/photo.jpg" width="420" alt="Etere Dial: a graphite front with an amber display, four keys and a turned aluminium knob"></a> | **[Etere Dial](hardware/dial)**<br>The same with a 2.8 inch display: frequency, mode, receiver, S meter, and four keys.<br><br>*Parts:* ESP32-S3-DevKitC-1, ILI9341 display, one encoder, four key switches |
-| <a href="hardware/embed"><img src="hardware/embed/photo.jpg" width="420" alt="LILYGO T-Embed with the frequency on an amber display"></a> | **[Etere Dial on a T-Embed](hardware/embed)**<br>The Dial with nothing to solder or print: display and knob are on the board already.<br><br>*Parts:* LILYGO T-Embed (the first one, not the CC1101) |
-| <a href="hardware/rotary"><img src="hardware/rotary/photo.jpg" width="420" alt="CrowPanel Rotary: a metal knob with the frequency on its round display"></a> | **[Etere Dial on a CrowPanel Rotary](hardware/rotary)**<br>The Dial as one round knob: the ring turns, the display is inside it. Nothing to solder or print.<br><br>*Parts:* Elecrow CrowPanel 1.28 inch HMI ESP32 Rotary Display |
-| <a href="hardware/sdr"><img src="hardware/sdr/photo.jpg" width="420" alt="Etere SDR: a flat black case, its metal front with the filter knob and the aerial socket"></a> | **[Etere SDR](hardware/sdr)**<br>A shortwave receiver, 0.5 to 30 MHz, that Etere.AI listens to through the Mac. For those who already solder.<br><br>*Parts:* ESP32-S3-DevKitC-1, Si5351, detector, op-amp, ADC |
+| <a href="hardware/knob"><img src="hardware/knob/photo.jpg" width="420" alt="Etere Knob: a graphite front with a turned aluminium knob and two keys"></a> | **[Etere Knob](hardware/knob)**<br>A real tuning knob and two keys. No display.<br><br>*Parts:* ESP32-C3 SuperMini, one encoder, two key switches<br>[Wiring](hardware/knob/wiring.svg) |
+| <a href="hardware/dial"><img src="hardware/dial/photo.jpg" width="420" alt="Etere Dial: a graphite front with an amber display, four keys and a turned aluminium knob"></a> | **[Etere Dial](hardware/dial)**<br>The same with a 2.8 inch display: frequency, mode, receiver, S meter, and four keys.<br><br>*Parts:* ESP32-S3-DevKitC-1, ILI9341 display, one encoder, four key switches<br>[Wiring](hardware/dial/wiring.svg) |
+| <a href="hardware/embed"><img src="hardware/embed/photo.jpg" width="420" alt="LILYGO T-Embed with the frequency on an amber display"></a> | **[Etere Dial on a T-Embed](hardware/embed)**<br>The Dial with nothing to solder or print: display and knob are on the board already.<br><br>*Parts:* LILYGO T-Embed (the first one, not the CC1101)<br>[Wiring and pins](hardware/embed/wiring.svg) |
+| <a href="hardware/pager"><img src="hardware/pager/photo.jpg" width="420" alt="LILYGO T-LoRa Pager with the frequency on its wide display"></a> | **[Etere Dial on a T-LoRa Pager](hardware/pager)**<br>The Dial in the pocket: a wide display, and a wheel under the thumb. Nothing to solder or print.<br><br>*Parts:* LILYGO T-LoRa Pager<br>[Wiring and pins](hardware/pager/wiring.svg) |
+| <a href="hardware/rotary"><img src="hardware/rotary/photo.jpg" width="420" alt="CrowPanel Rotary: a metal knob with the frequency on its round display"></a> | **[Etere Dial on a CrowPanel Rotary](hardware/rotary)**<br>The Dial as one round knob: the ring turns, the display is inside it. Nothing to solder or print.<br><br>*Parts:* Elecrow CrowPanel 1.28 inch HMI ESP32 Rotary Display<br>[Wiring and pins](hardware/rotary/wiring.svg) |
+| <a href="hardware/advance"><img src="hardware/advance/photo.jpg" width="420" alt="CrowPanel Advance 2.8 with the frequency, the S meter and six keys on its display"></a> | **[Etere Dial on a CrowPanel Advance 2.8](hardware/advance)**<br>The Dial as a touch panel: drag to tune, tap a figure for the step, six keys always there. Nothing to solder or print.<br><br>*Parts:* Elecrow CrowPanel Advance 2.8 inch<br>[Wiring and pins](hardware/advance/wiring.svg) |
+| <a href="hardware/embed4732"><img src="hardware/embed4732/photo.jpg" width="420" alt="T-Embed SI4732: a clear green case, an orange dial and an aerial"></a> | **[T-Embed SI4732, with ATS-Mini](hardware/embed4732)**<br>A real receiver that Etere.AI drives by Bluetooth or Wi-Fi. It keeps its own open source firmware, and runs in the simulator.<br><br>*Parts:* LILYGO T-Embed SI4732<br>[Wiring and pins](hardware/embed4732/wiring.svg) |
+| <a href="hardware/sdr"><img src="hardware/sdr/photo.jpg" width="420" alt="Etere SDR: a flat black case, its metal front with the filter knob and the aerial socket"></a> | **[Etere SDR](hardware/sdr)**<br>A shortwave receiver, 0.5 to 30 MHz, that Etere.AI listens to through the Mac. For those who already solder.<br><br>*Parts:* ESP32-S3-DevKitC-1, Si5351, detector, op-amp, ADC<br>[Schematic](hardware/sdr/schematic.svg) |
+
+## How each one is wired
+
+| Board | Drawing | Pins | Firmware | Goes to Etere.AI by |
+|---|---|---|---|---|
+| Etere Knob, ESP32-C3 | [wiring](hardware/knob/wiring.svg) | [table](docs/pins.md#knob-esp32-c3-supermini) | `etere-knob` | USB: Mac, Android |
+| Etere Dial, ESP32-S3 | [wiring](hardware/dial/wiring.svg) | [table](docs/pins.md#dial-esp32-s3-devkitc-1) | `etere-dial` | USB: Mac, Android |
+| LILYGO T-Embed | [wiring](hardware/embed/wiring.svg) | [table](docs/pins.md#lilygo-t-embed) | `etere-embed` | USB: Mac, Android |
+| LILYGO T-LoRa Pager | [wiring](hardware/pager/wiring.svg) | [table](docs/pins.md#lilygo-t-lora-pager) | `etere-pager` | USB: Mac, Android |
+| LILYGO T-Embed SI4732 | [wiring](hardware/embed4732/wiring.svg) | [table](docs/pins.md#lilygo-t-embed-si4732) | [ATS-Mini](https://github.com/esp32-si4732/ats-mini) | Bluetooth, Wi-Fi: iPhone, iPad, Mac |
+| CrowPanel Rotary 1.28 | [wiring](hardware/rotary/wiring.svg) | [table](docs/pins.md#elecrow-crowpanel-rotary-128-inch) | `etere-rotary` | USB: Mac, Android |
+| CrowPanel Advance 2.8 | [wiring](hardware/advance/wiring.svg) | [table](docs/pins.md#elecrow-crowpanel-advance-28-inch) | `etere-advance` | USB: Mac, Android |
+| Etere SDR | [schematic](hardware/sdr/schematic.svg) | [notes](hardware/sdr/README.md) | `etere-sdr` | USB: Mac |
+
+[![Wiring and pins of the T-LoRa Pager](hardware/pager/wiring.svg)](hardware/pager)
 
 ## The circuit boards
 
@@ -81,7 +100,7 @@ For the Knob and the Dial, in place of the loose wires. Drawn in KiCad 10 from t
 | <img src="hardware/knob/pcb/board.jpg" width="420" alt="Circuit board of the Knob, front and back"> | <img src="hardware/dial/pcb/board.jpg" width="420" alt="Circuit board of the Dial, front and back"> |
 | [Gerber files](hardware/knob/pcb/etere-knob-gerber.zip), [KiCad](hardware/knob/pcb/etere-knob.kicad_pcb), [wiring](hardware/knob/wiring.svg) | [Gerber files](hardware/dial/pcb/etere-dial-gerber.zip), [KiCad](hardware/dial/pcb/etere-dial.kicad_pcb), [wiring](hardware/dial/wiring.svg) |
 
-The SDR has its [schematic](hardware/sdr/schematic.svg) and no board yet. The T-Embed and the CrowPanel are boards already.
+The SDR has its [schematic](hardware/sdr/schematic.svg) and no board yet. The boards of LILYGO and Elecrow need none.
 
 ![The Dial's display, from the emulator](docs/dial.png)
 
@@ -96,6 +115,10 @@ The SDR has its [schematic](hardware/sdr/schematic.svg) and no board yet. The T-
   and the two clicks a turn of its knob come from LILYGO's own code; the emulator has another display, so that part is not proven.
 - The CrowPanel Rotary's firmware runs there too, with the make-believe Etere.AI. Its pins come from Elecrow's schematic, its display's
   colours and mirroring from Elecrow's example and the driver's register list. The emulator has another display: that part is not proven.
+- The T-LoRa Pager's and the CrowPanel Advance's firmware runs there and in the simulator, on displays that answer as theirs do (ST7796, ST7789) and,
+  for the CrowPanel, with a finger on a simulated FT6336. Pins and start-up come from LILYGO's library and from Elecrow's schematics.
+- The T-Embed SI4732 runs the official ATS-Mini 2.51 in the simulator, with a simulated Si4732. How Etere.AI drives it was tried with the
+  firmware's own command code on a computer, not over the air.
 - The SDR's receiving path works in an ngspice simulation ([results](hardware/sdr/RESULTS.md)). Its firmware runs in the emulator with a
   station of its own in place of the aerial, and the Mac program finds that station where it should be.
   Etere.AI's own receiver code recognises the SDR by its address and plays the station at the right pitch in AM and USB.
@@ -109,7 +132,8 @@ The SDR has its [schematic](hardware/sdr/schematic.svg) and no board yet. The T-
   with the parts of its published circuit. They show what is on a board: do not measure on them, and do not have a board made from them.
 - The firmware written on the real boards, not a build of its own, also runs in [esp32sim](https://github.com/mikroverk/esp32sim): in
   `scripts/board.py`, and in the simulator. Knob and keys are levels on the pins, the Mac is on the chip's USB port, and the displays are
-  wired as in the schematics: the Dial's ILI9341, the T-Embed's ST7789 and the Rotary's GC9A01. With one wire of the display moved, the
+  wired as in the schematics: the Dial's ILI9341, the T-Embed's and the CrowPanel Advance's ST7789, the Pager's ST7796 and the
+  Rotary's GC9A01. With one wire of the display moved, the
   picture goes.
 - Real boards, cables and printed cases: not tried.
 
@@ -125,18 +149,20 @@ None of them transmits, and there is no order in the protocol that could.
 
    ```sh
    pip install esptool
-   esptool.py --chip esp32c3 write_flash 0 etere-knob-0.3.2.bin     # Knob
-   esptool.py --chip esp32s3 write_flash 0 etere-dial-0.3.2.bin     # Dial
-   esptool.py --chip esp32s3 write_flash 0 etere-embed-0.3.2.bin    # Dial on a T-Embed
-   esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.2.bin   # Dial on a CrowPanel Rotary
+   esptool.py --chip esp32c3 write_flash 0 etere-knob-0.3.3.bin     # Knob
+   esptool.py --chip esp32s3 write_flash 0 etere-dial-0.3.3.bin     # Dial
+   esptool.py --chip esp32s3 write_flash 0 etere-embed-0.3.3.bin    # Dial on a T-Embed
+   esptool.py --chip esp32s3 write_flash 0 etere-pager-0.3.3.bin    # Dial on a T-LoRa Pager
+   esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.3.bin   # Dial on a CrowPanel Rotary
+   esptool.py --chip esp32s3 write_flash 0 etere-advance-0.3.3.bin  # Dial on a CrowPanel Advance 2.8
    ```
 
    If the board is not found, hold BOOT, press RESET, let BOOT go, and try again.
-3. On the Mac, with [Node 18](https://nodejs.org) or later:
+3. On Android, plug it in the phone and open Etere.AI: that is all. On the Mac, with [Node 18](https://nodejs.org) or later:
 
    ```sh
-   curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.3.2.tar.gz | tar xz
-   node etere-diy-0.3.2/mac/etere-diy.mjs
+   curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.3.3.tar.gz | tar xz
+   node etere-diy-0.3.3/mac/etere-diy.mjs
    ```
 
    Leave it running. For the Knob and the Dial, open Etere.AI (3.0 or later) and switch on Settings > Terminal. For the SDR, add
@@ -146,13 +172,14 @@ The Mac program has no dependencies. It talks to Etere.AI on this Mac only, and 
 
 ## Change it
 
-- `firmware/`: C, for ESP-IDF 5.5. `scripts/build.sh knob|dial|embed|rotary|sdr`, and with `--emulated` the build for QEMU.
+- `firmware/`: C, for ESP-IDF 5.5. `scripts/build.sh knob|dial|embed|rotary|pager|advance|sdr`, and with `--emulated` the build for QEMU.
 - `mac/`: the program on the Mac, plain JavaScript.
 - `docs/protocol.md`: the lines that travel on the cable. Any board that speaks them works, an Arduino too.
 - `docs/pins.md`: one table of pins for the firmware and the schematics.
 - `simulator/`: the simulator, plain JavaScript round esp32sim ([how it is made](simulator/README.md)). `app/`: the Mac app round it, in Swift.
-- `scripts/board.py knob|dial|embed|rotary|sdr`, after `scripts/build.sh`: the real firmware, turned and pressed without a board.
-- `scripts/test.sh` needs a C compiler and Node. `python3 hardware/draw.py` checks the netlists and draws them again.
+- `scripts/board.py knob|dial|embed|rotary|pager|advance|sdr`, after `scripts/build.sh`: the real firmware, turned and pressed without a board.
+- `scripts/test.sh` needs a C compiler and Node. `python3 hardware/draw.py` checks the netlists and draws them again,
+  `python3 hardware/pinout.py` does it for the boards wired by their makers, from `hardware/boards.json`.
 - `hardware/pcb.py` makes the circuit boards again, with the Python inside KiCad 10. `hardware/render.py` takes the photos, with Blender 5. Each
   build's scene is beside its photo (`hardware/knob/etere-knob.blend`): a start for a design of yours. `hardware/bare.py` takes the boards
   without their case, from the circuits that `hardware/boards.py` draws; their Blender

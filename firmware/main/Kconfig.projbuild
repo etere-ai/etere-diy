@@ -21,9 +21,24 @@ menu "Etere DIY"
         default n
         help
             The Dial on a CrowPanel Rotary: round 240x240 GC9A01, the knob round it and no other keys.
+    config ETERE_PAGER
+        bool "LILYGO T-LoRa Pager"
+        depends on ETERE_DIAL && !ETERE_EMBED && !ETERE_ROTARY
+        default n
+        help
+            The Dial on a T-LoRa Pager: 480x222 ST7796, the wheel at its side. Its radios stay off.
+    config ETERE_ADVANCE
+        bool "Elecrow CrowPanel Advance 2.8"
+        depends on ETERE_DIAL && !ETERE_EMBED && !ETERE_ROTARY && !ETERE_PAGER
+        default n
+        help
+            The Dial on a CrowPanel Advance 2.8: 320x240 ST7789, tuned with a finger on the glass.
     config ETERE_ONE_KNOB
         bool
-        default y if ETERE_EMBED || ETERE_ROTARY
+        default y if ETERE_EMBED || ETERE_ROTARY || ETERE_PAGER
+    config ETERE_TWO_SOCKETS
+        bool
+        default y if ETERE_ROTARY || ETERE_ADVANCE
     config ETERE_EMULATED
         bool "Runs in QEMU"
         default n

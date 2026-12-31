@@ -2,7 +2,7 @@
 
     Blender -b -P hardware/render.py -- <folder of the faces> <out folder> [build ...] [--draft] [--blend]
 
-The folder of the faces has dial.png, embed.png, rotary.png and rotary-menu.png. Millimetres everywhere, ten to a Blender unit.
+The folder of the faces has dial.png, embed.png, embed4732.png, pager.png, advance.png, rotary.png and rotary-menu.png. Millimetres everywhere, ten to a Blender unit.
 Beside each picture of a build, a .json says where its display, knob and keys are in it, in the pixels of 1200 x 800: the simulator
 puts the live ones there. With --blend each scene is saved as a Blender file, with all it needs inside, in place of its picture.
 """
@@ -501,7 +501,7 @@ def camera(name, eye, to, lens, stop, key=(-0.80, -0.62, 0.46, 0.062), top=0.10)
     scene = bpy.context.scene
     scene.camera = o
     scene.render.filepath = str(Path(OUT).resolve() / f"{name}.png")
-    if "knob" in (marks := seen(o)) and name != "sdr":
+    if {"knob", "screen"} & (marks := seen(o)).keys() and name != "sdr":
         Path(OUT, f"{name}.json").write_text(json.dumps(marks))
     take(name)
 
@@ -542,25 +542,158 @@ def dial():
     camera("dial", (30, -520, 215), (4, 6, 48), 76, 8)
 
 
+def pill(w, h, cut=0.0, steps=48):
+    """The outline of a T-Embed: a straight stretch between two half circles."""
+    return outline(w - 2 * cut, h - 2 * cut, h / 2 - cut - 0.001, steps)
+
+
+def embed_unit(face, c, clear=False):
+    """The LILYGO T-Embed, measured on its maker's photos: 96 x 39 x 11 mm. `clear`: the SI4732 one, deeper for the radio, in a clear green case."""
+    o = group()
+    w, h, d = 96, 39, 27 if clear else 11
+    front = facing(0, h / 2)
+    if clear:
+        green = material("green", "#59f08a", 0.10, edge=0.2, Transmission_Weight=0.72, IOR=1.3, Emission_Color=srgb("#2fd76c"), Emission_Strength=0.10)
+        frost = material("frost", "#b9c0c2", 0.32, edge=0.2, Transmission_Weight=0.35, IOR=1.3)
+        layers([(pill(w, h, 1.2), -d + 1), (pill(w, h), -d + 2.6), (pill(w, h), -1.6), (pill(w, h, 0.6), -0.5), (pill(w, h, 1.6), 0)], green, o, front, 40)
+        layers([(pill(w, h, 3.0), 0.0), (pill(w, h, 3.0), 0.35), (pill(w, h, 3.4), 0.6)], frost, o, front, 40)
+        layers([(pill(w, h, 1.8), -d + 1), (pill(w, h, 1.8), -d)], c["black"], o, front, 40)
+        for x, z in ((-40.6, 4.8), (-40.6, -4.8), (12.6, 14.3), (12.6, -14.3)):
+            turned([(1.5, 0.6), (1.5, 0.75), (0.01, 0.75)], c["metal"] if x < 0 else c["pit"], o, 40, facing(x, h / 2 + z))
+        dial_, middle = material("orange", "#f2701a", 0.45, edge=0.15), material("orange middle", "#dd5f10", 0.4, edge=0)
+    else:
+        black = material("embed case", "#17181a", 0.52, edge=0.2)
+        layers([(pill(w, h, 1.6), -d), (pill(w, h), -d + 1.6), (pill(w, h), -2.4), (pill(w, h, 0.5), -1.1), (pill(w, h, 1.8), -0.2), (pill(w, h, 2.8), 0)], black, o, front, 40)
+        # The grooves that run along the edge.
+        for x0, x1 in ((-31, -21), (24, 31)):
+            for z in (-15.8, 15.8):
+                box((x1 - x0, 0.1, 0.5), ((x0 + x1) / 2, 0.0, h / 2 + z), c["pit"], o, 0)
+        for z in (-14, 14):
+            turned([(0.75, 0.02), (0.01, 0.02)], c["pit"], o, 30, facing(14, h / 2 + z))
+        lettering("LILYGO", 3.4, material("embossed", "#2b2d30", 0.4, edge=0), o, facing(-37.4, h / 2, -0.02) @ Matrix.Rotation(math.pi / 2, 4, "Z"), spacing=0.12)
+        dial_, middle = material("dial", "#1b1c1e", 0.42, edge=0.15), material("dial middle", "#131416", 0.3, edge=0)
+    up = 0.6 if clear else 0.0
+    layers([(outline(43.8, 24.4, 1.2), up), (outline(43.8, 24.4, 1.2), up + 0.12)], c["black"], o, facing(-9.4, h / 2), 0)
+    picture(42.2, 22.4, lit("face", face, 1.15), Matrix.Translation((-9.4, -up - 0.16, h / 2)), o)
+    at = facing(29, h / 2, -up)
+    turned([(13.6, 0.01), (13.6, 0.05), (0.01, 0.05)], c["pit"], o, place=at)
+    if clear:
+        turned([(13.4, 0.05), (13.4, 0.5), (12.2, 0.7), (11.6, 0.2)], c["metal"], o, place=at)
+    else:
+        # Its eight lights, in the amber of the display.
+        glow = material("glow", "#ffb347", 0.4, edge=0, Emission_Color=srgb("#ff9a2e"), Emission_Strength=5)
+        for k in range(8):
+            a = math.radians(22.5 + 45 * k)
+            box((2.0, 1.0, 0.3), (0, 0, 0.1), glow, o, 0.1, at @ Matrix.Rotation(a, 4, "Z") @ Matrix.Translation((12.6, 0, 0)) @ Matrix.Rotation(math.pi / 2, 4, "Z"))
+    turned([(11.2, 0.1), (11.4, 0.6), (11.4, 4.2), (10.7, 5.1), (9.8, 5.3), (4.4, 5.0), (4.2, 4.6), (3.9, 4.6)], dial_, o, 200, at)
+    turned([(3.9, 4.2), (3.9, 4.9), (3.4, 5.1), (2.2, 4.8), (0.01, 4.7)], middle, o, 120, at)
+    for k in range(12):
+        a = math.tau * k / 12
+        turned([(0.62, 5.0), (0.5, 5.42), (0.01, 5.5)], dial_, o, 24, at @ Matrix.Translation((8.3 * math.cos(a), 8.3 * math.sin(a), 0)))
+    mark("knob", o, at @ Matrix.Translation((0, 0, 5.2)), 22.8, 22.8)
+    if clear:
+        # The aerial screws on at the back, behind the dial, and stands up.
+        sma = Matrix.Translation((22, d, h / 2 + 2)) @ Matrix.Rotation(-math.pi / 2, 4, "X")
+        turned([(3.2, 0), (3.2, 7), (0.01, 7)], material("sma", "#d9a441", 0.25, 1.0, edge=0.1), o, 40, sma)
+        rod = Matrix.Translation((22, d + 6, h / 2 + 2))
+        turned([(3.6, -3.6), (3.6, 4), (2.6, 5), (2.6, 12), (2.0, 13), (2.0, 34), (1.5, 34.4), (1.5, 58), (1.0, 58.4), (1.0, 82), (2.0, 82.3), (2.0, 85), (0.01, 85.4)], c["polished"], o, 40, rod)
+    return o
+
+
 def embed():
     dark_room()
-    c, o = panel_colours(), group()
-    up = Matrix.Translation((0, 0, 0))
-    box((104, 24, 44), (0, 12, 22), c["shell"], o, 6, segments=10)
-    box((56, 1, 31), (-17, 0.1, 22), c["black"], o, 0.45)
-    picture(42.7, 22.7, lit("face", "embed.png"), up @ Matrix.Translation((-17, -0.5, 22)), o)
-    place = Matrix.Translation((32, 0, 22)) @ Matrix.Rotation(math.pi / 2, 4, "X")
-    glow = material("glow", "#ff9a2e", 0.4, edge=0, Emission_Color=srgb("#ff8a1e"), Emission_Strength=1.3)
-    turned([(17.4, -0.5), (17.4, 0.5), (16.6, 0.8), (15.8, 0.5)], glow, o, place=place)
-    turned(knurl_profile(15, 0.8, 12.5), c["polished"], o, 240, place)
-    face = turned([(12.4, 12.9), (12.4, 13.2), (12.1, 13.35), (0.01, 13.35)], c["turned"], o, 240)
-    own = place.copy()
-    own.translation *= MM
-    face.matrix_local = own
-    mark("knob", o, place @ Matrix.Translation((0, 0, 13.35)), 24.8, 24.8)
-    o.matrix_world = Matrix.Rotation(math.radians(-20), 4, "Z") @ Matrix.Rotation(math.radians(-9), 4, "X")
-    cable([(-42, 28, 20), (-64, 36, 20), (-104, 54, 6), (-160, 90, 1.8), (-300, 120, 1.8), (-520, 260, 1.8)], c["cable"], 3.4)
-    camera("embed", (30, -300, 130), (0, 4, 21), 82, 9)
+    c = panel_colours()
+    o = embed_unit("embed.png", c)
+    o.matrix_world = Matrix.Translation((0, 0, 0.4 * MM)) @ Matrix.Rotation(math.radians(-20), 4, "Z") @ Matrix.Rotation(math.radians(-12), 4, "X")
+    cable([(44, 14, 27), (60, 10, 24), (84, 30, 6), (130, 70, 1.8), (260, 110, 1.8), (520, 260, 1.8)], c["cable"], 3.2)
+    camera("embed", (24, -290, 118), (3, 4, 19), 86, 9)
+
+
+def embed4732():
+    dark_room()
+    c = panel_colours()
+    o = embed_unit("embed4732.png", c, True)
+    o.matrix_world = Matrix.Rotation(math.radians(-22), 4, "Z") @ Matrix.Rotation(math.radians(-6), 4, "X")
+    camera("embed4732", (34, -380, 150), (4, 10, 44), 76, 9)
+
+
+def oval(at, long, wide, tilt, mats, o, k=1.0):
+    ring_ = lambda f: [(f * (long * math.cos(t) * math.cos(tilt) - wide * math.sin(t) * math.sin(tilt)), f * (long * math.cos(t) * math.sin(tilt) + wide * math.sin(t) * math.cos(tilt)))
+                       for t in (math.tau * i / 48 for i in range(48))]
+    layers([(ring_(0.95 * k), -2.5), (ring_(0.95 * k), 0.6), (ring_(0.88 * k), 1.1), (ring_(0.7 * k), 1.3)], mats, o, at, 50)
+
+
+def pager_unit(face, c):
+    """The LILYGO T-LoRa Pager, in the case of its maker: LilyGoLib, case/t-lora-pager, MIT."""
+    o = group()
+    grey = material("pager", "#5b5e63", 0.5, edge=0.25)
+    amber, print_ = material("amber", "#f0901e", 0.45, edge=0.1), material("print", "#e9e9e6", 0.6, edge=0)
+    keys_ = material("keys", "#1c1d20", 0.42, edge=0.15)
+    stl("pager/case/lilygo-front.stl", grey, Matrix(((-1, 0, 0, 44.7), (0, 0, -1, 11.4), (0, -1, 0, 32.1), (0, 0, 0, 1))), o)
+    stl("pager/case/lilygo-back.stl", grey, Matrix(((1, 0, 0, 44.7), (0, 0, 1, 5.0), (0, -1, 0, 32.1), (0, 0, 0, 1))), o)
+    # Behind the holes it is dark.
+    box((80, 1, 56), (44.7, 5.4, 33), c["pit"], o, 0)
+    box((58, 2, 28), (44.5, 3.2, 46.4), c["black"], o, 0.2)
+    picture(53.7, 53.7 * 222 / 480, lit("face", face, 1.15), Matrix.Translation((44.5, 2.1, 46.4)), o)
+    at = lambda x, z: facing(x, z, 1.5)
+    rows = [("QWERTYUIOP", "1234567890", ((8.3, 24.1), (16.3, 25.3), (24.4, 26.2), (32.6, 26.8), (40.5, 27.1), (48.8, 27.1), (56.8, 26.8), (65, 26.2), (73.1, 25.3), (81.2, 24.1))),
+            ("ASDFGHJKL<", "*/+-=:'\"@ ", ((8.3, 15.5), (16.3, 16.9), (24.4, 18.1), (32.6, 18.7), (40.5, 19.1), (48.8, 19.1), (56.8, 18.7), (65, 18.1), (73.1, 16.9), (81.1, 15.5))),
+            ("ZXCVBNM^", "_$;?!,. ", ((16.6, 8.5), (24.4, 10), (32.6, 10.6), (40.6, 11.1), (48.8, 11.1), (56.8, 10.6), (65, 10), (72.8, 8.5)))]
+    for letters, small, places in rows:
+        for letter, over, (x, z) in zip(letters, small, places):
+            oval(at(x, z), 3.6, 2.4, math.radians(-45 if x < 44.7 else 45), keys_, o)
+            word = {"<": "ENT", "^": "CAP"}.get(letter, letter)
+            lettering(word, 1.9 if len(word) == 1 else 1.1, print_, o, facing(x + (0.4 if over != " " else 0), z - 0.3, 0.16), spacing=0, font="SemiBold")
+            if over != " ":
+                lettering(over, 1.0, amber, o, facing(x - 1.3, z + 1.0, 0.16), spacing=0, font="SemiBold")
+    oval(at(44.7, 3.8), 7.9, 1.85, 0, amber, o)
+    oval(at(8.7, 8.0), 2.7, 1.8, math.radians(-20), amber, o)
+    oval(at(82.7, 35.4), 3.2, 2.0, math.radians(112), keys_, o)
+    # The wheel looks out of its slot and turns round an axis along the face.
+    wheel = Matrix.Translation((84.3, 7.2, 49.8)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
+    ribs = [((7.6 + 0.35 * math.cos(36 * a)) * math.cos(a), (7.6 + 0.35 * math.cos(36 * a)) * math.sin(a)) for a in (math.tau * i / 432 for i in range(432))]
+    layers([(ribs, -1.05), (ribs, 1.05)], material("wheel", "#0f1012", 0.4, edge=0), o, wheel, 40)
+    mark("knob", o, facing(84.3, 49.8, -0.4), 6, 15)
+    # The two aerials, unfolded: the same part on both hinges.
+    for x in (7.2, 83.2):
+        stl("pager/case/lilygo-aerial.stl", material("aerial", "#1d1e21", 0.5, edge=0.2),
+            Matrix.Translation((x, 5.0, 59.0)) @ Matrix(((-1, 0, 0, 38.5), (0, 0, 1, 0), (0, 1, 0, 26.9), (0, 0, 0, 1))), o)
+    return o
+
+
+def pager():
+    dark_room()
+    c = panel_colours()
+    o = pager_unit("pager.png", c)
+    o.matrix_world = Matrix.Rotation(math.radians(-17), 4, "Z") @ Matrix.Rotation(math.radians(-10), 4, "X") @ Matrix.Translation((-44.7 * MM, 0, 0.3 * MM))
+    camera("pager", (26, -400, 150), (2, 8, 47), 78, 10)
+
+
+def advance_unit(face, c):
+    """The Elecrow CrowPanel Advance 2.8, from the sizes on its maker's page: 85.4 x 58.5 x 15.5 mm."""
+    o = group()
+    w, h = 85.4, 58.5
+    black, glass = material("frame", "#141518", 0.5, edge=0.2), material("glass", "#060607", 0.08, edge=0.1)
+    layers([(outline(w - 1, h - 1, 3.5), -11), (outline(w, h, 4), -10.4), (outline(w, h, 4), -0.8), (outline(w - 1.2, h - 1.2, 3.4), 0)], black, o, facing(w / 2, h / 2), 30)
+    layers([(outline(w - 3, h - 3, 2.6), 0), (outline(w - 3, h - 3, 2.6), 0.7), (outline(w - 3.6, h - 3.6, 2.3), 1.0)], glass, o, facing(w / 2, h / 2), 30)
+    picture(57.6, 43.2, lit("face", face, 1.15), Matrix.Translation((w / 2, -1.08, h / 2)), o)
+    for z in (17, 30):
+        box((0.6, 3.4, 9.2), (w + 0.05, 6, z), c["metal"], o, 1.2)
+        box((0.7, 2.0, 7.6), (w + 0.1, 6, z), c["pit"], o, 0.9)
+    return o
+
+
+def advance():
+    dark_room()
+    c = panel_colours()
+    o = advance_unit("advance.png", c)
+    # On its long side, leaning on a little printed foot.
+    o.matrix_world = Matrix.Rotation(math.radians(-20), 4, "Z") @ Matrix.Rotation(math.radians(-16), 4, "X") @ Matrix.Translation((-42.7 * MM, 0, 1 * MM))
+    box((40, 26, 5), (3, 20, 2.5), c["shell"], None, 1.2, Matrix.Rotation(math.radians(-20), 4, "Z"))
+    bpy.context.view_layer.update()
+    plug = lambda out: tuple(o.matrix_world @ (Vector((85.4 + out, 6, 17)) * MM) / MM)
+    cable([plug(0), plug(8), plug(20), (92, 0, 5), (130, 40, 1.8), (240, 110, 1.8), (520, 260, 1.8)], c["cable"], 3.2)
+    camera("advance", (24, -300, 128), (3, 4, 26), 84, 9)
 
 
 def knurl_profile(r, low, high):
@@ -659,7 +792,7 @@ def lay(x, y, z=0.0, turn=0.0):
     return Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(turn), 4, "Z")
 
 
-SCENES = dict(knob=knob, dial=dial, embed=embed, rotary=rotary, sdr=sdr, **{"rotary-menu": rotary_menu})
+SCENES = dict(knob=knob, dial=dial, embed=embed, embed4732=embed4732, pager=pager, advance=advance, rotary=rotary, sdr=sdr, **{"rotary-menu": rotary_menu})
 if __name__ == "__main__":
     for name in WANTED or SCENES:
         start()

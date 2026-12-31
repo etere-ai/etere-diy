@@ -8,7 +8,7 @@ import net from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { crc32, deflateSync } from 'node:zlib';
-import { host, start, turn } from '../chip.mjs';
+import { host, start, turn, under } from '../chip.mjs';
 
 host.bytes = async (url) => { const b = await readFile(url); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 host.worker = () => {
@@ -84,9 +84,30 @@ export class Board extends EventEmitter {
   async press(key, ms = 100) {
     const chip = this.#on(), n = key === 'knob' ? this.spec.push : this.spec.keys?.find((k) => k.name === key)?.pin ?? Number(key);
     if (!Number.isInteger(n)) throw new Error(`no key "${key}": this board has ${['knob', ...(this.spec.keys ?? []).map((k) => k.name)].join(', ')}`);
+    // Let go by the chip itself: from here, on a busy computer, a short press became a long one.
+    const held = Math.min(10_000, ms) / 1000;
     chip.pin(n, false);
-    await chip.rest(Math.min(10_000, ms) / 1000);
-    chip.pin(n, true);
+    chip.pin(n, true, held);
+    await chip.rest(held);
+  }
+
+  /** A finger on the display, as it is seen: put down, moved or lifted. */
+  touch(x, y, down) {
+    const chip = this.#on(), { wide, high } = this.frame ?? {};
+    if (!this.spec.touch) throw new Error('the display of this board feels nothing');
+    if (!wide) throw new Error('nothing on the display yet');
+    const across = this.spec.turned % 180 !== 0, inside = (v, n) => Math.max(0, Math.min(n - 1, Math.round(v)));
+    chip.touch(...under(this.spec.turned ?? 0, wide, high, inside(x, across ? high : wide), inside(y, across ? wide : high)), down);
+  }
+  /** A tap at x, y; with two more numbers, the finger goes there before it lets go. */
+  async drag([x, y, X = x, Y = y], ms = X === x && Y === y ? 80 : 400) {
+    const chip = this.#on(), steps = Math.max(1, Math.round(Math.min(10_000, ms) / 20));
+    for (let i = 0; i <= steps; i++) {
+      this.touch(x + (X - x) * i / steps, y + (Y - y) * i / steps, true);
+      await chip.rest(0.02);
+    }
+    this.touch(X, Y, false);
+    await chip.rest(0.03);
   }
 
   trace(cmd, pins) { this.#on().trace(cmd, pins); }

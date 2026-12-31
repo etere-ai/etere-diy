@@ -12,17 +12,17 @@
 #if CONFIG_ETERE_DIAL
 #include "screen.h"
 #endif
-#if CONFIG_ETERE_ONE_KNOB
+#if CONFIG_ETERE_ONE_KNOB || CONFIG_ETERE_ADVANCE
 #include "menu.h"
 #endif
 
 static radio_t radio;
 
 // What each key does, pressed and held. The encoder's own push changes the step.
-#if !CONFIG_ETERE_ONE_KNOB
+#if !CONFIG_ETERE_ONE_KNOB && !CONFIG_ETERE_ADVANCE
 typedef struct { const char *press, *hold; } action_t;
 #endif
-#if CONFIG_ETERE_ONE_KNOB
+#if CONFIG_ETERE_ONE_KNOB || CONFIG_ETERE_ADVANCE
 static const char *const actions[] = { [MENU_MODE] = "mode", [MENU_SCAN] = "scan", [MENU_NEXT] = "next", [MENU_SAVE] = "save", [MENU_POWER] = "power" };
 #elif CONFIG_ETERE_DIAL
 static const action_t keys[] = { { "power", NULL }, { "mode", NULL }, { "scan", "next" }, { "save", NULL } };
@@ -55,6 +55,24 @@ static void light(int64_t now)
 
 static void hello(void) { link_print("H 1 %s %s", MODEL, esp_app_get_description()->version); }
 
+#if CONFIG_ETERE_ADVANCE
+// The finger: dragged it tunes, on a figure it chooses the step, on a key it does what is written there.
+static void obey(const control_t *c, spin_t *spin)
+{
+    if (c->clicks) {
+        const int32_t hz = radio_turn(&radio, c->clicks * spin_gain(spin, c->at_us), c->at_us);
+        if (hz) link_print("T %ld", (long)hz);
+    } else if (c->key == MENU_FLIP) {
+        screen_turn();
+    } else if (c->key) {
+        if (radio.app) link_print("A %s", actions[c->key]);
+    } else if (c->step_hz) {
+        radio_set_step(&radio, c->step_hz);
+    } else {
+        radio_next_step(&radio);
+    }
+}
+#else
 #if CONFIG_ETERE_ONE_KNOB
 static void choose(const control_t *c)
 {
@@ -95,6 +113,7 @@ static void obey(const control_t *c, spin_t *spin)
 #endif
     }
 }
+#endif
 
 void app_main(void)
 {
@@ -124,6 +143,8 @@ void app_main(void)
         radio_tick(&radio, now);
 #if CONFIG_ETERE_ONE_KNOB
         menu_tick(&radio, now);
+#elif CONFIG_ETERE_ADVANCE
+        radio.menu = controls_held();
 #endif
 #if CONFIG_ETERE_DIAL
         screen_show(&radio, now);

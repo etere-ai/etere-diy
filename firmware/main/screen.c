@@ -15,7 +15,9 @@
 #include "esp_attr.h"
 #if CONFIG_ETERE_ROTARY
 #include "esp_lcd_gc9a01.h"
-#elif CONFIG_ETERE_EMBED
+#elif CONFIG_ETERE_PAGER
+#include "esp_lcd_st7796.h"
+#elif CONFIG_ETERE_EMBED || CONFIG_ETERE_ADVANCE
 #include "esp_lcd_panel_vendor.h"
 #else
 #include "esp_lcd_ili9341.h"
@@ -49,7 +51,11 @@ static void push(void)
 
 #else
 
+#if CONFIG_ETERE_PAGER
+enum { STRIP = FACE_HEIGHT / 6 };
+#else
 enum { STRIP = FACE_HEIGHT / 10 };
+#endif
 static DMA_ATTR uint16_t strip[FACE_WIDTH * STRIP];
 static SemaphoreHandle_t sent;
 
@@ -61,6 +67,10 @@ static void face_up(void)
     ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, turned, !turned));
 #elif CONFIG_ETERE_ROTARY
     ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, !turned, turned));
+#elif CONFIG_ETERE_PAGER
+    ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, !turned, !turned));
+#elif CONFIG_ETERE_ADVANCE
+    ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, turned, !turned));
 #else
     ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel, turned, turned));
 #endif
@@ -77,7 +87,14 @@ static bool strip_sent(esp_lcd_panel_io_handle_t io, esp_lcd_panel_io_event_data
 static void open_panel(void)
 {
     sent = xSemaphoreCreateBinary();
-#if CONFIG_ETERE_ONE_KNOB
+#ifdef PIN_OTHERS
+    static const uint8_t others[] = PIN_OTHERS;
+    for (size_t i = 0; i < sizeof others; ++i) {
+        ESP_ERROR_CHECK(gpio_set_direction(others[i], GPIO_MODE_OUTPUT));
+        ESP_ERROR_CHECK(gpio_set_level(others[i], 1));
+    }
+#endif
+#ifdef PIN_POWER
     ESP_ERROR_CHECK(gpio_set_direction(PIN_POWER, GPIO_MODE_OUTPUT));
     ESP_ERROR_CHECK(gpio_set_level(PIN_POWER, 1));
 #ifdef PIN_POWER_2
@@ -93,7 +110,7 @@ static void open_panel(void)
         .quadwp_io_num = -1, .quadhd_io_num = -1, .max_transfer_sz = sizeof strip,
     };
     ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_CH_AUTO));
-#if CONFIG_ETERE_ROTARY
+#if CONFIG_ETERE_ROTARY || CONFIG_ETERE_PAGER || CONFIG_ETERE_ADVANCE
     enum { CLOCK_MHZ = 40 };
 #else
     enum { CLOCK_MHZ = 20 }; // jumper wires on a breadboard do not carry much more
@@ -113,7 +130,9 @@ static void open_panel(void)
     };
 #if CONFIG_ETERE_ROTARY
     ESP_ERROR_CHECK(esp_lcd_new_panel_gc9a01(io, &c, &panel));
-#elif CONFIG_ETERE_EMBED
+#elif CONFIG_ETERE_PAGER
+    ESP_ERROR_CHECK(esp_lcd_new_panel_st7796(io, &c, &panel));
+#elif CONFIG_ETERE_EMBED || CONFIG_ETERE_ADVANCE
     ESP_ERROR_CHECK(esp_lcd_new_panel_st7789(io, &c, &panel));
 #else
     ESP_ERROR_CHECK(esp_lcd_new_panel_ili9341(io, &c, &panel));
@@ -126,8 +145,11 @@ static void open_panel(void)
 #if CONFIG_ETERE_EMBED
     // 170 lines in the middle of the 240 the chip can drive.
     ESP_ERROR_CHECK(esp_lcd_panel_set_gap(panel, 0, 35));
+#elif CONFIG_ETERE_PAGER
+    // 222 lines in the middle of its 320.
+    ESP_ERROR_CHECK(esp_lcd_panel_set_gap(panel, 0, 49));
 #endif
-#if CONFIG_ETERE_ONE_KNOB
+#if CONFIG_ETERE_ONE_KNOB || CONFIG_ETERE_ADVANCE
     ESP_ERROR_CHECK(esp_lcd_panel_invert_color(panel, true));
 #endif
     face_up();
@@ -176,6 +198,8 @@ void screen_turn(void)
     nvs_commit(kept);
     nvs_close(kept);
 }
+
+bool screen_turned(void) { return turned; }
 
 void screen_show(const radio_t *r, int64_t now_us)
 {

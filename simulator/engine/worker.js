@@ -52,6 +52,10 @@ function drain() {
   }
 }
 
+// What waits for its moment on the chip's own clock: a page that is late would let go of a key too late.
+const later = [];
+const hear = (data) => withBytes(enc.encode(data), (p, n) => wasm.esp32sim_in_text(emu, p, n));
+
 function loop() {
   if (!running) return;
   const now = performance.now();
@@ -61,7 +65,8 @@ function loop() {
   const turnMs = pacing.turnMs(now);
   while (cur < target) {
     const before = performance.now();
-    const remaining = pacing.sliceCycles(target - cur, turnMs - (before - now), now);
+    while (later.length && later[0].at <= cur) hear(later.shift().data);
+    const remaining = Math.min(pacing.sliceCycles(target - cur, turnMs - (before - now), now), later.length ? later[0].at - cur : Infinity);
     const previous = cur;
     const inputTraceIds = pendingInputTrace;
     if (inputTraceIds.length) { postMessage({ touchTrace: { stage: 'run-entry', ids: inputTraceIds, atMs: traceNow(), cycles: cur } }); pendingInputTrace = []; }
@@ -222,7 +227,8 @@ onmessage = async (ev) => {
         if (pendingInputTrace.length < 2048) pendingInputTrace.push(m.touchTrace.id);
       }
       pacing.input(performance.now());
-      withBytes(enc.encode(m.data), (p, n) => wasm.esp32sim_in_text(emu, p, n));
+      if (m.after > 0) { later.push({ at: wasm.esp32sim_cycles(emu) + m.after * CPU_HZ, data: m.data }); later.sort((a, b) => a.at - b.at); }
+      else hear(m.data);
     }
     else if (m.op === 'bin') {
       pacing.input(performance.now());

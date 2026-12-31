@@ -10,6 +10,8 @@ is an ESP32-S3 with a round colour display and a metal ring that turns and pushe
 
 ![The display, tuning and with the row of keys open](../../docs/rotary.png)
 
+**In your language**: [the page of every build](https://etereai.com/hardware/diy/), in 34 languages, writes the firmware from the browser too.
+
 - Ring, turned: tunes. Slowly one step a click, faster the more you spin it. Pushed: next step, the red line under the figures shows which.
 - Ring, held for a second: the keys open. Turn to choose, push to do it: MODE, SCAN, NEXT station, SAVE, ON or OFF, FLIP. Held again, or
   left alone for six seconds, they close. FLIP turns the picture upside down, and is remembered.
@@ -19,29 +21,52 @@ is an ESP32-S3 with a round colour display and a metal ring that turns and pushe
 
 The 1.28 inch, 240 x 240 with an ESP32-S3. The 1.46 and 2.1 inch ones are other boards: this firmware is not for them.
 
-## Write it
+## Write the firmware
 
-From [the page](https://etereai.com/hardware/diy/#write), or by hand:
+The short way: [from the page](https://etereai.com/hardware/diy/#write), with Chrome or Edge on a computer. By hand, with
+[Python](https://www.python.org) and the file from [the latest release](https://github.com/etere-ai/etere-diy/releases/latest):
 
 ```sh
-esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.0.bin
+pip install esptool
+esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.3.bin
 ```
 
-This takes the place of Elecrow's demo. To go back, write the one in the `factory_firmware` folder of
-[Elecrow's repository](https://github.com/Elecrow-RD/CrowPanel-1.28inch-HMI-ESP32-Rotary-Display-240-240-IPS-Round-Touch-Knob-Screen).
-If the board is not found, hold BOOT, press RESET, let BOOT go and try again.
+Not found? Hold BOOT, press RESET, let BOOT go, and try again.
 
-## The cable
+**To go back**, write the one in the `factory_firmware` folder of
+[Elecrow's repository](https://github.com/Elecrow-RD/CrowPanel-1.28inch-HMI-ESP32-Rotary-Display-240-240-IPS-Round-Touch-Knob-Screen).
+
+## Connect it to Etere.AI
+
+| | |
+|---|---|
+| **Mac** | Switch on *Settings > Terminal* in [Etere.AI](https://etereai.com), plug in the cable and, with [Node 18](https://nodejs.org) or later, run the two lines below. Leave the second one running |
+| **Android** | Plug it in the phone's USB-C and open Etere.AI. Nothing to install |
+| **No radio, no board** | [The simulator](https://etereai.com/esp32-simulator/) runs this very firmware in the browser |
+
+```sh
+curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.3.3.tar.gz | tar xz
+node etere-diy-0.3.3/mac/etere-diy.mjs
+```
 
 The firmware answers both on the chip's own USB and on its serial line, because the board's sockets carry the two of them. On the USB the Mac
 program finds it by itself. Behind a USB to serial adapter the port has another name, and it has to be told:
 
 ```sh
-node mac/etere-diy.mjs --port /dev/cu.wchusbserial1101
+node etere-diy-0.3.3/mac/etere-diy.mjs --port /dev/cu.wchusbserial1101
 ```
 
 It is not tried by itself because such a port may belong to a transceiver, and opening it can key the transmitter.
 
-## Pins
+## Wiring and pins
 
-From Elecrow's schematic. In [docs/pins.md](../../docs/pins.md). None of Elecrow's code is in this firmware.
+[![Wiring and pins](wiring.svg)](wiring.svg)
+
+Nothing to solder. The pins are from Elecrow's schematic; none of their code is in this firmware. Tables: [docs/pins.md](../../docs/pins.md#elecrow-crowpanel-rotary-128-inch). The drawing comes out of [boards.json](../boards.json) and a script compares it with the
+firmware's own [board.h](../../firmware/main/board.h).
+
+## Change it
+
+The firmware is C for ESP-IDF 5.5, MIT: [firmware/main](../../firmware/main). `scripts/build.sh rotary` makes the file above, and
+`node simulator/server/cli.mjs run rotary` tries it without the board. What travels on the cable is in [docs/protocol.md](../../docs/protocol.md): a
+program or a firmware of yours can speak it too.

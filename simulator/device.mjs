@@ -3,8 +3,8 @@ import { plane, through, turned, css } from './plane.mjs';
 
 const make = (tag, props) => Object.assign(document.createElement(tag), props);
 
-/** `build` is one of builds.json; `pin(n, high)` moves a wire; `turn(clicks)` turns its encoder, and spin() comes back for each click it has made; `words` name the knob for who cannot see it. */
-export function device(stage, build, photo, { pin, turn, words }) {
+/** `build` is one of builds.json; `pin(n, high)` moves a wire; `finger(x, y, down)` touches the display, where the build has `touch`; `turn(clicks)` turns its encoder, and spin() comes back for each click it has made; `words` name the knob for who cannot see it. */
+export function device(stage, build, photo, { pin, turn, finger, words }) {
   const bench = make('div', { className: 'bench-in' });
   const picture = make('img', { src: photo, alt: '' }), turning = make('img', { src: photo, alt: '' }), glass = make('canvas', {});
   bench.append(picture, turning, glass);
@@ -37,17 +37,17 @@ export function device(stage, build, photo, { pin, turn, words }) {
     g.drawImage(raw, 0, 0);
   }
 
-  // The knob's face is cut out of the picture and turned in its own plane.
-  const face = plane(build.knob, 100, 100);
-  const rim = Array.from({ length: 72 }, (_, i) => through(face, 50 + 49.5 * Math.cos(i * Math.PI / 36), 50 + 49.5 * Math.sin(i * Math.PI / 36)));
-  turning.hidden = !!build.round;
-  turning.style.clipPath = `polygon(${rim.map(([x, y]) => `${x}px ${y}px`).join()})`;
-  let angle = 0;
-  function spin(n) {
-    angle += 18 * n;
-    turning.style.transform = css(turned(face, angle * Math.PI / 180));
+  if (build.touch) {
+    glass.classList.add('bench-touch');
+    // The browser takes the pointer back through the plane: these are the canvas's own dots, two for each of the display's.
+    let down = false;
+    const at = (e) => finger(e.offsetX / 2, e.offsetY / 2, down);
+    glass.onpointerdown = (e) => { glass.setPointerCapture(e.pointerId); down = true; at(e); };
+    glass.onpointermove = (e) => { if (down) at(e); };
+    glass.onpointerup = glass.onpointercancel = (e) => { if (down) { down = false; at(e); } };
   }
 
+  turning.hidden = !build.knob || !!build.round || !!build.wheel;
   function button(quad, n, label) {
     const b = make('button', { type: 'button', className: 'bench-key', title: label, ariaLabel: label });
     b.style.transform = css(plane(quad, 100, 100));
@@ -64,11 +64,25 @@ export function device(stage, build, photo, { pin, turn, words }) {
     b.onpointerup = b.onpointercancel = () => press(false);
   }
 
+  if (!build.knob) return { show, gone: () => fit.disconnect() };
+
+  // The knob's face is cut out of the picture and turned in its own plane.
+  const face = plane(build.knob, 100, 100);
+  const rim = Array.from({ length: 72 }, (_, i) => through(face, 50 + 49.5 * Math.cos(i * Math.PI / 36), 50 + 49.5 * Math.sin(i * Math.PI / 36)));
+  turning.style.clipPath = `polygon(${rim.map(([x, y]) => `${x}px ${y}px`).join()})`;
+  let angle = 0;
+  function spin(n) {
+    angle += 18 * n;
+    turning.style.transform = css(turned(face, angle * Math.PI / 180));
+  }
+
   const [knob, push] = button(build.knob, build.push, words.knob);
   knob.classList.add('bench-knob');
   let held = null;
+  // Round its middle, or up and down where the knob is a wheel seen from the side.
   const bearing = (e) => {
     const r = knob.getBoundingClientRect();
+    if (build.wheel) return -e.clientY / 30;
     return Math.atan2(e.clientY - r.y - r.height / 2, e.clientX - r.x - r.width / 2);
   };
   knob.addEventListener('keydown', (e) => {
@@ -83,7 +97,7 @@ export function device(stage, build, photo, { pin, turn, words }) {
     if (!held) return;
     if (!held.moved && !held.pushed && Math.hypot(e.clientX - held.x, e.clientY - held.y) > 6) { held.moved = true; clearTimeout(held.down); }
     if (!held.moved) return;
-    const gone = bearing(e) - held.at, clicks = Math.trunc(Math.atan2(Math.sin(gone), Math.cos(gone)) / (Math.PI / 10));
+    const gone = bearing(e) - held.at, clicks = Math.trunc((build.wheel ? gone : Math.atan2(Math.sin(gone), Math.cos(gone))) / (Math.PI / 10));
     if (clicks) { turn(clicks); held.at += clicks * Math.PI / 10; }
   };
   knob.onpointerup = knob.onpointercancel = async () => {

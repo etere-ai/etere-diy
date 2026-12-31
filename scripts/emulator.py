@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The whole chain without hardware: the firmware in QEMU, etere-diy on its serial line, a make-believe Etere.AI.
 
-    scripts/emulator.py knob|dial|embed|rotary|sdr [picture.png]
+    scripts/emulator.py knob|dial|embed|rotary|pager|advance|sdr [picture.png]
     scripts/emulator.py knob|dial --etere [picture.png]     with the Etere.AI that is open on this Mac, put back as it was
     scripts/emulator.py sdr --hold                          stays on, for a program that wants to listen; Ctrl+C ends it
 
@@ -29,8 +29,8 @@ MODEL = sys.argv[1]
 OPTIONS = {a for a in sys.argv[2:] if a.startswith("--")}
 PICTURE = next((a for a in sys.argv[2:] if not a.startswith("--")), None)
 REAL = Path.home() / "Library/Containers/com.andreapiani.etere/Data/etere.sock"
-CHIP, CPU = {"knob": ("esp32c3", "riscv32"), "dial": ("esp32s3", "xtensa"), "embed": ("esp32s3", "xtensa"), "rotary": ("esp32s3", "xtensa"), "sdr": ("esp32s3", "xtensa")}[MODEL]
-ONE_KNOB = MODEL in ("embed", "rotary")
+CHIP, CPU = ("esp32c3", "riscv32") if MODEL == "knob" else ("esp32s3", "xtensa")
+ONE_KNOB = MODEL in ("embed", "rotary", "pager")
 running = []
 
 
@@ -126,6 +126,14 @@ class Wire(threading.Thread):
         time.sleep(seconds)
         self.move(f"!K {key} 0")
         time.sleep(0.12)
+
+
+def stroke(x, y, to_x=None):
+    """A finger on the glass of the CrowPanel Advance: a tap, or a pull to `to_x`."""
+    to_x = x if to_x is None else to_x
+    for i in range(11):
+        wire.move(f"!P {x + (to_x - x) * i // 10} {y} 1", pause=0.04)
+    wire.move(f"!P {to_x} {y} 0", pause=0.1)
 
 
 def choose(entry):
@@ -238,7 +246,7 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
             except OSError:
                 time.sleep(0.05)
         glass = Glass()
-        if MODEL == "dial" or ONE_KNOB:
+        if MODEL in ("dial", "advance") or ONE_KNOB:
             glass.start()
         if "--etere" not in OPTIONS:
             app = names["etere"] = start(["node", HERE / "scripts/fake-etere.mjs", tmp + "/etere.sock"])
@@ -264,6 +272,23 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         if "--etere" in OPTIONS:
             with_the_real_one()
             print(f"{MODEL} with the real Etere.AI: ok")
+            sys.exit()
+
+        if MODEL == "advance":
+            stroke(60, 120, 80)
+            print("ok ", "pulled to the right, up onto a round figure:", wait(app, r"^/tune\?khz=1407[5-9]$"))
+            time.sleep(1)
+            for x, asked in ((80, r"^/scan\?do=start$"), (80, r"^/scan\?do=stop$"), (28, r"^/call\?tool=set_mode&mode=lsb$")):
+                stroke(x, 211)
+                print("ok ", "a key under the finger:", wait(app, asked))
+                time.sleep(1)
+            picture()
+            stroke(238, 211)
+            print("ok ", wait(app, r"^/power\?on=0$"))
+            app.kill()
+            wait(mac, "does not answer")
+            assert chip.poll() is None, "QEMU has stopped"
+            print("advance: ok")
             sys.exit()
 
         wire.turn(1)

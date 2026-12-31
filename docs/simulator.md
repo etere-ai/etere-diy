@@ -9,6 +9,7 @@ Nothing here transmits.
 - [Your firmware](#your-firmware)
 - [A board of your own](#a-board-of-your-own)
 - [The radios](#the-radios)
+- [The boards on the bench](#the-boards-on-the-bench)
 - [A MIDI controller](#a-midi-controller)
 - [With the real Etere.AI](#with-the-real-etereai)
 - [With an AI](#with-an-ai)
@@ -48,7 +49,7 @@ and the stations. *Connect*: the open ports, and what programs say on them. *Dev
 | What you see | What to do |
 |---|---|
 | "requires Node 22", or a syntax error at the first line | `node --version` is older than 22: install a newer one, or use the Mac app |
-| Port 4532, 4533, 1234 or 8081 "is taken by another program" | Another `rigctld` or `rtl_tcp` is running, or a second copy of the simulator. The rest works. Close it, or choose another port: `--rigctld 4632` |
+| Port 4532, 4533, 1234, 5555, 5556 or 8081 "is taken by another program" | Another `rigctld` or `rtl_tcp` is running, or a second copy of the simulator. The rest works. Close it, or choose another port: `--rigctld 4632` |
 | The page opens on a port that is not 8460 | 8460 was taken. The commands need the same: `--port 8461` |
 | "This file has the application alone" | You gave `firmware.bin`. Give the build folder, or the `.merged.bin` |
 | The display stays dark | Check the four wires in `--part`, and the model. The simulated display listens only on the pins you say |
@@ -75,14 +76,17 @@ etere-simulator run build --part 12:11:10:9:st7789 --part 0:0x76:bme280 --part 4
 
 | Part | Written as | Models |
 |---|---|---|
-| Display on SPI | `SCLK:MOSI:CS:DC:model` | `st7789`, `st7789-240x240`, `st7789-170x320`, `st7789-135x240`, `ili9341`, `gc9a01`, `st7735`, `ili9486`, `ili9488`, `ssd1351` |
+| Display on SPI | `SCLK:MOSI:CS:DC:model` | `st7789`, `st7789-240x240`, `st7789-170x320`, `st7789-135x240`, `st7796`, `st7796-222x480`, `ili9341`, `gc9a01`, `st7735`, `ili9486`, `ili9488`, `ssd1351` |
 | Sensor on I2C | `bus:address:model` | `bmp280`, `bme280` and the others in [the list of esp32sim](https://github.com/mikroverk/esp32sim/blob/main/docs/boards.md) |
+| Touch panel on I2C | `bus:address:ft5x06` | FT6336 and its family |
+| Receiver on I2C | `bus:0x63:si4732` | Si4732 and Si4735, with made-up stations |
 | LED strip | `pin:number:ws2812` | |
 
 Then use it:
 
 ```sh
 etere-simulator turn 3              # needs a board that says where its encoder is, see below
+etere-simulator touch 60 120 90 120 # a finger on the display, from here to there; two numbers are a tap
 etere-simulator press 0             # GPIO0 to ground for a moment
 etere-simulator serial              # what it wrote
 etere-simulator say "status"        # a line on its USB port
@@ -112,12 +116,12 @@ A `.json` beside your firmware, and `etere-simulator run myvfo.json`:
 ```
 
 `turned` puts the display upright: 0, 90, 180 or 270. `encoder` are the two contacts, in the order that counts clockwise; add `"halves": true`
-for the encoders that rest twice a cycle. `to` is what its USB cable ends in, if it speaks [our protocol](protocol.md): a `rigctld`, or
+for the encoders that rest twice a cycle. With an `ft5x06` among the devices, `"touch": true` makes the display feel the finger. `to` is what its USB cable ends in, if it speaks [our protocol](protocol.md): a `rigctld`, or
 `"etere"`.
 
 **With a picture**, the bench shows your device and you turn its knob there. Add `"photo": "myvfo.jpg"`, 1200 x 800, and the four corners in
 it, top left first and then clockwise, of `"screen"`, of `"knob"` and, as `"at"`, of each key. A round display takes `"round": true`.
-[builds.json](../simulator/builds.json) has five examples. To start from our scenes, open `hardware/knob/etere-knob.blend` and the others in
+[builds.json](../simulator/builds.json) has eight examples. To start from our scenes, open `hardware/knob/etere-knob.blend` and the others in
 Blender: `hardware/render.py` writes the corners beside each picture.
 
 **Without its case**: *Bare board*, on the picture, shows the same device as its electronics on the table, the maker's board, the display,
@@ -133,14 +137,30 @@ One simulated transceiver, reached in several ways. Turn it from a program, from
 | 4532 | Hamlib's `rigctld` | WSJT-X, Gpredict, most logs: *Hamlib NET rigctl*, `localhost:4532`. By hand: `rigctl -m 2 -r localhost:4532 f` |
 | 4533 | Kenwood TS-2000, CAT on TCP | Hamlib model 2014 with `-r localhost:4533`, or a program that takes a network CAT |
 | 1234 | RTL-SDR, `rtl_tcp` | Any program with an `rtl_tcp` source: address `localhost`, port 1234 |
+| 5555 | Airspy HF+ Discovery, SPY Server | Any program with a SPY Server source: `localhost`, port 5555. Up to 768 kHz of band, from 0.5 kHz to 31 MHz and from 64 to 260 MHz |
+| 5556 | Airspy Mini, SPY Server | The same, port 5556. Up to 6 MHz of band, from 24 to 1700 MHz |
 | 8081 | HF Signals zBitx | Programs that know [its network protocol](https://github.com/afarhan/zbitxre) |
 
-What you hear on `rtl_tcp` is made here: broadcasts in AM and FM, Morse, a teleprinter, and FT8 that a real FT8 decoder decodes. Two FT8
+What you hear on `rtl_tcp` and on the two SPY Servers is made here: broadcasts in AM and FM, Morse, a teleprinter, and FT8 that a real FT8 decoder decodes. Two FT8
 stations and a teleprinter are around 14.074 MHz. *Connect* shows every command and its answer: useful when it is your program that is wrong.
 
 The ports listen on this computer only. `--lan` opens the radios to your home network, never the window.
 
-Tested with Hamlib 4.7.2. If a program does not get on with it, [tell us](https://github.com/etere-ai/etere-diy/issues) which.
+The two Airspy are ours, written from the protocol Airspy publishes: not Airspy's server, nor its receivers, and each program that connects has
+one of its own. Tested with Hamlib 4.7.2. If a program does not get on with it, [tell us](https://github.com/etere-ai/etere-diy/issues) which.
+
+## The boards on the bench
+
+| `run` | Board | Firmware |
+|---|---|---|
+| `knob`, `dial` | The two you build | Etere |
+| `embed` | LILYGO T-Embed | Etere |
+| `embed4732` | LILYGO T-Embed SI4732, with its receiver | The official [ATS-Mini 2.51](../simulator/firmware/README.md) |
+| `pager` | LILYGO T-LoRa Pager | Etere |
+| `rotary` | Elecrow CrowPanel Rotary 1.28 | Etere |
+| `advance` | Elecrow CrowPanel Advance 2.8, with its touch panel | Etere |
+
+How each is wired: [pins.md](pins.md).
 
 ## A MIDI controller
 
@@ -174,7 +194,7 @@ This is what we made it for: trying a control on the app before anybody solders 
 - **A board tunes Etere.AI.** In Etere.AI switch on Settings > Terminal. In the simulator start one of our boards and, under *At the other end
   of the cable*, choose *Etere.AI, open on this Mac*. Or `etere-simulator run dial --to etere`. Turn the knob and Etere.AI tunes; change station
   there and the display follows.
-- **Etere.AI uses the simulated radio.** Give it the address of the `rigctld` or of the `rtl_tcp` above, as for a real one.
+- **Etere.AI uses the simulated radio.** Give it the address of the `rigctld` of the `rtl_tcp` or of a SPY Server above, as for a real one.
 
 The cable ends in the same local socket that [etere-cli](https://github.com/etere-ai/etere-cli) uses, so an AI that tunes Etere.AI moves the
 simulated display too.
@@ -199,18 +219,18 @@ Any other program that takes MCP servers:
 With the Mac app instead of Node, *Copy MCP Configuration* in its menu gives the same with the right path. An AI without MCP that can use a
 terminal needs only the commands below.
 
-The tools: `state`, `run_board`, `stop_board`, `look`, `turn_knob`, `press_key`, `set_pin`, `send_serial`, `read_serial`, `trace_pins`,
+The tools: `state`, `run_board`, `stop_board`, `look`, `turn_knob`, `press_key`, `touch_display`, `set_pin`, `send_serial`, `read_serial`, `trace_pins`,
 `tune_radio`, `stations`. The bench opens by itself if it is not open. Everything stays on your computer, apart from what your AI program sends
 to its own service.
 
 ## Commands
 
-`etere-simulator --help` has the whole list. `run`, `turn`, `press`, `say`, `serial`, `screen`, `trace`, `radio`, `stop` work on the bench that
+`etere-simulator --help` has the whole list. `run`, `turn`, `press`, `touch`, `say`, `serial`, `screen`, `trace`, `radio`, `stop` work on the bench that
 is open; `run` opens one if there is none. `etere-simulator radio 7074000 USB` tunes the transceiver, `etere-simulator radio` says where it is.
 
 ## What it does not do
 
-It runs the program, and not the electricity: no voltages, no noise, no aerial. Touch, Wi-Fi, Bluetooth and sound are not on this bench.
+It runs the program, and not the electricity: no voltages, no noise, no aerial. Wi-Fi, Bluetooth and sound are not on this bench.
 Displays and sensors can be wired to the ESP32-S3 only. What works here has still to be tried on the board.
 
 The ESP32 is [esp32sim](https://github.com/mikroverk/esp32sim), by Joakim Eriksson, Alice and Mattia Fiumara, MIT. Our changes to it are

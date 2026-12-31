@@ -35,6 +35,7 @@ int32_t radio_turn(radio_t *r, int clicks, int64_t now_us);
 
 int32_t radio_step_hz(const radio_t *r);
 void radio_next_step(radio_t *r);
+void radio_set_step(radio_t *r, int32_t hz);
 
 // The networks have no dial.
 bool radio_tunes(const radio_t *r);

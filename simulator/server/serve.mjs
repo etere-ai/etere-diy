@@ -8,6 +8,7 @@ import { STATIONS } from '../air.mjs';
 import { BUILDS, Board } from './board.mjs';
 import { Rig, openKenwood, openRigctld } from './rig.mjs';
 import { open as openRTL } from './rtl.mjs';
+import { open as openAirspy } from './airspy.mjs';
 
 const PAGE = fileURLToPath(new URL('..', import.meta.url)), ROOT = path.join(PAGE, '..');
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', mjs: 'text/javascript', js: 'text/javascript', json: 'application/json', wasm: 'application/wasm', jpg: 'image/jpeg', svg: 'image/svg+xml' };
@@ -18,7 +19,7 @@ const COMMAND = process.env.ETERE_SIMULATOR ? [process.env.ETERE_SIMULATOR] : CL
 const RELEASE = `https://github.com/etere-ai/etere-diy/releases/download/v${VERSION}`;
 
 /** The radios and their doors. */
-export async function bench({ rigctld = 4532, kenwood = 4533, rtl = 1234, zbitx = 8081, host = '127.0.0.1' } = {}) {
+export async function bench({ rigctld = 4532, kenwood = 4533, rtl = 1234, airspyhf = 5555, airspymini = 5556, zbitx = 8081, host = '127.0.0.1' } = {}) {
   const rig = new Rig(), doors = {}, open = [], heard = new Set(), talk = new EventEmitter();
   const tell = () => { for (const f of heard) f(); };
   async function door(name, wanted, make) {
@@ -34,6 +35,8 @@ export async function bench({ rigctld = 4532, kenwood = 4533, rtl = 1234, zbitx 
     door('rigctld', rigctld, (o) => openRigctld(rig, o)),
     door('kenwood', kenwood, (o) => openKenwood(rig, o)),
     door('rtl', rtl, openRTL),
+    door('airspyhf', airspyhf, (o) => openAirspy({ ...o, model: 'hf' })),
+    door('airspymini', airspymini, (o) => openAirspy({ ...o, model: 'mini' })),
     ...(existsSync(path.join(PAGE, 'zbitx.mjs')) ? [door('zbitx', zbitx, async (o) => (await import('../zbitx.mjs')).open(o))] : []),
   ]);
   // The boards of the bench have a door of their own: 4532 may be another program's, with a real radio behind it.
@@ -81,9 +84,11 @@ export function serve(table, port = 8460) {
         if (url.pathname === '/board/photo') photo = body;
         else if (url.pathname === '/board/stop') board.stop();
         else if (url.pathname === '/board/do') {
-          const { turn, press, ms, pin, high, say, port: line, trace, pins } = JSON.parse(body);
+          const { turn, press, ms, pin, high, say, port: line, trace, pins, touch, drag } = JSON.parse(body);
           if (turn) await board.turn(turn);
           else if (press !== undefined) await board.press(press, ms);
+          else if (touch) board.touch(...touch);
+          else if (drag) await board.drag(drag, ms);
           else if (trace) board.trace(trace, pins);
           else if (pin !== undefined) board.pin(pin, high);
           else if (say !== undefined) board.say(say, line);
@@ -141,6 +146,8 @@ export function serve(table, port = 8460) {
 
   /** The flash of a build of ours: made here, or else from the release. */
   async function firmware(key) {
+    const theirs = BUILDS[key]?.firmware;
+    if (theirs) { const b = readFileSync(path.join(PAGE, theirs)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }
     const name = `etere-${key}-${VERSION}.bin`, made = path.join(ROOT, 'dist', name);
     if (existsSync(made)) { const b = readFileSync(made); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }
     const release = await fetch(`${RELEASE}/${name}`);

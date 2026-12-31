@@ -38,7 +38,7 @@ export function flash(place) {
 
 /** `what`: the key of a build, a .json that describes a board, a .bin or a folder. Gives { spec, image, photo }; with no image it is ours. */
 export function project(what, { parts = [], psram, to } = {}) {
-  if (BUILDS[what]) return { spec: { ...BUILDS[what], build: what, to: to ?? 'bench' } };
+  if (BUILDS[what]) return { spec: { ...BUILDS[what], build: what, to: BUILDS[what].firmware ? undefined : to ?? 'bench' } };
   if (!what.endsWith('.json')) return { spec: { name: path.basename(path.resolve(what)), devices: parts, psram, turned: 0, keys: [], to }, image: flash(what) };
   const { firmware, photo, ...spec } = JSON.parse(readFileSync(what, 'utf8')), near = (f) => path.resolve(path.dirname(what), f);
   if (!firmware) throw new Error(`${what} does not say "firmware"`);

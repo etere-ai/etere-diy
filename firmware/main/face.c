@@ -14,14 +14,33 @@ enum { FULL = 15, SOFT = 11, GHOST = 2 };
 #if CONFIG_ETERE_ROTARY
 enum { FIGURES_TOP = 88, NAME_TOP = 142, NOTICE_TOP = 72, WIDE = SMALL_FIGURE_WIDTH, HIGH = SMALL_FIGURE_HEIGHT, POINT = 6, UNDER = 17 };
 #define FIGURE small_figure
+#elif CONFIG_ETERE_PAGER
+enum { FIGURES_TOP = 32, NAME_TOP = 130, METER_TOP = 180, METER_HIGH = 28, NOTICE_TOP = 58, WIDE = WIDE_FIGURE_WIDTH, HIGH = WIDE_FIGURE_HEIGHT, POINT = 14, UNDER = 42 };
+#define FIGURE wide_figure
 #else
 enum { WIDE = FIGURE_WIDTH, HIGH = FIGURE_HEIGHT, POINT = 9, UNDER = 27 };
 #define FIGURE figure
 #if CONFIG_ETERE_EMBED
 enum { FIGURES_TOP = 30, NAME_TOP = 97, METER_TOP = 142, METER_HIGH = 18, NOTICE_TOP = 40 };
+#elif CONFIG_ETERE_ADVANCE
+enum { FIGURES_TOP = 36, NAME_TOP = 108, METER_TOP = 156, METER_HIGH = 20, NOTICE_TOP = 76 };
 #else
 enum { FIGURES_TOP = 52, NAME_TOP = 132, METER_TOP = 192, METER_HIGH = 28, NOTICE_TOP = 76 };
 #endif
+#endif
+
+// The row of keys: under the knob on the boards that have nothing else, always there and to be touched on the Advance.
+#define KEY_ROW (CONFIG_ETERE_EMBED || CONFIG_ETERE_PAGER || CONFIG_ETERE_ADVANCE)
+#if CONFIG_ETERE_PAGER
+enum { KEYS_LEFT = 9, KEYS_TOP = 158, KEY_WIDE = 72, KEY_HIGH = 46, KEY_PITCH = 78 };
+#define KEY_FONT large_font
+#elif CONFIG_ETERE_ADVANCE
+enum { KEYS_LEFT = 6, KEYS_TOP = 190, KEY_WIDE = 48, KEY_HIGH = 42, KEY_PITCH = 52 };
+#elif CONFIG_ETERE_EMBED
+enum { KEYS_LEFT = 6, KEYS_TOP = 127, KEY_WIDE = 48, KEY_HIGH = 32, KEY_PITCH = 52 };
+#endif
+#ifndef KEY_FONT
+#define KEY_FONT small_font
 #endif
 
 static uint16_t *page;
@@ -52,7 +71,7 @@ static void box(int x, int y, int w, int h, uint16_t colour, int strength)
         for (int px = x; px < x + w; ++px) page[py * FACE_WIDTH + px] = mix(page[py * FACE_WIDTH + px], colour, strength);
 }
 
-#if CONFIG_ETERE_EMBED
+#if KEY_ROW
 static void frame(int x, int y, int w, int h, uint16_t colour, int strength)
 {
     box(x, y, w, 1, colour, strength);
@@ -115,14 +134,15 @@ static int plate(const font_t *f, int x, int y, const char *s)
 }
 #endif
 
+enum { FIGURES = 9, FIGURES_LEFT = (FACE_WIDTH - FIGURES * (WIDE + 1) - 2 * POINT) / 2 };
+
 // Nine figures, 2000.000.00 at most: megahertz, kilohertz, tens of hertz. The unlit ones show through the glass.
 static void frequency(const radio_t *r)
 {
-    enum { FIGURES = 9, TOP = FIGURES_TOP };
-    const int left = (FACE_WIDTH - FIGURES * (WIDE + 1) - 2 * POINT) / 2;
+    enum { TOP = FIGURES_TOP };
     int64_t left_over = r->hz / 10;
     int32_t worth = 10;
-    int x = left + FIGURES * (WIDE + 1) + 2 * POINT;
+    int x = FIGURES_LEFT + FIGURES * (WIDE + 1) + 2 * POINT;
     const bool on = radio_tunes(r);
     const int strength = r->power ? FULL : SOFT / 2;
     for (int i = 0; i < FIGURES; ++i) {
@@ -178,7 +198,7 @@ static void menu(const radio_t *r)
 #else
 static void meter(const radio_t *r)
 {
-    enum { LEFT = 16, TOP = METER_TOP, BARS = 48, PITCH = 6 };
+    enum { TOP = METER_TOP, BARS = 48, PITCH = FACE_WIDTH / 50, LEFT = (FACE_WIDTH - BARS * PITCH) / 2 };
     static const struct { int tenths; const char *name; } marks[] = {
         { 10, "1" }, { 30, "3" }, { 50, "5" }, { 70, "7" }, { 90, "9" }, { 110, "+20" }, { 130, "+40" }, { 150, "+60" } };
     // The scale of radio_s_tenths: S9 at 90, then ten decibels each ten up to +60.
@@ -186,7 +206,7 @@ static void meter(const radio_t *r)
     centred(&small_font, LEFT, TOP - 22, "S", ink, FULL);
     for (size_t i = 0; i < sizeof marks / sizeof marks[0]; ++i) {
         const int x = LEFT + marks[i].tenths * BARS * PITCH / 150 - PITCH / 2;
-        centred(&small_font, x < 296 ? x : 296, TOP - 22, marks[i].name, marks[i].tenths > 90 ? hot : ink, FULL);
+        centred(&small_font, x < FACE_WIDTH - 24 ? x : FACE_WIDTH - 24, TOP - 22, marks[i].name, marks[i].tenths > 90 ? hot : ink, FULL);
     }
     for (int i = 0; i < BARS; ++i) {
         const int at = (i + 1) * 150 / BARS;
@@ -194,17 +214,17 @@ static void meter(const radio_t *r)
     }
 }
 
-#if CONFIG_ETERE_EMBED
-// Over the meter, while the knob chooses.
+#if KEY_ROW
+// Over the meter, while the knob chooses; on the Advance under it, and the one under the finger is lit.
 static void menu(const radio_t *r)
 {
     static const char *const names[] = { "MODE", "SCAN", "NEXT", "SAVE", "", "FLIP" };
     for (int i = 0; i < MENU_ENTRIES; ++i) {
-        const int x = 6 + i * 52;
+        const int x = KEYS_LEFT + i * KEY_PITCH;
         const bool on = r->menu == i + 1;
-        if (on) box(x, 127, 48, 32, ink, FULL);
-        else frame(x, 127, 48, 32, ink, SOFT);
-        centred(&small_font, x + 24, 133, i + 1 == MENU_POWER ? (r->power ? "OFF" : "ON") : names[i], on ? lit : ink, FULL);
+        if (on) box(x, KEYS_TOP, KEY_WIDE, KEY_HIGH, ink, FULL);
+        else frame(x, KEYS_TOP, KEY_WIDE, KEY_HIGH, ink, SOFT);
+        centred(&KEY_FONT, x + KEY_WIDE / 2, KEYS_TOP + (KEY_HIGH - KEY_FONT.height) / 2, i + 1 == MENU_POWER ? (r->power ? "OFF" : "ON") : names[i], on ? lit : ink, FULL);
     }
 }
 #endif
@@ -262,7 +282,10 @@ void face_draw(uint16_t *pixels, const radio_t *r)
 #endif
     centred(&small_font, FACE_WIDTH / 2, NAME_TOP, name, ink, FULL);
 #if CONFIG_ETERE_ROTARY
-#elif CONFIG_ETERE_EMBED
+#elif CONFIG_ETERE_ADVANCE
+    meter(r);
+    menu(r);
+#elif KEY_ROW
     if (r->menu) menu(r);
     else meter(r);
 #else
@@ -270,3 +293,26 @@ void face_draw(uint16_t *pixels, const radio_t *r)
     meter(r);
 #endif
 }
+
+#if CONFIG_ETERE_ADVANCE
+uint8_t face_key(int x, int y)
+{
+    // The gaps belong to the key on their left: a finger is wider than they are.
+    const int i = (x - KEYS_LEFT) / KEY_PITCH;
+    return y < KEYS_TOP - 4 || x < KEYS_LEFT || i >= MENU_ENTRIES ? MENU_CLOSED : (uint8_t)(i + 1);
+}
+
+int32_t face_figure(int x, int y)
+{
+    if (y < FIGURES_TOP - 6 || y > FIGURES_TOP + HIGH + 10) return 0;
+    int32_t worth = 10;
+    int left = FIGURES_LEFT + FIGURES * (WIDE + 1) + 2 * POINT;
+    if (x >= left) return 0;
+    for (int i = 0; i < FIGURES; ++i, worth *= 10) {
+        left -= WIDE + 1 + (i == 2 || i == 5 ? POINT : 0);
+        if (x >= left) return worth;
+        if (i == FIGURES - 1) break;
+    }
+    return 0;
+}
+#endif

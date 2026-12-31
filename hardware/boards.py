@@ -190,7 +190,53 @@ def zbitx():
                 holes=[(4, 4, 3.0), (142, 4, 3.0), (4, 80, 3.0), (142, 80, 3.0)])
 
 
-BOARDS = dict(esp32s3=esp32_s3, esp32c3=esp32_c3, esp32c6=esp32_c6, esp32=esp32, tembed=tembed, rotary=rotary, zbitx=zbitx)
+def flat(corners, w, h):
+    """The places on a board seen aslant in a photo: from pixels to millimetres, by its four corners (upper left, upper right, lower right, lower left)."""
+    to, rows, right = ((0, 0), (w, 0), (w, h), (0, h)), [], []
+    for (x, y), (u, v) in zip(corners, to):
+        rows += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]
+        right += [u, v]
+    a = [row + [r] for row, r in zip(rows, right)]
+    for i in range(8):
+        k = max(range(i, 8), key=lambda k: abs(a[k][i]))
+        a[i], a[k] = a[k], a[i]
+        a[i] = [c / a[i][i] for c in a[i]]
+        for j in range(8):
+            if j != i:
+                a[j] = [c - a[j][i] * d for c, d in zip(a[j], a[i])]
+    m = [row[8] for row in a]
+    return lambda x, y: tuple((m[k] * x + m[k + 1] * y + m[k + 2]) / (m[6] * x + m[7] * y + 1) for k in (0, 3))
+
+
+def advance():
+    """The back of the CrowPanel Advance 2.8, from the photo on Elecrow's page. The radio module that plugs into the two sockets is left out."""
+    w, h = 84, 57
+    p = flat(((168, 322), (990, 392), (1030, 920), (203, 880)), w, h)
+    jst = lambda kind, n, way: ("Connector_JST", f"JST_PH_{kind}{n}B-PH-K_1x0{n}_P2.00mm_{way}")
+    parts = [(WROOM, p(318, 535), 90), (("Connector_Card", "microSD_HC_Hirose_DM3AT-SF-PEJM5"), p(372, 806), 0), (USB_C, (w - 3.2, p(985, 540)[1]), 90), (USB_C, (w - 3.2, p(1000, 742)[1]), 90),
+             (jst("S", 4, "Horizontal"), p(534, 378), 180), (jst("S", 2, "Horizontal"), p(690, 640), 180), (jst("S", 2, "Horizontal"), p(906, 832), 180),
+             (jst("B", 4, "Vertical"), p(578, 838), 0), (jst("B", 4, "Vertical"), p(765, 838), 0),
+             (("Connector_PinSocket_2.54mm", "PinSocket_1x07_P2.54mm_Vertical"), p(630, 450), 0), (("Connector_PinSocket_2.54mm", "PinSocket_1x07_P2.54mm_Vertical"), p(832, 460), 0),
+             (("Package_SO", "SOIC-16_3.9x9.9mm_P1.27mm"), p(556, 650), 0), (("Package_SO", "SOIC-8_3.9x4.9mm_P1.27mm"), p(858, 655), 0), (("Inductor_SMD", "L_Bourns-SRN4018"), p(497, 497), 0),
+             (BUTTON, p(228, 684), 0), (BUTTON, p(232, 774), 0), (SOT23_6, p(802, 604), 0), (SOT23, p(778, 688), 0), (SOT23, p(775, 730), 90), (SOT23, p(775, 762), 90), (SOT23_5, p(860, 602), 0), (SOT23, p(563, 585), 0)]
+    rows = """D 0805 962 636 90|D 0805 982 640 90|C 0805 497 548 0|C 0805 497 572 0|C 0603 606 580 0|C 0603 606 604 0|C 0805 618 692 90|R 0402 612 732 0|R 0402 612 748 0
+              C 0402 340 348 90|C 0402 340 364 90|C 0402 340 380 90|R 0402 362 384 0|R 0402 526 524 0|R 0402 546 524 0|C 0402 488 606 90|C 0402 502 606 90|C 0402 516 606 90|C 0402 488 630 90
+              R 0402 292 660 0|R 0402 292 676 0|R 0402 292 692 0|C 0603 320 674 90|R 0402 366 662 90|R 0402 380 662 90|R 0402 308 708 90|R 0402 322 708 90|R 0402 358 708 90|R 0402 372 710 90
+              C 0603 512 676 90|C 0603 512 706 90|R 0402 868 530 90|R 0402 868 546 90|R 0402 868 562 90|C 0402 912 660 90|C 0402 820 646 90|C 0402 820 662 90|R 0402 786 600 90|R 0402 818 604 90
+              C 0603 826 734 0|C 0603 826 752 0|C 0603 826 770 0|C 0603 700 736 90|R 0402 720 704 0|R 0402 738 704 0|R 0402 648 704 0|R 0402 846 684 0|R 0402 866 688 0|C 0402 884 604 90
+              R 0402 600 760 90|R 0402 616 766 90"""
+    for row in rows.replace("\n", "|").split("|"):
+        kind, size, x, y, turn = row.split()
+        at = p(float(x), float(y))
+        parts += small(f"{kind} {size} {at[0]} {at[1]} {turn}")
+    word = lambda s, x, y, size=1.1, turn=0: (s, *p(x, y), size, turn)
+    return dict(size=(w, h), round=3, nets="near", parts=parts, holes=[(3.4, 3.4, 3.0), (w - 3.4, 3.4, 3.0), (3.4, h - 3.4, 3.0), (w - 3.4, h - 3.4, 3.0)],
+                words=[word("UART1-OUT", 527, 447), word("BOOT", 226, 656, 1), word("RESET", 232, 747, 1), word("TF", 420, 722), word("BUZZER", 488, 747, 1),
+                       word("I2C-OUT", 578, 884, 1), word("UART0-IN", 765, 894, 1), word("USB1", 950, 488, 1), word("USB0", 960, 800, 1), word("OTG", 900, 540, 0.9, 90), word("UART0", 916, 742, 0.9, 90),
+                       word("CrowPanel", 735, 440, 1.3), word("Advance 2.8", 735, 470, 1), word("Wireless", 735, 520, 1), word("CHG", 958, 672, 0.7), word("PWR", 984, 676, 0.7)])
+
+
+BOARDS = dict(esp32s3=esp32_s3, esp32c3=esp32_c3, esp32c6=esp32_c6, esp32=esp32, tembed=tembed, rotary=rotary, zbitx=zbitx, advance=advance)
 
 
 def put(board, library, lib, where, turn, side, k):

@@ -28,34 +28,236 @@ GPIO2, 8 and 9 decide how the chip starts: nothing outside the board is wired to
 | GPIO4, 5, 6 | Encoder A, B, push |
 | GPIO7, 15, 16, 17 | Keys 1 to 4 |
 
-## Dial on a LILYGO T-Embed
+The five boards below are wired by their makers: nothing to solder. Their tables and drawings come out of `hardware/boards.json` with
+`hardware/pinout.py`, which stops if a pin is not the one in `firmware/main/board.h`.
 
-Wired by the maker, first T-Embed only (not the CC1101 one).
+## LILYGO T-Embed
 
-| Pin | Goes to |
-|---|---|
-| GPIO46 | Power of the display, on when high |
-| GPIO12, 11 | Display SCK, MOSI |
-| GPIO10, 13, 9 | Display CS, DC, RESET |
-| GPIO15 | Display light |
-| GPIO2, 1, 0 | Encoder A, B, push |
+![LILYGO T-Embed, wiring](../hardware/embed/wiring.svg)
 
-## Dial on an Elecrow CrowPanel 1.28 inch Rotary
+The first T-Embed, not the CC1101 one.
 
-Wired by the maker.
+<!-- embed -->
+Used by Etere Dial:
 
 | Pin | Goes to |
 |---|---|
-| GPIO1 | Power of the display, on when high |
-| GPIO2 | Power of the I2C and serial sockets, kept on as the maker does |
-| GPIO10, 11 | Display SCK, MOSI |
-| GPIO9, 3, 14 | Display CS, DC, RESET |
-| GPIO46 | Display light |
-| GPIO45, 42, 41 | Encoder A, B, push |
-| GPIO19, 20 | USB, on the 4-pin and the 12-pin socket |
-| GPIO43, 44 | Serial, 115200, on its own socket and on the 12-pin one |
+| GPIO0 | Knob, and its push: PUSH, also BOOT |
+| GPIO1 | Knob, and its push: B |
+| GPIO2 | Knob, and its push: A |
+| GPIO9 | ST7789 display, 320 x 170: RESET |
+| GPIO10 | ST7789 display, 320 x 170: CS |
+| GPIO11 | ST7789 display, 320 x 170: MOSI |
+| GPIO12 | ST7789 display, 320 x 170: SCK |
+| GPIO13 | ST7789 display, 320 x 170: DC |
+| GPIO15 | ST7789 display, 320 x 170: LIGHT |
+| GPIO19 | USB-C, to the Mac or the phone: D- |
+| GPIO20 | USB-C, to the Mac or the phone: D+ |
+| GPIO46 | Power switch of the display: ON when high |
 
-Not used: the touch panel (GPIO5, 6, 7, 13), the five coloured LEDs (GPIO48).
+<details><summary>The rest of the board</summary>
+
+| Pin | Goes to |
+|---|---|
+| GPIO5 | Speaker, MAX98357A: WCLK |
+| GPIO6 | Speaker, MAX98357A: DOUT |
+| GPIO7 | Speaker, MAX98357A: BCLK |
+| GPIO14 | Microphones, ES7210: DIN |
+| GPIO21 | Microphones, ES7210: LRCK |
+| GPIO38 | TF card: MISO |
+| GPIO39 | TF card: CS |
+| GPIO40 | TF card: SCLK |
+| GPIO41 | TF card: MOSI |
+| GPIO42 | APA102 lights: DI |
+| GPIO43 | Grove socket: IO43 |
+| GPIO44 | Grove socket: IO44 |
+| GPIO45 | APA102 lights: CLK |
+| GPIO47 | Microphones, ES7210: BCLK |
+| GPIO48 | Microphones, ES7210: MCLK |
+
+</details>
+<!-- /embed -->
+
+## LILYGO T-Embed SI4732
+
+![LILYGO T-Embed SI4732, wiring](../hardware/embed4732/wiring.svg)
+
+The same board with a shortwave and FM receiver on it. It runs [ATS-Mini](https://github.com/esp32-si4732/ats-mini).
+
+<!-- embed4732 -->
+Used by ATS-Mini:
+
+| Pin | Goes to |
+|---|---|
+| GPIO0 | Knob, and its push: PUSH, also BOOT |
+| GPIO1 | Knob, and its push: B |
+| GPIO2 | Knob, and its push: A |
+| GPIO8 | Si4732 receiver, address 0x63: SCL |
+| GPIO9 | ST7789 display, 320 x 170: RESET |
+| GPIO10 | ST7789 display, 320 x 170: CS |
+| GPIO11 | ST7789 display, 320 x 170: MOSI |
+| GPIO12 | ST7789 display, 320 x 170: SCK |
+| GPIO13 | ST7789 display, 320 x 170: DC |
+| GPIO15 | ST7789 display, 320 x 170: LIGHT |
+| GPIO16 | Si4732 receiver, address 0x63: RESET |
+| GPIO17 | Si4732 receiver, address 0x63: AUDIO, to the ESP32 |
+| GPIO18 | Si4732 receiver, address 0x63: SDA |
+| GPIO19 | USB-C, to write the firmware: D- |
+| GPIO20 | USB-C, to write the firmware: D+ |
+| GPIO46 | Power of display and radio: ON when high |
+
+<details><summary>The rest of the board</summary>
+
+| Pin | Goes to |
+|---|---|
+| GPIO5 | Speaker, MAX98357A: WCLK |
+| GPIO6 | Speaker, MAX98357A: DOUT |
+| GPIO7 | Speaker, MAX98357A: BCLK |
+| GPIO42 | APA102 lights: DI |
+| GPIO43 | Grove socket: IO43 |
+| GPIO44 | Grove socket: IO44 |
+| GPIO45 | APA102 lights: CLK |
+
+</details>
+<!-- /embed4732 -->
+
+## LILYGO T-LoRa Pager
+
+![LILYGO T-LoRa Pager, wiring](../hardware/pager/wiring.svg)
+
+Display, LoRa, NFC and card share one SPI bus: the firmware holds the select lines of the other three high, so that they do not listen.
+
+<!-- pager -->
+Used by Etere Dial:
+
+| Pin | Goes to |
+|---|---|
+| GPIO7 | Wheel, and its push: PUSH |
+| GPIO19 | USB-C, to the Mac or the phone: D- |
+| GPIO20 | USB-C, to the Mac or the phone: D+ |
+| GPIO21 | Kept silent on the same bus: CS of the TF card, high |
+| GPIO34 | ST7796 display, 480 x 222: MOSI, shared |
+| GPIO35 | ST7796 display, 480 x 222: SCK, shared |
+| GPIO36 | Kept silent on the same bus: CS of the LoRa, high |
+| GPIO37 | ST7796 display, 480 x 222: DC |
+| GPIO38 | ST7796 display, 480 x 222: CS |
+| GPIO39 | Kept silent on the same bus: CS of the NFC, high |
+| GPIO40 | Wheel, and its push: A |
+| GPIO41 | Wheel, and its push: B |
+| GPIO42 | ST7796 display, 480 x 222: LIGHT |
+
+<details><summary>The rest of the board</summary>
+
+| Pin | Goes to |
+|---|---|
+| GPIO0 | BOOT key: BOOT |
+| GPIO1 | Keyboard, power, clock, motion: Clock INT |
+| GPIO2 | Keyboard, power, clock, motion: SCL |
+| GPIO3 | Keyboard, power, clock, motion: SDA |
+| GPIO4 | GNSS, MIA-M10Q: RX |
+| GPIO6 | Keyboard, power, clock, motion: Keyboard INT |
+| GPIO8 | Keyboard, power, clock, motion: Motion INT |
+| GPIO9 | 12-pin socket on top: IO9 |
+| GPIO10 | Sound, ES8311: MCLK |
+| GPIO11 | Sound, ES8311: SCK |
+| GPIO12 | GNSS, MIA-M10Q: TX |
+| GPIO13 | GNSS, MIA-M10Q: PPS |
+| GPIO14 | LoRa radio, SX1262: IRQ |
+| GPIO17 | Sound, ES8311: DIN |
+| GPIO18 | Sound, ES8311: WS |
+| GPIO33 | LoRa radio, SX1262: MISO, shared |
+| GPIO43 | 12-pin socket on top: TX |
+| GPIO44 | 12-pin socket on top: RX |
+| GPIO45 | Sound, ES8311: DOUT |
+| GPIO47 | LoRa radio, SX1262: RESET |
+| GPIO48 | LoRa radio, SX1262: BUSY |
+
+</details>
+<!-- /pager -->
+
+## Elecrow CrowPanel Rotary 1.28 inch
+
+![Elecrow CrowPanel Rotary 1.28 inch, wiring](../hardware/rotary/wiring.svg)
+
+The 1.28 inch one only.
+
+<!-- rotary -->
+Used by Etere Dial:
+
+| Pin | Goes to |
+|---|---|
+| GPIO1 | Power switches: Display, ON when high |
+| GPIO2 | Power switches: Sockets, ON when high |
+| GPIO3 | GC9A01 round display, 240 x 240: DC |
+| GPIO9 | GC9A01 round display, 240 x 240: CS |
+| GPIO10 | GC9A01 round display, 240 x 240: SCK |
+| GPIO11 | GC9A01 round display, 240 x 240: MOSI |
+| GPIO14 | GC9A01 round display, 240 x 240: RESET |
+| GPIO19 | USB, on the 4 and the 12-pin socket: D- |
+| GPIO20 | USB, on the 4 and the 12-pin socket: D+ |
+| GPIO41 | Ring, and its push: PUSH |
+| GPIO42 | Ring, and its push: B |
+| GPIO43 | Serial, 115200, on its own socket: TX |
+| GPIO44 | Serial, 115200, on its own socket: RX |
+| GPIO45 | Ring, and its push: A |
+| GPIO46 | GC9A01 round display, 240 x 240: LIGHT |
+
+<details><summary>The rest of the board</summary>
+
+| Pin | Goes to |
+|---|---|
+| GPIO5 | Touch panel: INT |
+| GPIO6 | Touch panel: SDA |
+| GPIO7 | Touch panel: SCL |
+| GPIO13 | Touch panel: RESET |
+| GPIO48 | Five WS2812 lights: DIN |
+
+</details>
+<!-- /rotary -->
+
+## Elecrow CrowPanel Advance 2.8 inch
+
+![Elecrow CrowPanel Advance 2.8 inch, wiring](../hardware/advance/wiring.svg)
+
+The reset of the display is on a resistor and a capacitor, and has no pin.
+
+<!-- advance -->
+Used by Etere Dial:
+
+| Pin | Goes to |
+|---|---|
+| GPIO15 | Touch panel, FT6336, address 0x38: SDA |
+| GPIO16 | Touch panel, FT6336, address 0x38: SCL |
+| GPIO19 | USB-C of the chip: D- |
+| GPIO20 | USB-C of the chip: D+ |
+| GPIO38 | ST7789 display, 320 x 240: LIGHT |
+| GPIO39 | ST7789 display, 320 x 240: MOSI |
+| GPIO40 | ST7789 display, 320 x 240: CS |
+| GPIO41 | ST7789 display, 320 x 240: DC |
+| GPIO42 | ST7789 display, 320 x 240: SCK |
+| GPIO43 | USB-C, UART0, a CH340K: TX |
+| GPIO44 | USB-C, UART0, a CH340K: RX |
+| GPIO47 | Touch panel, FT6336, address 0x38: INT, not needed |
+| GPIO48 | Touch panel, FT6336, address 0x38: RESET |
+
+<details><summary>The rest of the board</summary>
+
+| Pin | Goes to |
+|---|---|
+| GPIO3 | Radio module or microphone: MOSI |
+| GPIO4 | TF card: MISO |
+| GPIO5 | TF card: SCK |
+| GPIO6 | TF card: MOSI |
+| GPIO7 | TF card: CS |
+| GPIO8 | Buzzer: BEEP |
+| GPIO9 | Radio module or microphone: MISO |
+| GPIO10 | Radio module or microphone: CLK |
+| GPIO11 | Speaker: LRCLK |
+| GPIO12 | Speaker: SDIN |
+| GPIO13 | Speaker: BCLK |
+
+</details>
+<!-- /advance -->
 
 ## Notes on the DevKitC-1
 

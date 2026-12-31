@@ -9,6 +9,7 @@ export default {
   boardOf: 'The board: {name}',
   knob: 'Knob',
   help: 'Turn the knob with the wheel, by dragging round it or with the arrow keys. Press it with a click. The keys work too.',
+  touch: 'Tap the display, or drag on it: across the picture to tune, on a figure to choose the step, on the keys below.',
   cable: 'On the USB cable',
   // Only where server/serve.mjs is, on a computer.
   ends: { title: 'At the other end of the cable', bench: 'The simulated radio', etere: 'Etere.AI, open on this Mac', other: 'Another radio program, through rigctld' },
@@ -32,11 +33,13 @@ export default {
     band: 'The band around the dial: click to tune, wheel for fine steps.',
     title: 'The simulated radio', off: 'Off', sends: 'Transmitting, nowhere', air: 'On the air', doors: 'Ports open on this Mac', traffic: 'What the programs say', quiet: 'Connect a program: every command and its answer appear here.',
     here: 'Listening on', taken: 'Port {port} is taken by another program', inside: '{n} connected',
-    names: { rigctld: 'Hamlib, rigctld', kenwood: 'Kenwood TS-2000', rtl: 'RTL-SDR, rtl_tcp', zbitx: 'HF Signals zBitx' },
+    names: { rigctld: 'Hamlib, rigctld', kenwood: 'Kenwood TS-2000', rtl: 'RTL-SDR, rtl_tcp', airspyhf: 'Airspy HF+ Discovery, SPY Server', airspymini: 'Airspy Mini, SPY Server', zbitx: 'HF Signals zBitx' },
     how: {
       rigctld: 'For Etere.AI, WSJT-X, Gpredict and most logs. Choose "Hamlib NET rigctl" and this address.',
       kenwood: 'For programs that speak CAT: a TS-2000 on a network port.',
       rtl: 'For Etere.AI, SDR++ and Gqrx: a receiver to listen to, with every station listed under Radio.',
+      airspyhf: 'For Etere.AI, SDR++ and SDR#: a receiver from 0.5 kHz to 31 MHz and from 64 to 260 MHz. A made-up one, not by Airspy.',
+      airspymini: 'The same for 24 to 1700 MHz, up to 6 MHz of band at once. A made-up one, not by Airspy.',
       zbitx: 'For programs that know its network protocol. A made-up radio, not by HF Signals.',
     },
   },

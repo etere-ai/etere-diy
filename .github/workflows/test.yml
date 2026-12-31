@@ -10,13 +10,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: scripts/test.sh
-      - run: python3 hardware/draw.py && python3 hardware/sdr/check_netlist.py && python3 hardware/sdr/draw.py && git diff --exit-code
+      - run: python3 hardware/draw.py && python3 hardware/pinout.py && python3 hardware/sdr/check_netlist.py && python3 hardware/sdr/draw.py && git diff --exit-code
   emulator:
     runs-on: ubuntu-latest
     container: espressif/idf:v5.5.7
     strategy:
       fail-fast: false
-      matrix: { model: [knob, dial, embed, rotary, sdr] }
+      matrix: { model: [knob, dial, embed, rotary, pager, advance, sdr] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

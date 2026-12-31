@@ -1,12 +1,12 @@
 // The bench: a build in its picture with its real firmware in it, or a firmware of yours with the parts you wire to it.
 import english from './words.mjs';
-import { start, turn as rotate } from './chip.mjs';
+import { start, turn as rotate, under } from './chip.mjs';
 import { deck } from './deck.mjs';
 import { device } from './device.mjs';
 import { radio } from './radio.mjs';
 
 const VIEWS = { 0: [1, 0, 0, 1], 90: [0, 1, -1, 0], 180: [-1, 0, 0, -1], 270: [0, -1, 1, 0] };
-const PANELS = ['st7789', 'st7789-240x240', 'st7789-170x320', 'st7789-135x240', 'ili9341', 'gc9a01', 'st7735', 'ili9486', 'ili9488', 'ssd1351'];
+const PANELS = ['st7789', 'st7789-240x240', 'st7789-170x320', 'st7789-135x240', 'st7796', 'st7796-222x480', 'ili9341', 'gc9a01', 'st7735', 'ili9486', 'ili9488', 'ssd1351'];
 
 function el(tag, props = {}, ...inside) {
   const { data = {}, ...rest } = props;
@@ -76,7 +76,9 @@ export function bench(root, { builds, files, words = english, engine = null, rig
       for (let way; board && (way = Math.sign(due)); due -= way) await rotate(board, spec, way, stage?.spin);
       busy = false;
     };
-    return device(frame, { ...spec, view: VIEWS[spec.turned ?? 0] }, photo, { pin: (n, high) => board?.pin(n, high), turn, words });
+    // On the web the page has the chip itself, which wants the panel's own columns and rows.
+    const finger = (x, y, down) => (board?.finger ? board.finger(x, y, down) : drawn && board?.touch(...under(spec.turned ?? 0, drawn[0], drawn[1], Math.max(0, Math.round(x)), Math.max(0, Math.round(y))), down));
+    return device(frame, { ...spec, view: VIEWS[spec.turned ?? 0] }, photo, { pin: (n, high) => board?.pin(n, high), turn, finger, words });
   }
   /** The same device with its case and without: `redraw` puts the other one on the stage, whatever is running goes on. */
   function views(frame, spec, { photo, board: open }, redraw) {
@@ -110,7 +112,7 @@ export function bench(root, { builds, files, words = english, engine = null, rig
     place.replaceChildren(frame, ...choice);
     ends.onchange = () => { other.hidden = ends.value !== 'other'; if (board) show(key); };
     other.onchange = () => { if (board) show(key); };
-    below.replaceChildren(el('p', { className: 'bench-help' }, words.help), ...(far && !build.module ? [el('label', { className: 'bench-ends' }, words.ends.title, ends), other] : []));
+    below.replaceChildren(el('p', { className: 'bench-help' }, build.touch ? words.touch ?? words.help : words.help), ...(far && !build.module && !build.firmware ? [el('label', { className: 'bench-ends' }, words.ends.title, ends), other] : []));
     cover.onclick = async () => {
       cover.disabled = true;
       const on = { frame: frames, spin: (n) => stage?.spin(n), line: write }, open = () => onStage(frame, ...look());
@@ -118,10 +120,11 @@ export function bench(root, { builds, files, words = english, engine = null, rig
         const { start: radioOn } = await import(new URL(build.module, import.meta.url));
         return run(radioOn, { rig, on }, () => { open(); state.textContent = ''; });
       }
-      if (far) return run(far.start, { spec: { build: key, to: ends.value === 'other' ? other.value.trim() : ends.value }, on }, open);
+      if (far) return run(far.start, { spec: { build: key, to: build.firmware ? undefined : ends.value === 'other' ? other.value.trim() : ends.value }, on }, open);
       const flash = await fetch(image).then((r) => r.arrayBuffer());
-      const mine = link = radio((line) => board?.say(line), write);
-      run(start, { ...build, image: flash, on: { ...on, serial: (line, port) => { if (port === 'usb') mine.hear(line); } } }, () => { open(); mine.start(); });
+      // A firmware of others does not speak docs/protocol.md: there is nobody at the end of its cable.
+      const mine = link = build.firmware ? null : radio((line) => board?.say(line), write);
+      run(start, { ...build, image: flash, on: { ...on, serial: (line, port) => { if (!mine) write(port === 'usb' ? 'board' : port, line); else if (port === 'usb') mine.hear(line); } } }, () => { open(); mine?.start(); });
     };
   }
 
@@ -132,7 +135,7 @@ export function bench(root, { builds, files, words = english, engine = null, rig
     light(spec.build ?? 'yours');
     const mine = turn, pictures = spec.build ? files(spec.build) : { photo: spec.photo && 'board/photo' };
     let on;
-    if (pictures.photo && spec.knob) {
+    if (pictures.photo && (spec.knob || spec.touch)) {
       const frame = el('div', { className: 'bench-stage' });
       const { look, choice } = views(frame, spec, pictures, (...x) => onStage(frame, ...x));
       place.replaceChildren(frame, ...choice);

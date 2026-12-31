@@ -283,6 +283,29 @@ def rotary():
     shoot("rotary-board", (12, -170, 172), (1, 2, 5), 80)
 
 
+def advance():
+    """Standing the display up in front of its own back, as the T-Embed and the CrowPanel Rotary."""
+    m, o = table()
+    w, h = 84, 57
+    put("advance", o, corner(w, h, 3, 0, 9, 33), m)
+    print_on("ESP32-S3-WROOM-1", 1.15, 9 - w / 2 + 17, 33 + h / 2 - 21, 3 + T + 3.12, o, m)
+    buzzer = lay(9 - w / 2 + 40.4, 33 + h / 2 - 43.6, 3 + T)
+    box((8.5, 8.5, 3), (0, 0, 1.5), m["epoxy"], o, 0.3, buzzer)
+    turned([(0.7, 3.01), (0.01, 3.01)], m["ink"], o, 24, buzzer)
+    front = lay(-6, -32, 10, 0)
+    put("advance", o, front @ Matrix.Rotation(math.pi, 4, "X") @ Matrix.Translation((-w / 2, h / 2, -T)), m)
+    at = front @ Matrix.Translation((0, 0, T))
+    box((69.4, 50, 3.4), (0, 0, 1.75), m["black"], o, 0.5, at)
+    box((68.6, 49.2, 0.4), (0, 0, 3.5), material("glass", "#050506", 0.08, edge=0.1), o, 0.12, at)
+    picture(57.6, 43.2, lit("face", "advance.png", 1.15), at @ Matrix.Translation((0, 0, 3.75)) @ r.FLAT, o)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            turned([(1.5, -14.6), (1.5, -T)], m["steel"], o, 24, at @ Matrix.Translation((x * (w / 2 - 3.4), y * (h / 2 - 3.4), 4.6)))
+            turned([(2.6, -0.1), (2.6, 0.9), (2.2, 1.4), (0.01, 1.5)], m["steel"], o, 40, at @ Matrix.Translation((x * (w / 2 - 3.4), y * (h / 2 - 3.4), 0)))
+    o.matrix_world = Matrix.Rotation(math.radians(-14), 4, "Z")
+    shoot("advance-board", (30, -270, 278), (3, -1, 5), 74, 1.3)
+
+
 def toroid(place, o, m, k):
     """A core wound with enamelled wire, standing."""
     core = material(f"core{k % 2}", ("#b8322a", "#c9b13a")[k % 2], 0.5, edge=0)
@@ -447,7 +470,7 @@ def dial_parts():
     shoot("dial-parts", (-34, -408, 1000), (-34, 4, 0), 67, 2.0)
 
 
-SCENES = dict(esp32s3=s3, esp32c3=c3, esp32c6=c6, esp32=esp32, zbitx=zbitx, embed=embed, rotary=rotary, dial=dial, knob=knob, **{"knob-parts": knob_parts, "dial-parts": dial_parts})
+SCENES = dict(esp32s3=s3, esp32c3=c3, esp32c6=c6, esp32=esp32, zbitx=zbitx, embed=embed, rotary=rotary, advance=advance, dial=dial, knob=knob, **{"knob-parts": knob_parts, "dial-parts": dial_parts})
 SCENES["knob-pcb"] = lambda: lying("knob", (50, 40), 30, 320)
 SCENES["dial-pcb"] = lambda: lying("dial", (37, 58), 26, 262)
 if __name__ == "__main__":

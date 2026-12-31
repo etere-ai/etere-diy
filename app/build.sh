@@ -19,7 +19,7 @@ case $arch in
 esac
 version=$(<firmware/VERSION) build=$(<app/BUILD)
 [[ -f simulator/server/$entry ]] || { echo "simulator/server/$entry is not there"; exit 1 }
-boards=(knob dial embed rotary)
+boards=(knob dial embed rotary pager advance)
 for board in $boards; do
     [[ -f dist/etere-$board-$version.bin ]] || { echo "dist/etere-$board-$version.bin is not there: run scripts/build.sh"; exit 1 }
 done
@@ -44,9 +44,10 @@ tar xzf "$tar" -C "$contents/Helpers" --strip-components 2 "node-v$node-darwin-$
 tree="$resources/etere"
 rsync -a --exclude test.mjs --exclude .DS_Store simulator "$tree/"
 rsync -a --exclude test.mjs --include '*.mjs' --exclude '*' mac/ "$tree/mac/"
-for board in $boards zbitx; do
+for board in $boards embed4732 zbitx; do
     mkdir -p "$tree/hardware/$board"
-    cp "hardware/$board/"{photo,board}.jpg "$tree/hardware/$board/"
+    cp "hardware/$board/"*.jpg "$tree/hardware/$board/"
+    rm -f "$tree/hardware/$board/parts.jpg"
 done
 mkdir -p "$tree/hardware/boards"
 cp hardware/boards/*.jpg "$tree/hardware/boards/"
@@ -59,6 +60,10 @@ cp LICENSE "$licenses/Etere Hardware Simulator (MIT).txt"
 cp hardware/LICENSE "$licenses/Etere hardware pictures (CERN-OHL-P-2.0).txt"
 cp simulator/engine/LICENSE "$licenses/esp32sim (MIT).txt"
 cp simulator/engine/LICENSE-esp-rom-elfs "$licenses/ESP32 mask ROMs (Apache-2.0).txt"
+cp simulator/firmware/README.md "$licenses/ATS-Mini, where its source is.txt"
+cp simulator/firmware/LICENSE-ats-mini "$licenses/ATS-Mini (MIT).txt"
+cp simulator/firmware/LICENSE-GPL-3 "$licenses/ATS-Mini, its Rotary library (GPL-3.0).txt"
+cp hardware/pager/case/LICENSE "$licenses/LilyGoLib, the case of the T-LoRa Pager (MIT).txt"
 cp simulator/fonts/OFL.txt "$licenses/Barlow Condensed (OFL-1.1).txt"
 tar xzf "$tar" -O "node-v$node-darwin-$kind/LICENSE" > "$licenses/Node.js and its libraries.txt"
 

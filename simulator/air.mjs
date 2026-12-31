@@ -1,4 +1,4 @@
-// What is on the air of the simulator: stations that are not there, for programs that listen. Every client of rtl.mjs hears the same.
+// What is on the air of the simulator: stations that are not there, for programs that listen. Every client of rtl.mjs and airspy.mjs hears the same.
 // Callsigns are the ones the FT8 authors use in their examples, nobody's.
 
 const RATE = 48000; // of a station's own baseband

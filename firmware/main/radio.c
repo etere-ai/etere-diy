@@ -73,6 +73,13 @@ int32_t radio_step_hz(const radio_t *r) { return steps[r->step]; }
 
 void radio_next_step(radio_t *r) { r->step = (uint8_t)((r->step + 1) % STEPS); }
 
+void radio_set_step(radio_t *r, int32_t hz)
+{
+    uint8_t i = STEPS - 1;
+    while (i > 0 && steps[i] > hz) --i;
+    r->step = i;
+}
+
 int32_t radio_turn(radio_t *r, int clicks, int64_t now_us)
 {
     if (!clicks || !radio_tunes(r)) return 0;

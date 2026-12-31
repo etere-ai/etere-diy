@@ -33,6 +33,35 @@
 #define PIN_LCD_LIGHT 46
 #define PIN_TXD 43 // the serial line on the programming socket
 #define PIN_RXD 44
+#elif CONFIG_ETERE_PAGER
+// LILYGO T-LoRa Pager: the wheel at the side is the knob. Pins from their pins_arduino.h (LilyGoLib, MIT).
+#define MODEL "pager"
+#define PIN_ENC_A 41 // so that the way their library calls up tunes up
+#define PIN_ENC_B 40
+#define PIN_ENC_PUSH 7
+#define PIN_KEYS { }
+#define PIN_LCD_SCK 35
+#define PIN_LCD_MOSI 34
+#define PIN_LCD_CS 38
+#define PIN_LCD_DC 37
+#define PIN_LCD_RESET -1 // not wired: the driver resets it with a command
+#define PIN_LCD_LIGHT 42
+// On the display's bus too: the NFC reader, the LoRa radio and the card, not chosen while these are high.
+#define PIN_OTHERS { 39, 36, 21 }
+#elif CONFIG_ETERE_ADVANCE
+// Elecrow CrowPanel Advance 2.8": no knob, a finger on the glass. Pins from their schematic, V1.2.
+#define MODEL "advance"
+#define PIN_LCD_SCK 42
+#define PIN_LCD_MOSI 39
+#define PIN_LCD_CS 40
+#define PIN_LCD_DC 41
+#define PIN_LCD_RESET -1 // held by a resistor and a capacitor
+#define PIN_LCD_LIGHT 38
+#define PIN_TOUCH_SDA 15
+#define PIN_TOUCH_SCL 16
+#define PIN_TOUCH_RESET 48
+#define PIN_TXD 43 // the CH340's, on the UART0 socket
+#define PIN_RXD 44
 #elif CONFIG_ETERE_DIAL
 #define MODEL "dial"
 #define PIN_ENC_A 4

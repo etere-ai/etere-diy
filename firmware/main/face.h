@@ -9,6 +9,9 @@
 #if CONFIG_ETERE_ROTARY
 #define FACE_WIDTH 240
 #define FACE_HEIGHT 240
+#elif CONFIG_ETERE_PAGER
+#define FACE_WIDTH 480
+#define FACE_HEIGHT 222
 #elif CONFIG_ETERE_EMBED
 #define FACE_WIDTH 320
 #define FACE_HEIGHT 170
@@ -18,3 +21,7 @@
 #endif
 
 void face_draw(uint16_t *pixels, const radio_t *r);
+
+// Where a finger is on the picture: an entry of menu.h, or MENU_CLOSED; and the hertz of the figure there, 0 where there is none.
+uint8_t face_key(int x, int y);
+int32_t face_figure(int x, int y);
