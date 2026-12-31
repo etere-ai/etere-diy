@@ -23,6 +23,7 @@ are already on. **Simulated, not tried on a real one yet.**
 - Pins 0 and 1 belong to the USB line, so nothing is wired to them. The LED of the board is on 13.
 - The display must be a module that takes 5 V, as most with four pins do: read the page of the shop. If it says 3.3 V only, it needs a level shifter.
 - Arduino is a trademark of Arduino SA. This project is not theirs.
+- With Etere.AI on a Mac, `node mac/etere-diy.mjs` finds an Uno R3 by itself. A copy with a CH340 for its USB has to be named: `--port /dev/cu.usbserial-...`. The sketch has to speak [the protocol](../../docs/protocol.md).
 
 The wiring comes from [circuit.json](circuit.json): `python3 hardware/draw.py` checks it and draws it again. The board in the pictures has the size, the
 parts and the pins of the real one; the copper between them is drawn by us, it is not a file to have a board made from.

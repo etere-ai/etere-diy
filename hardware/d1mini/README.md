@@ -22,6 +22,7 @@ are already on. **Simulated, not tried on a real one yet.**
 - The ESP8266 works at 3.3 V: display and encoder take their power from **3V3**, never from 5V.
 - D3, D4 and D8 decide how the chip starts, so nothing is wired to them. The blue LED of the board is on D4, lit when low.
 - Some displays have GND and VCC the other way round: go by what is printed on yours.
+- With Etere.AI on a Mac, the port has to be named, because behind an adapter like this one there can be a transceiver: `node mac/etere-diy.mjs --port /dev/cu.usbserial-...`. The sketch has to speak [the protocol](../../docs/protocol.md).
 
 The wiring comes from [circuit.json](circuit.json): `python3 hardware/draw.py` checks it and draws it again. The board in the pictures has the size, the
 parts and the pins of the real one; the copper between them is drawn by us, it is not a file to have a board made from.
