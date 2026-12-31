@@ -237,7 +237,14 @@ def take(name):
             for inside in getattr(one, "packed_files", ()):
                 inside.filepath = one.filepath
     bpy.context.scene.render.filepath = f"//{name}.png"
-    bpy.ops.wm.save_as_mainfile(filepath=str(Path(OUT).resolve() / f"etere-{name}.blend"), compress=True, copy=True)
+    file = Path(OUT).resolve() / f"etere-{name}.blend"
+    bpy.ops.wm.save_as_mainfile(filepath=str(file), compress=False, copy=True)
+    # The windows of Blender remember the folder of whoever saves.
+    home = str(Path.home()).encode()
+    file.write_bytes(file.read_bytes().replace(home, bytes(len(home))))
+    bpy.ops.wm.open_mainfile(filepath=str(file), load_ui=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(file), compress=True)
+    Path(f"{file}1").unlink(missing_ok=True)
 
 
 def colours():
