@@ -33,7 +33,10 @@ app="app/build.noindex/$arch/Etere Hardware Simulator.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/"{MacOS,Helpers,Resources/licenses,Resources/etere/{firmware,dist}}
 contents="$app/Contents" resources="$app/Contents/Resources"
-xcrun swiftc -swift-version 5 -Osize -j 2 -target "$arch-apple-macos$macos" -o "$contents/MacOS/EtereHardwareSimulator" app/Sources/*.swift
+# Compiled again only when it has changed: most builds are the simulator and the firmware.
+shell="app/build.noindex/shell-$arch"
+if [[ ! -f $shell || -n $(find app/Sources -newer "$shell") ]]; then xcrun swiftc -swift-version 5 -Osize -j 2 -target "$arch-apple-macos$macos" -o "$shell" app/Sources/*.swift; fi
+cp "$shell" "$contents/MacOS/EtereHardwareSimulator"
 sed -e "s/@VERSION@/$version/" -e "s/@BUILD@/$build/" -e "s/@MACOS@/$macos/" app/Info.plist > "$contents/Info.plist"
 sed "s/@ENTRY@/$entry/" app/etere-simulator > "$resources/etere-simulator"
 chmod +x "$resources/etere-simulator"
