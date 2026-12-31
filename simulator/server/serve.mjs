@@ -105,12 +105,13 @@ export function serve(table, port = 8460) {
         else if (url.pathname === '/board/stop') board.stop();
         else if (url.pathname === '/studio') { await toStudio(); return reply(studio()); }
         else if (url.pathname === '/board/do') {
-          const { turn, press, ms, pin, high, say, port: line, trace, pins, touch, drag } = JSON.parse(body);
+          const { turn, press, ms, pin, high, volts, say, port: line, trace, pins, touch, drag } = JSON.parse(body);
           if (turn) await board.turn(turn);
           else if (press !== undefined) await board.press(press, ms);
           else if (touch) board.touch(...touch);
           else if (drag) await board.drag(drag, ms);
           else if (trace) board.trace(trace, pins);
+          else if (volts !== undefined) board.volts(pin, volts);
           else if (pin !== undefined) board.pin(pin, high);
           else if (say !== undefined) board.say(say, line);
         } else if (url.pathname === '/state') {

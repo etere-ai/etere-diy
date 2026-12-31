@@ -10,6 +10,7 @@ import { createInterface } from 'node:readline';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { STATIONS } from '../air.mjs';
+import { look } from '../chip.mjs';
 import { BUILDS } from './board.mjs';
 import { client } from './client.mjs';
 import { flash, project } from './project.mjs';
@@ -125,7 +126,8 @@ for (const [at, type, hz, station] of [[3, 2, 9550000, 9600000], [4, 1, 100_000_
 const page = await serve(table, 0), here = page.url.slice(0, -1), port = Number(new URL(page.url).port);
 
 // Every device with its case and without, and the board of each chip.
-for (const [key, build] of Object.entries(BUILDS)) {
+const pictured = Object.fromEntries(Object.entries(BUILDS).filter(([, b]) => b.knob || b.screen));
+for (const [key, build] of Object.entries(pictured)) {
   assert.ok(build.knob || build.touch, key);
   for (const [x, y] of [build.screen, build.knob].filter(Boolean).flat()) assert.ok(x >= 0 && x <= 1200 && y >= 0 && y <= 800, `${key}: ${x}, ${y}`);
   if (!build.board) continue;
@@ -134,7 +136,7 @@ for (const [key, build] of Object.entries(BUILDS)) {
   assert.deepEqual(keys.map((k) => [k.name, k.pin]), build.keys.map((k) => [k.name, k.pin]), key);
   for (const [x, y] of [screen, ...keys.map((k) => k.at)].filter(Boolean).flat()) assert.ok(x >= 0 && x <= 1200 && y >= 0 && y <= 800, `${key}: ${x}, ${y}`);
 }
-for (const name of [...Object.keys(BUILDS).flatMap((key) => (BUILDS[key].board ? [key, `${key}-board`] : [key])), 'esp32-board', 'esp32s3-board', 'esp32c3-board', 'esp32c6-board']) {
+for (const name of [...Object.keys(pictured).flatMap((key) => (pictured[key].board ? [key, `${key}-board`] : [key])), 'esp32-board', 'esp32s3-board', 'esp32c3-board', 'esp32c6-board']) {
   const answer = await fetch(`${here}/${name}.jpg`);
   assert.equal(answer.status, 200, name);
   assert.equal(Buffer.from(await answer.arrayBuffer()).readUInt16BE(0), 0xffd8, name);
@@ -156,6 +158,66 @@ page.board.on('news', (x) => news.push(x));
 const wait = async (wanted, what) => { for (let i = 0; i < 1500; i++) { const x = news.find(wanted); if (x) { news.length = 0; return x; } await sleep(10); } assert.fail(`never came: ${what ?? wanted}, but ${JSON.stringify(news.filter((x) => !x.speed).slice(-20))}`); };
 const line = (start) => wait((x) => x.line?.startsWith(start), start);
 const firmware = (key) => project(path.join(ROOT, `dist/etere-${key}-${VERSION}.bin`)).image;
+
+// The chips of others, with a sketch of Arduino: the knob, which it hears by interrupts, the serial port, the LED and the display.
+for (const [key, chip, refused] of [['d1mini', 'esp8266', '12:11:10:9:ili9341'], ['uno', 'atmega328p', '1:0x3c:ssd1306']]) {
+  const { spec } = project(key), image = flash(path.join(ROOT, 'simulator', BUILDS[key].firmware)), [{ pin: led }] = spec.leds;
+  assert.equal(look(image).name, chip);
+  await assert.rejects(bench.run({ spec: { name: 'x', devices: [refused] }, image }), /refused/);
+  await bench.run({ spec });
+  await line('ready: turn the knob');
+  await bench.act({ trace: 'start', pins: `${led},${spec.encoder[0]}` });
+  await bench.act({ turn: 5 });
+  await line('7105000 Hz');
+  await bench.act({ press: 'knob' });
+  await line('step 10 kHz');
+  await bench.act({ turn: -8 });
+  await line('7025000 Hz');
+  await bench.act({ say: '14074000' });
+  await line('14074000 Hz');
+  await sleep(600);
+  const png = await bench.screen(), { dots } = page.board.frame;
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [128, 64]);
+  // Upright, the frequency is above and the lower right corner is empty.
+  const lit = (x0, y0) => { let n = 0; for (let y = y0; y < y0 + 16; y++) for (let x = x0; x < x0 + 40; x++) n += dots[y * 128 + x] === 0xffff; return n; };
+  assert.ok(lit(0, 20) > 100 && lit(88, 48) === 0, `${key}: ${lit(0, 20)} and ${lit(88, 48)} dots`);
+  const edges = (await bench.waves()).split('#').slice(2).flatMap((x) => { const [ns, ...all] = x.trim().split('\n'); return all.map((e) => [Number(ns), Number(e.slice(2))]); });
+  assert.equal(edges.filter(([, pin]) => pin === spec.encoder[0]).length, 2 * (5 + 8), key);
+  const [one, two] = edges.filter(([, pin]) => pin === led);
+  assert.ok(Math.abs(two[0] - one[0] - 500e6) < 40e6, `${key}: its LED moves every ${(two[0] - one[0]) / 1e6} ms`);
+  await bench.stop();
+}
+
+// And what else a sketch asks of them: server/probes says it one thing a line.
+for (const [key, file, devices, button, pwm, hz, duty, restart] of [
+  ['d1mini', 'probe-d1mini.bin', ['14:13:15:0:ili9341'], 5, 4, 1000, 0.25, /^reset Deep-Sleep Wake$/],
+  ['uno', 'probe-uno.hex', ['13:11:10:9:ili9341'], 2, 6, 976.56, 65 / 256, /^restarted, eeprom 77$/],
+]) {
+  const analogue = key === 'uno' ? [14, 5] : [17, 3.3];
+  await bench.run({ spec: { name: key, devices, turned: 0, keys: [] }, image: flash(path.join(ROOT, 'simulator/server/probes', file)) });
+  await line('go?');
+  for (let i = 0; i < 3; i++) { await bench.act({ press: button, ms: 5 }); await sleep(20); }
+  await bench.act({ pin: analogue[0], volts: analogue[1] / 2 });
+  await assert.rejects(bench.act({ pin: 1, volts: 1 }), /analogue pins/);
+  await bench.act({ trace: 'start', pins: `${pwm}` });
+  await sleep(100);
+  await bench.act({ trace: 'stop' });
+  const turns = (await bench.waves()).split('#').slice(2).map((x) => x.trim().split('\n')).map(([ns, e]) => [Number(ns), e[0]]), ups = turns.filter(([, to]) => to === '1');
+  const period = (ups.at(-1)[0] - ups[0][0]) / (ups.length - 1), high = turns.slice(turns.indexOf(ups[0])).reduce((sum, [ns, to], i, all) => sum + (to === '1' && all[i + 1] ? all[i + 1][0] - ns : 0), 0) / ups.length;
+  assert.ok(Math.abs(period * hz / 1e9 - 1) < 0.02 && Math.abs(high / period - duty) < 0.02, `${key}: PWM of ${1e9 / period} Hz, high for ${high / period}`);
+  const colours = Object.groupBy(page.board.frame.dots, (dot) => dot);
+  assert.deepEqual([colours[0xf800]?.length, colours[0x07e0]?.length, colours[0x000f]?.length], [3600, 3600, 240 * 320 - 7200], key);
+  await bench.act({ say: 'go' });
+  await wait((x) => restart.test(x.line ?? ''), String(restart));
+  const said = (what) => Number((page.board.lines.find((l) => l.line.startsWith(what))?.line ?? '').slice(what.length).match(/\d+/)?.[0]), near = (n, wanted, by) => assert.ok(Math.abs(n - wanted) <= by, `${key}: ${n}, not ${wanted}`);
+  near(said('a0 '), 512, 1);
+  assert.equal(said('falls '), 3, key);
+  if (key === 'd1mini') near(said('ticks '), 50, 1);
+  near(said('576 bytes in '), key === 'uno' ? 48960 : 50000, 200);      // ten bits each, at 115200: the Uno's clock makes it 117647
+  near(said('1000 us are '), 1000, 20);
+  if (key === 'd1mini') assert.ok(page.board.lines.some((l) => l.line === 'littlefs a file'));
+  await bench.stop();
+}
 
 // The rest needs the firmware: scripts/build.sh makes it, and the tests of the radios alone go without.
 if (existsSync(path.join(ROOT, `dist/etere-dial-${VERSION}.bin`))) {

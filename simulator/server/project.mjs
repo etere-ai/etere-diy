@@ -1,7 +1,7 @@
 // What to put in a board: one of our builds, a firmware as Arduino, ESP-IDF or PlatformIO leave it, or a board described in a file.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { look } from '../chip.mjs';
+import { is8266, look } from '../chip.mjs';
 import { BUILDS } from './board.mjs';
 
 const whole = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
@@ -29,8 +29,15 @@ export function flash(place) {
   if (files.includes('flasher_args.json')) return join(Object.entries(JSON.parse(readFileSync(at('flasher_args.json'), 'utf8')).flash_files).map(([a, f]) => [a, at(f)])); // ESP-IDF
   const merged = files.find((f) => f.endsWith('.merged.bin'));
   if (merged) return whole(readFileSync(at(merged))); // Arduino
+  const hex = files.find((f) => f === 'firmware.hex' || f.endsWith('.ino.hex'));
+  if (hex) return whole(readFileSync(at(hex))); // an Uno
   const [boot, parts] = ['bootloader.bin', 'partitions.bin'].map((end) => files.find((f) => f.endsWith(end)));
   const app = files.find((f) => f === 'firmware.bin') ?? files.find((f) => f.endsWith('.ino.bin'));
+  if (app && !boot) {
+    // An ESP8266 has it all in one file, whichever tool built it.
+    const image = whole(readFileSync(at(app)));
+    if (is8266(image)) return image;
+  }
   if (!boot || !parts || !app) throw new Error(`no firmware in ${place}: give the merged .bin, or the folder with bootloader.bin, partitions.bin and firmware.bin`);
   // The second stage of an ESP32 is at 0x1000, of the later chips at 0: its header names the chip.
   return join([[readFileSync(at(boot)).readUInt16LE(12) === 0 ? 0x1000 : 0, at(boot)], [0x8000, at(parts)], [0x10000, at(app)]]);

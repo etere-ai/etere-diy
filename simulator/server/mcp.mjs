@@ -6,7 +6,7 @@ import { BUILDS } from './board.mjs';
 import { project } from './project.mjs';
 
 const VERSION = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
-const INSTRUCTIONS = `A bench for ESP32 firmware and for radio programs. Nothing here is real and nothing transmits.
+const INSTRUCTIONS = `A bench for ESP32, ESP8266 and Arduino Uno firmware and for radio programs. Nothing here is real and nothing transmits.
 Work on a firmware in a loop: build it, run_board, read_serial, look at the display, turn_knob, press_key or touch_display, look again.
 The person sees the same board on the page of the simulator while you work on it. There is one board at a time.
 The simulated transceiver answers on Hamlib's rigctld port and the others that state lists; three receivers (rtl_tcp, and an Airspy HF+ Discovery and an Airspy Mini behind SPY Servers) hear the stations.`;
@@ -18,8 +18,8 @@ const say = (x) => ({ content: [{ type: 'text', text: typeof x === 'string' ? x 
 const tools = (at) => ({
   state: ['What is on the bench: the board, its speed, the simulated radio and the ports programs reach it on.', shape(),
     async () => { const { lines, ...state } = await at.state(); return say(state); }],
-  run_board: [`Starts a board, in place of the one there. "what" is one of ours (${Object.keys(BUILDS).join(', ')}), or the absolute path of a merged .bin, of the folder where Arduino, ESP-IDF or PlatformIO built, or of a .json that describes a board. ESP32, S3, C3 and C6; parts only on the S3.`,
-    shape({ what: text, parts: { ...list, description: 'Parts wired to it: SCLK:MOSI:CS:DC:ili9341 (st7789, gc9a01, st7735, ssd1351...), BUS:ADDRESS:MODEL for I2C, as 0:0x76:bme280' },
+  run_board: [`Starts a board, in place of the one there. "what" is one of ours (${Object.keys(BUILDS).join(', ')}), or the absolute path of a merged .bin, of the folder where Arduino, ESP-IDF or PlatformIO built, or of a .json that describes a board. ESP32, S3, C3, C6, ESP8266 and Arduino Uno (.hex); parts only on the S3, and one display on the ESP8266 and the Uno.`,
+    shape({ what: text, parts: { ...list, description: 'Parts wired to it: SCLK:MOSI:CS:DC:ili9341 (st7789, gc9a01, st7735, ssd1351...), BUS:ADDRESS:MODEL for I2C, as 0:0x76:bme280. On the ESP8266 14:13:CS:DC:ili9341 or SDA:SCL:ADDRESS:ssd1306, as 4:5:0x3c:ssd1306; on the Uno 13:11:CS:DC:ili9341 or 0:ADDRESS:ssd1306' },
       psram: { type: 'boolean' }, to: { ...text, description: 'Where its USB cable ends, for a board that speaks the Etere protocol: "etere" for the Etere.AI open on this Mac, or host:port of a rigctld' } }, 'what'),
     async ({ what, parts, psram, to }) => { const { name, chip, keys, encoder, touch } = await at.run(project(what, { parts, psram, to })); return say({ running: name, chip, knob: Boolean(encoder), touch: Boolean(touch), keys: (keys ?? []).map((k) => k.name) }); }],
   stop_board: ['Takes the board off the bench.', shape(), async () => { await at.stop(); return say('Stopped.'); }],
@@ -31,6 +31,7 @@ const tools = (at) => ({
   touch_display: ['Taps the display of a board that feels it, in the dots of the picture that look gives. With to_x and to_y the finger goes there before it lets go.', shape({ x: whole, y: whole, to_x: whole, to_y: whole, ms: whole }, 'x', 'y'),
     async ({ x, y, to_x = x, to_y = y, ms }) => { await at.act({ drag: [x, y, to_x, to_y], ms }); return say('Touched.'); }],
   set_pin: ['Holds an input pin high or low.', shape({ pin: whole, high: { type: 'boolean' } }, 'pin', 'high'), async (x) => { await at.act(x); return say('Set.'); }],
+  set_volts: ['Puts a voltage on an analogue pin: 17 is A0 of an ESP8266 (0 to 3.3 V), 14 to 19 are A0 to A5 of an Arduino Uno (0 to 5 V). Not on an ESP32.', shape({ pin: whole, volts: { type: 'number' } }, 'pin', 'volts'), async (x) => { await at.act(x); return say('Set.'); }],
   send_serial: ['Sends a line to the board.', shape({ line: text, port: { type: 'string', enum: ['usb', 'uart'] } }, 'line'), async ({ line, port }) => { await at.act({ say: line, port }); return say('Sent.'); }],
   read_serial: ['The last lines the board wrote. With "wait_for" it waits up to "seconds" (10) for a line that contains it.', shape({ wait_for: text, seconds: whole }),
     async ({ wait_for: wanted, seconds = 10 }) => {

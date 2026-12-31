@@ -22,7 +22,7 @@ export default {
   file: 'Firmware, one .bin file with everything in it, for address 0',
   fileHelp: 'Arduino: Sketch, Export Compiled Binary, the file that ends in .merged.bin. PlatformIO and ESP-IDF: esptool merge_bin. The file stays in this browser: nothing is uploaded.',
   psram: 'PSRAM',
-  display: 'Display, on the ESP32-S3',
+  display: 'Display on SPI, on the ESP32-S3, the ESP8266 and the Uno',
   none: 'None',
   turned: 'Turned',
   parts: 'I2C sensors and other parts, one a line',
@@ -44,10 +44,10 @@ export default {
     },
   },
   errors: {
-    image: 'This is not a firmware image for an ESP32.',
+    image: 'This is not a firmware image for an ESP32, an ESP8266 or an Arduino Uno.',
     app: 'This file has the application alone. The simulator needs the merged one, with the bootloader and the partitions.',
-    chip: 'This firmware is for a chip that is not here: ESP32, ESP32-S3, ESP32-C3 and ESP32-C6 are.',
-    parts: 'Displays and sensors can be wired to the ESP32-S3 only.',
+    chip: 'This firmware is for a chip that is not here: ESP32, ESP32-S3, ESP32-C3, ESP32-C6, ESP8266 and Arduino Uno are.',
+    parts: 'Displays and sensors can be wired to the ESP32-S3, and a display to the ESP8266 and the Uno.',
     other: 'It did not start: {why}',
   },
 };

@@ -17,6 +17,9 @@ must not reach a program on your computer.
 | File | What it does |
 |---|---|
 | `engine/` | [esp32sim](https://github.com/mikroverk/esp32sim) as WebAssembly, in a worker: the processor, the pins, the buses, the USB port |
+| `engine/bench.js` | The worker of the chips that esp32sim has not, with the messages of the other |
+| `engine/esp8266.js`, `engine/esp8266/` | The ESP8266, and its source in C |
+| `engine/uno.js`, `engine/avr8js/` | The Arduino Uno |
 | `chip.mjs` | Starts a flash image on it and carries frames, serial lines, pin levels and the traces of the logic analyser |
 | `device.mjs`, `plane.mjs` | Lay the live display on the picture, turn the knob in its plane, press the keys |
 | `radio.mjs` | Pretends to be Etere.AI at the other end of the cable ([protocol](../docs/protocol.md)), on the site |
@@ -25,7 +28,7 @@ must not reach a program on your computer.
 | `air.mjs` | The stations: each makes its own signal, as I and Q |
 | `zbitx.mjs` | A radio that speaks the network protocol of the HF Signals zBitx |
 | `server/` | `cli.mjs` the command, `serve.mjs` the page and the ports, `board.mjs` the shared board, `project.mjs` finds a firmware in a build folder, `mcp.mjs` the tools of an AI, `rig.mjs`, `rtl.mjs` and `airspy.mjs` the radios, `midi.mjs` the MIDI controller, `test.mjs` tries all of it |
-| `firmware/` | [ATS-Mini](firmware/README.md), the firmware of others that a board on the bench comes with |
+| `firmware/` | [What some boards on the bench come with](firmware/README.md): ATS-Mini, and the sketches of the D1 mini and the Uno |
 | `builds.json` | Each build: its wires, and where display, knob and keys are in its picture |
 
 In a page of yours:
@@ -41,7 +44,8 @@ bench(element, { builds, files: (key) => ({ photo: `${key}.jpg`, image: `${key}.
    each key. `hardware/render.py` writes them beside each render.
 2. An entry in `builds.json`: `devices` are the parts wired to the ESP32-S3, as esp32sim's
    [`--device`](https://github.com/mikroverk/esp32sim/blob/main/docs/boards.md) takes them, `encoder`, `push` and `keys` are pins, `turned` puts
-   the display upright, `touch` makes it feel the finger, `wheel` is a knob seen from the side, `firmware` a file of others in place of ours.
+   the display upright, `touch` makes it feel the finger, `wheel` is a knob seen from the side, `firmware` a file of others in place of ours, `leds` the pins with a light on them (`low`: it
+   shines when the pin is low). Without a picture yet, leave `screen` and `knob` out: the board runs from the command line and has no tab.
 3. Its firmware as one file for address 0.
 
 ## The engine
@@ -54,7 +58,32 @@ a release of esp32sim we take that one. To build it: `tools/wasm-build.sh` there
 
 The boot ROMs are from Espressif's [esp-rom-elfs](https://github.com/espressif/esp-rom-elfs), [Apache 2.0](engine/LICENSE-esp-rom-elfs).
 
+### The ESP8266
+
+`engine/esp8266.wasm` is the interpreter of [digitake/esp8266-emulator](https://github.com/digitake/esp8266-emulator), commit c4c840d, under
+the [MIT licence](engine/esp8266/LICENSE). It holds no ROM of Espressif: what a firmware calls there is written again in C. Its first commit here
+is the original; ours are, in the files of theirs:
+
+- SPI on the chip's own pins, and pins that let go of the line, for displays;
+- the analogue pin, a serial port that takes the time of its bytes, and deep sleep, from which the chip wakes as if D0 were wired to RST;
+- the errors a real chip gives and theirs forgave: an address out of step, a byte read straight from the flash (`PROGMEM` without `pgm_read_byte`);
+- some more calls of the ROM (interrupts held off, as MicroPython does, and strings);
+- a way out of the interpreter every millisecond, for a worker.
+
+New are `bench.c`, the door for the worker, `parts.c`, the SSD1306 and the ILI9341, and `setjmp.c`. To build it: `engine/esp8266/build.sh`,
+with Zig 0.15.2.
+
+An instruction is a cycle there. What waits, the timers, SPI and the serial port keep the right time; a loop that only computes ends sooner than on the chip.
+
+### The Arduino Uno
+
+`engine/avr8js/` is [avr8js](https://github.com/wokwi/avr8js) 0.21.2 as npm has it, under the [MIT licence](engine/avr8js/LICENSE), without the parts for
+other chips; the changes are the `.js` in its imports, which browsers want, and a serial port that sends without a
+gap between the bytes, as the chip does. Its displays are those of `esp8266.wasm`. There is no bootloader: a
+sketch starts at once, and one that the watchdog restarts starts from its first line.
+
 ## What it does not do
 
 It runs the program, and not the electricity. Wi-Fi, Bluetooth and sound are not on this bench. Displays and sensors can be wired to the
-ESP32-S3 only. What works here has still to be tried on the board.
+ESP32-S3, and one display to the ESP8266 and the Uno. There is no Wi-Fi on the ESP8266: a sketch
+that waits for a network waits for ever. What works here has still to be tried on the board.

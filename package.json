@@ -12,6 +12,9 @@
   "files": [
     "simulator",
     "!simulator/server/test.mjs",
+    "!simulator/server/probes",
+    "!simulator/engine/esp8266/*.[chS]",
+    "!simulator/engine/esp8266/build.sh",
     "mac/*.mjs",
     "!mac/test.mjs",
     "firmware/VERSION",
@@ -34,6 +37,8 @@
     "simulator",
     "emulator",
     "esp32-s3",
+    "esp8266",
+    "arduino-uno",
     "arduino",
     "platformio",
     "esp-idf",
