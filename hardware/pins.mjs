@@ -2,13 +2,15 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const here = (path) => new URL(path, import.meta.url);
 const ready = JSON.parse(readFileSync(here('boards.json'))), out = {};
-for (const key of ['knob', 'dial']) {
+// The D1 mini prints names of its own: a program may ask for either.
+const mini = JSON.parse(readFileSync(here('common/modules.json')))['d1-mini'], gpio = Object.fromEntries([...mini.left, ...mini.right].map((p) => [p.id, p.gpio]));
+for (const key of ['knob', 'dial', 'd1mini', 'uno']) {
   const { title, parts, nets } = JSON.parse(readFileSync(here(`${key}/circuit.json`)));
   out[key] = { title, solder: true, bare: true, parts: Object.entries(parts).filter(([ref]) => ref !== 'U1').map(([ref, { label }]) => ({
     part: label, used: true,
     pins: nets.flatMap(({ colour, pins }) => pins.filter((p) => p.startsWith(`${ref}.`)).map((p) => {
       const to = pins.find((q) => q.startsWith('U1.'))?.split('.')[1];
-      return [p.split('.')[1], to ? to.replace('GPIO', '') : pins.find((q) => q !== p).replace('.', ' '), colour];
+      return [p.split('.')[1].replace('PLUS', '+'), to ? to.replace('GPIO', '') + (key === 'd1mini' && gpio[to] !== undefined ? `, GPIO ${gpio[to]}` : '') : pins.find((q) => q !== p).replace('.', ' '), colour];
     })),
   })) };
 }

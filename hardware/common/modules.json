@@ -72,5 +72,27 @@
     "view": "either way round",
     "sources": [],
     "right": [{"id": "1", "print": "1"}, {"id": "2", "print": "2"}]
+  },
+  "d1-mini": {
+    "view": "component side, the module at the top, USB at the bottom",
+    "sources": ["https://www.wemos.cc/en/latest/d1/d1_mini.html"],
+    "left": [{"id": "RST", "print": "RST"}, {"id": "A0", "print": "A0"}, {"id": "D0", "print": "D0", "gpio": 16}, {"id": "D5", "print": "D5", "gpio": 14}, {"id": "D6", "print": "D6", "gpio": 12}, {"id": "D7", "print": "D7", "gpio": 13}, {"id": "D8", "print": "D8", "gpio": 15}, {"id": "3V3", "print": "3V3"}],
+    "right": [{"id": "TX", "print": "TX", "gpio": 1}, {"id": "RX", "print": "RX", "gpio": 3}, {"id": "D1", "print": "D1", "gpio": 5}, {"id": "D2", "print": "D2", "gpio": 4}, {"id": "D3", "print": "D3", "gpio": 0}, {"id": "D4", "print": "D4", "gpio": 2}, {"id": "GND", "print": "G"}, {"id": "5V", "print": "5V"}]
+  },
+  "arduino-uno-r3": {
+    "view": "component side, turned so that the USB is at the top",
+    "sources": ["https://docs.arduino.cc/hardware/uno-rev3/", "KiCad, footprint Module:Arduino_UNO_R3"],
+    "left": [{"id": "NC", "print": "NC"}, {"id": "IOREF", "print": "IOREF"}, {"id": "RST", "print": "RESET"}, {"id": "3V3", "print": "3.3V"}, {"id": "5V", "print": "5V"}, {"id": "GND.1", "print": "GND"}, {"id": "GND.2", "print": "GND"}, {"id": "VIN", "print": "VIN"}, {"id": "A0", "print": "A0"}, {"id": "A1", "print": "A1"}, {"id": "A2", "print": "A2"}, {"id": "A3", "print": "A3"}, {"id": "A4", "print": "A4"}, {"id": "A5", "print": "A5"}],
+    "right": [{"id": "SCL", "print": "SCL"}, {"id": "SDA", "print": "SDA"}, {"id": "AREF", "print": "AREF"}, {"id": "GND.3", "print": "GND"}, {"id": "D13", "print": "13"}, {"id": "D12", "print": "12"}, {"id": "D11", "print": "~11"}, {"id": "D10", "print": "~10"}, {"id": "D9", "print": "~9"}, {"id": "D8", "print": "8"}, {"id": "D7", "print": "7"}, {"id": "D6", "print": "~6"}, {"id": "D5", "print": "~5"}, {"id": "D4", "print": "4"}, {"id": "D3", "print": "~3"}, {"id": "D2", "print": "2"}, {"id": "TX1", "print": "TX 1"}, {"id": "RX0", "print": "RX 0"}]
+  },
+  "oled-0.96-i2c": {
+    "view": "front, the four pins at the top. Some makers swap GND and VCC: read what is printed",
+    "sources": ["https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf"],
+    "right": [{"id": "GND", "print": "GND"}, {"id": "VCC", "print": "VCC"}, {"id": "SCL", "print": "SCL"}, {"id": "SDA", "print": "SDA"}]
+  },
+  "ky-040": {
+    "view": "front, the five pins at the bottom",
+    "sources": ["https://www.handsontec.com/dataspecs/module/Rotary%20Encoder.pdf"],
+    "right": [{"id": "CLK", "print": "CLK"}, {"id": "DT", "print": "DT"}, {"id": "SW", "print": "SW"}, {"id": "PLUS", "print": "+"}, {"id": "GND", "print": "GND"}]
   }
 }

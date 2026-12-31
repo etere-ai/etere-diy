@@ -15,13 +15,13 @@ sys.path.insert(0, str(HERE))
 import render as r  # noqa: E402
 import bare  # noqa: E402
 
-FINISHED = ("knob", "dial", "embed", "embed4732", "pager", "advance", "rotary")
-BARE = ("knob", "dial", "embed", "advance", "rotary")
+FINISHED = ("d1mini", "uno", "knob", "dial", "embed", "embed4732", "pager", "advance", "rotary")
+BARE = ("d1mini", "uno", "knob", "dial", "embed", "advance", "rotary")
 # One word of the shop for the name KiCad gives a shape; the first that fits.
-PARTS = [("WROOM", "esp32"), ("USB_C", "usb"), ("USB", "usb"), ("PTS810", "button"), ("SW_", "button"), ("JST", "socket"), ("PinHeader", "pins"), ("PinSocket", "pins"), ("SOT-223", "regulator"),
+PARTS = [("WROOM", "esp32"), ("ESP", "esp8266"), ("DIP-28", "avr"), ("DIP_28", "avr"), ("BarrelJack", "jack"), ("USB_C", "usb"), ("USB", "usb"), ("PTS810", "button"), ("SW_", "button"), ("JST", "socket"), ("PinHeader", "pins"), ("PinSocket", "pins"), ("SOT-223", "regulator"),
          ("SOT-23", "transistor"), ("QFN", "chip"), ("SOIC", "chip"), ("LQFP", "chip"), ("Crystal", "crystal"), ("LED", "light"), ("microSD", "card"), ("TF", "card"), ("Card", "card"),
          ("0402", "small"), ("0603", "small"), ("0805", "small"), ("1206", "small"), ("CP_", "small"), ("L_", "coil"), ("D_", "small")]
-WORDS = {"small_knob": "knob", "tuning_knob": "knob", "key": "key", "keycap": "key", "encoder": "encoder", "tft": "display", "wire": "wire", "cable": "cable", "toroid": "coil", "dupont": "wire"}
+WORDS = {"small_knob": "knob", "tuning_knob": "knob", "key": "key", "keycap": "key", "encoder": "encoder", "tft": "display", "wire": "wire", "cable": "cable", "toroid": "coil", "dupont": "wire", "jumper": "wire", "to_knob": "wire", "oled": "display", "breadboard": "breadboard", "encoder_module": "encoder", "usb_b": "usb", "uno_rest": "board", "d1mini_rest": "esp8266"}
 
 
 def named(module, function, word):
@@ -115,5 +115,5 @@ def export(key, scene, out):
 if __name__ == "__main__":
     wanted = r.WANTED or [*FINISHED, *(f"{k}-board" for k in BARE)]
     for key in wanted:
-        scene = getattr(bare, key.removesuffix("-board")) if key.endswith("-board") else r.SCENES[key]
+        scene = bare.SCENES[key] if key.startswith(("d1mini", "uno")) else getattr(bare, key.removesuffix("-board")) if key.endswith("-board") else r.SCENES[key]
         export(key, scene, r.OUT)

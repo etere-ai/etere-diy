@@ -31,10 +31,13 @@ export function room(place, board, { bare = false } = {}) {
     }));
     parts.replaceChildren(...about.parts.map(({ part, bus, used, pins }) => {
       const row = make('button', { type: 'button' }, make('b', { textContent: part }), make('small', { textContent: [bus, used ? null : 'free for your program'].filter(Boolean).join(', ') }),
-        make('span', {}, ...pins.map(([name, to, colour]) => { const pin = make('i', {}, make('em', { textContent: name }), /^\d+$/.test(to) ? `GPIO ${to}` : to); if (colour) pin.style.setProperty('--wire', colour); return pin; })));
+        make('span', {}, ...pins.map(([name, to, colour]) => { const pin = make('i', {}, make('em', { textContent: name }), /^\d+$/.test(to) ? `GPIO ${to}` : to); if (colour) pin.style.setProperty('--wire', colour); pin.dataset.pin = name === '+' ? 'VCC' : name; pin.dataset.to = to; return pin; })));
       row.dataset.part = part; row.setAttribute('aria-pressed', false);
-      row.onclick = async () => {
+      row.onclick = async (e) => {
         if (!wiring.hidden) await view('device');
+        // A pin of the list, where the model has its wire: that wire alone.
+        const pin = e.target.closest?.('[data-pin]');
+        if (pin && model.wires(pin.dataset.pin)) { mark((r) => r === row); say(`${pin.firstChild.textContent} goes to ${pin.dataset.to}`, 'Its wire is lit in amber.'); return; }
         if (about.bare && !of(part).some((w) => model.parts?.has(w))) await view(views.querySelector('[aria-pressed=true]')?.dataset.kind === 'board' ? 'device' : 'board');
         mark((r) => r === row); model.light(of(part)); say(part, of(part).some((w) => model.parts?.has(w)) ? 'Lit in amber.' : 'It is inside: the model does not show it.');
       };

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the netlists of the Knob and the Dial against docs/pins.md, and draws them as wiring.svg.
+"""Checks the netlists of the boards wired by hand, those of the Knob and the Dial against docs/pins.md too, and draws them as wiring.svg.
 
 The boards are drawn with their pins in the order printed on them, so the drawing is also the building plan.
 """
@@ -11,7 +11,9 @@ from xml.sax.saxutils import escape
 
 HERE = Path(__file__).resolve().parent
 MODULES = json.loads((HERE / "common/modules.json").read_text())
-FORBIDDEN = {"knob": {2, 8, 9}, "dial": {0, 3, 19, 20, *range(26, 39), 43, 44, 45, 46, 47, 48}}
+FORBIDDEN = {"knob": {2, 8, 9}, "dial": {0, 3, 19, 20, *range(26, 39), 43, 44, 45, 46, 47, 48},
+             # They decide how the ESP8266 starts; on the Uno, the two of the USB line.
+             "d1mini": {"D3", "D4", "D8"}, "uno": {"RX0", "TX1"}}
 STEP, PART_W, TOP = 24, 216, 96
 
 
@@ -39,6 +41,9 @@ def check(c):
         if name not in pins_of(c["parts"][ref]):
             wrong.append(f"{pin}: no such pin")
 
+    if "pins_section" not in c:
+        used = {p[3:] for p in seen if p.startswith("U1.")}
+        return wrong + [f"not to be used: {p}" for p in used & FORBIDDEN[c["build"]]]
     used = {int(p[7:]) for p in seen if p.startswith("U1.GPIO")}
     text = (HERE.parent / "docs/pins.md").read_text()
     section = re.search(rf"## {c['pins_section']}:.*?(?=\n## |\Z)", text, re.S)[0]
@@ -137,7 +142,7 @@ def draw(c):
 
 
 failed = False
-for build in ("knob", "dial"):
+for build in ("knob", "dial", "d1mini", "uno"):
     circuit = json.loads((HERE / build / "circuit.json").read_text())
     problems = check(circuit)
     if problems:

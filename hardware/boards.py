@@ -236,7 +236,54 @@ def advance():
                        word("CrowPanel", 735, 440, 1.3), word("Advance 2.8", 735, 470, 1), word("Wireless", 735, 520, 1), word("CHG", 958, 672, 0.7), word("PWR", 984, 676, 0.7)])
 
 
-BOARDS = dict(esp32s3=esp32_s3, esp32c3=esp32_c3, esp32c6=esp32_c6, esp32=esp32, tembed=tembed, rotary=rotary, zbitx=zbitx, advance=advance)
+def d1mini():
+    """The D1 mini: the module and the reset key on this side, the USB socket, its chip and the regulator behind."""
+    w, h = 25.6, 34.2
+    left, right = "RST A0 D0 D5 D6 D7 D8 3V3".split(), "TX RX D1 D2 D3 D4 G 5V".split()
+    pin = lambda i: 8.21 + 2.54 * i
+    row = PINS[0], PINS[1].format(8)
+    return dict(size=(w, h), round=1.6, nets="rows", parts=[
+        (("RF_Module", "ESP-12E"), (w / 2, 12.3), 0), (row, (1.37, pin(3.5)), 0, "back"), (row, (w - 1.37, pin(3.5)), 0, "back"),
+        (("Button_Switch_SMD", "SW_SPST_B3U-1000P"), (4.6, 31.4), 90),
+        (("Connector_USB", "USB_Micro-B_Molex_47346-0001"), (w / 2, h - 2.4), 0, "back"), (("Package_SO", "SOIC-16_3.9x9.9mm_P1.27mm"), (w / 2, 21.4), 90, "back"),
+        (SOT23_5, (7.4, 28.6), 0, "back"), (("Diode_SMD", "D_SOD-123"), (19.4, 28.6), 90, "back"),
+        *small("""C 0603 8.4 28.2 0\nR 0603 11.4 28.2 0\nR 0603 14.4 28.2 0\nC 0603 17.4 28.2 0\nR 0603 9.8 30.4 0\nR 0603 16 30.4 0\nD 0603 20.6 29.8 90"""),
+    ], words=[*[(s, 3.2, pin(i), 0.6, 0) for i, s in enumerate(left)], *[(s, w - 3.2, pin(i), 0.6, 0) for i, s in enumerate(right)], ("RESET", 8.4, 32.2, 0.8, 0), ("D1 mini", 19.4, 32.2, 1.1, 0)])
+
+
+def uno():
+    """The Uno R3. Its USB-B socket has no model in KiCad: bare.py draws it."""
+    w, h = 68.58, 53.34
+    row = lambda n: ("Connector_PinSocket_2.54mm", f"PinSocket_1x{n:02d}_P2.54mm_Vertical")
+    low, high = 50.8, 2.54
+    digital = "SCL SDA AREF GND 13 12 ~11 ~10 ~9 8".split(), "7 ~6 ~5 4 ~3 2 TX1 RX0".split()
+    power, analog = "NC IOREF RST 3V3 5V GND GND VIN".split(), "A0 A1 A2 A3 A4 A5".split()
+    at = lambda x: x + 27.94
+    d_x, e_x = [at(-9.14 + 2.54 * i) for i in range(10)], [at(17.78 + 2.54 * i) for i in range(8)]
+    p_x, a_x = [at(2.54 * i) for i in range(8)], [at(22.86 + 2.54 * i) for i in range(6)]
+    mid = lambda xs: (xs[0] + xs[-1]) / 2
+    return dict(size=(w, h), nets="near",
+                edge=[("line", (0, 0), (64.52, 0)), ("line", (64.52, 0), (66.04, 1.52)), ("line", (66.04, 1.52), (66.04, 12.95)), ("line", (66.04, 12.95), (w, 15.49)), ("line", (w, 15.49), (w, 48.26)),
+                      ("line", (w, 48.26), (66.04, 50.8)), ("line", (66.04, 50.8), (66.04, h)), ("line", (66.04, h), (0, h)), ("line", (0, h), (0, 0))],
+                parts=[
+        (row(10), (mid(d_x), high), 90), (row(8), (mid(e_x), high), 90), (row(8), (mid(p_x), low), 90), (row(6), (mid(a_x), low), 90),
+        (("Package_DIP", "DIP-28_W7.62mm_Socket"), (45.6, 38.4), 90), (("Package_DIP", "DIP-28_W7.62mm"), (45.6, 38.4), 90),
+        (qfn(32, 5, 0.5, 3.45), (19.6, 14.6), 0), (("Connector_BarrelJack", "BarrelJack_Horizontal"), (5.4, 45.2), 0),
+        (("Capacitor_SMD", "CP_Elec_6.3x5.8"), (17.4, 45.6), 90), (("Capacitor_SMD", "CP_Elec_6.3x5.8"), (24.6, 44.6), 90), (LDO, (17.2, 35.0), 0), (SOT23_5, (24.2, 35.2), 0),
+        (("Crystal", "Crystal_HC49-4H_Vertical"), (13.4, 24.2), 90), (XTAL, (27.4, 27.6), 0), (BUTTON, (6.4, 4.6), 0),
+        (("Connector_PinHeader_2.54mm", "PinHeader_2x03_P2.54mm_Vertical"), (64.2, 27.9), 0), (("Connector_PinHeader_2.54mm", "PinHeader_2x03_P2.54mm_Vertical"), (17.4, 7.4), 90),
+        (("Package_SO", "SOIC-8_3.9x4.9mm_P1.27mm"), (28.4, 21.0), 0), (("Fuse", "Fuse_1812_4532Metric"), (15.4, 18.6), 90), (("Diode_SMD", "D_SMA"), (12.6, 40.4), 90),
+        *small("""D 0805 29.6 9.4 0\nD 0805 29.6 14.2 0\nD 0805 29.6 16.8 0\nD 0805 58.6 14.2 0\nR 0603 33 9.4 0\nR 0603 33 14.2 0\nR 0603 33 16.8 0\nR 0603 55 14.2 0
+                  C 0603 24.6 11.8 90\nC 0603 24.6 15 90\nC 0603 24.6 18.2 90\nR 0603 15 12.4 0\nR 0603 15 14.4 0\nC 0603 22 22.6 0\nC 0603 22 25 0\nR 0603 18.6 24.2 90
+                  C 0603 23.4 28.6 90\nC 0603 31.4 28 90\nR 0603 27.4 30.6 0\nC 0603 23.8 31.6 0\nC 0603 14 30.4 0\nR 0603 34.4 21 90\nC 0603 36.4 21 90\nR 0603 58.6 21.2 0\nC 0603 58.6 23.4 0"""),
+    ], holes=[(13.97, high, 3.2), (15.24, low, 3.2), (66.04, 45.72, 3.2), (66.04, 17.78, 3.2)],
+                words=[*[(s, x, high + 3.1, 0.95, 90) for s, x in zip(digital[0][2:], d_x[2:])], *[(s, x, high + 3.1, 0.95, 90) for s, x in zip(digital[1], e_x)],
+                       *[(s, x, low - 3.3, 0.95, 90) for s, x in zip(power[1:], p_x[1:])], *[(s, x, low - 3.1, 0.95, 90) for s, x in zip(analog, a_x)],
+                       ("DIGITAL (PWM ~)", 44, 8.4, 1.3, 0), ("POWER", 36.8, 44.6, 1.2, 0), ("ANALOG IN", 57.2, 44.6, 1.2, 0), ("L", 26.9, 9.4, 1.2, 0), ("TX", 26.4, 14.2, 1.2, 0), ("RX", 26.4, 16.8, 1.2, 0),
+                       ("ON", 61.4, 14.2, 1.2, 0), ("RESET", 6.4, 8.3, 1, 0), ("ICSP", 64.2, 22.9, 1, 0)])
+
+
+BOARDS = dict(d1mini=d1mini, uno=uno, esp32s3=esp32_s3, esp32c3=esp32_c3, esp32c6=esp32_c6, esp32=esp32, tembed=tembed, rotary=rotary, zbitx=zbitx, advance=advance)
 
 
 def put(board, library, lib, where, turn, side, k):

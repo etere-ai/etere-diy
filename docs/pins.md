@@ -28,6 +28,17 @@ GPIO2, 8 and 9 decide how the chip starts: nothing outside the board is wired to
 | GPIO4, 5, 6 | Encoder A, B, push |
 | GPIO7, 15, 16, 17 | Keys 1 to 4 |
 
+## D1 mini and Uno
+
+An SSD1306 display on I2C and a KY-040 encoder module, on a breadboard: [the D1 mini](../hardware/d1mini), [the Uno](../hardware/uno).
+
+| | D1 mini, ESP8266 | Uno, ATmega328P |
+|---|---|---|
+| Display SCL | D1, GPIO5 | A5 |
+| Display SDA | D2, GPIO4 | A4 |
+| Encoder A, B, push | D5, D6, D7: GPIO14, 12, 13 | 2, 3, 4 |
+| LED of the board | D4, GPIO2, lit when low | 13 |
+
 The five boards below are wired by their makers: nothing to solder. Their tables and drawings come out of `hardware/boards.json` with
 `hardware/pinout.py`, which stops if a pin is not the one in `firmware/main/board.h`.
 

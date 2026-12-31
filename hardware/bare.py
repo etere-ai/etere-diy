@@ -44,7 +44,8 @@ def put(name, o, place, mats, file=None):
         model = x.data.name
         x.parent = None
         x.data = x.data.copy()
-        sink = Matrix.Translation((0, 0, -0.048 if kind == "soldermask" else 0))
+        # The chip of the Uno stands on its socket, 3.9 mm higher than KiCad has it.
+        sink = Matrix.Translation((0, 0, -0.048 if kind == "soldermask" else 3.9 if model.startswith("DIP-28") and "Socket" not in model else 0))
         x.data.transform(Matrix.Scale(MM, 4) @ place @ sink @ Matrix.Scale(1000, 4) @ world)
         x.matrix_world = Matrix()
         x.parent = o
@@ -56,7 +57,7 @@ def put(name, o, place, mats, file=None):
             p = slot.material.node_tree.nodes["Principled BSDF"]
             c = p.inputs["Base Color"].default_value
             grey = max(c[:3]) - min(c[:3]) < 0.12
-            if "WROOM" in model:
+            if "WROOM" in model or "ESP-12" in model:
                 slot.material = mats["gold"] if not grey else mats["can"] if c[0] > 0.05 else mats["module"]
             elif c[0] > 0.45 and c[2] < 0.45 * c[0]:
                 slot.material = mats["gold"]
@@ -331,6 +332,218 @@ def toroid(place, o, m, k):
     x.parent = o
 
 
+def breadboard(o, m, place, columns=30):
+    """The half size one, 82.5 x 54.5: its holes are the 400 that the drawings count, a to j and the two pairs of rails."""
+    w, h, high = 82.5, 54.5, 8.5
+    box((w, h, high), (0, 0, high / 2), m["white"], o, 0.8, place)
+    box((w, 2.6, 0.1), (0, 0, high - 0.02), m["groove"], o, 0, place)
+    points, faces = [], []
+    for x, y in [(x, y) for _, x, y in holes(columns)]:
+        k = len(points)
+        points += [(x - 0.55, y - 0.55, high + 0.03), (x + 0.55, y - 0.55, high + 0.03), (x + 0.55, y + 0.55, high + 0.03), (x - 0.55, y + 0.55, high + 0.03)]
+        faces.append((k, k + 1, k + 2, k + 3))
+    r.solid("holes", points, faces, m["epoxy"], o, place)
+    for y, colour in ((25.4, "minus"), (19.0, "red"), (-19.0, "minus"), (-25.4, "red")):
+        box((74, 0.5, 0.04), (0, y, high + 0.02), m[colour], o, 0, place)
+    for i, letter in enumerate("jihgfedcba"):
+        for x in (-39.4, 39.4):
+            r.lettering(letter, 1.3, m["ink"], o, place @ lay(x, ROWS[letter], high + 0.02), font="SemiBold")
+    for n in range(5, columns + 1, 5):
+        for y in (15.6, -15.6):
+            r.lettering(str(n), 1.2, m["ink"], o, place @ lay(COLUMN(n), y, high + 0.02), font="SemiBold")
+
+
+ROWS = {letter: (13.97 - 2.54 * i if i < 5 else 13.97 - 2.54 * i - 5.08) for i, letter in enumerate("jihgfedcba")}
+RAILS = {"-t": 23.5, "+t": 20.96, "-b": -20.96, "+b": -23.5}
+COLUMN = lambda n: -36.83 + 2.54 * (n - 1)
+
+
+def holes(columns=30):
+    out = [((letter, n), COLUMN(n), y) for letter, y in ROWS.items() for n in range(1, columns + 1)]
+    return out + [((rail, n), COLUMN(n), y) for rail, y in RAILS.items() for n in range(1, columns) if n % 6]
+
+
+def hole(at, letter, n):
+    """Where the hole is, on the table: rails count like the columns."""
+    x, y = COLUMN(n), {**ROWS, **RAILS}[letter]
+    return at @ Vector((x, y, 8.5))
+
+
+def oled(o, m, place, face):
+    """The 0.96 inch module: 27.3 x 27.8, its four pins at the top, 128 x 64 dots on 21.7 x 10.9 mm. The origin is the middle of the row of pins, on the breadboard."""
+    at = place @ Matrix.Translation((0, -12.4, 11))
+    navy = material("oled", "#0d2350", 0.36, edge=0.1, Coat_Weight=0.6, Coat_Roughness=0.12)
+    box((27.3, 27.8, 1.2), (0, 0, 0.6), navy, o, 0.2, at)
+    box((26.7, 19.3, 1.4), (0, -1.2, 1.9), material("glass", "#050506", 0.08, edge=0.1), o, 0.12, at)
+    box((26.7, 3.4, 0.2), (0, -9.4, 2.62), m["epoxy"], o, 0, at)
+    picture(21.74, 10.87, lit("face", face, 1.3), at @ Matrix.Translation((0, 0.4, 2.66)) @ r.FLAT, o)
+    for i in (-1, 1):
+        for j in (-1, 1):
+            turned([(1.1, 1.22), (1.9, 1.22), (1.9, 1.25), (1.1, 1.25)], m["pad"], o, 32, at @ Matrix.Translation((i * 11.6, j * 11.8, 0)))
+            turned([(1.1, 1.24), (0.01, 1.24)], m["epoxy"], o, 32, at @ Matrix.Translation((i * 11.6, j * 11.8, 0)))
+    box((10.2, 2.5, 2.5), (0, 0, 9.7), m["black"], o, 0.1, place)
+    for k, words in enumerate(("GND", "VCC", "SCL", "SDA")):
+        x = -3.81 + 2.54 * k
+        box((0.64, 0.64, 13.4), (x, 0, 6.6), m["gold"], o, 0, place)
+        turned([(0.9, 12.22), (0.9, 12.3), (0.4, 13), (0.01, 13)], m["tin"], o, 20, place @ Matrix.Translation((x, 0, 0)))
+        print_on(words, 0.8, x, -2.3, 12.22, o, m, place, ink="silkscreen")
+
+
+def encoder_module(o, m, place):
+    """The KY-040: an encoder on a small board, 19 x 26, five pins towards the front."""
+    box((19, 26, T), (0, 0, T / 2), material("ky", "#101216", 0.36, edge=0.1, Coat_Weight=0.6, Coat_Roughness=0.12), o, 0.3, place)
+    small_knob(place @ Matrix.Translation((0, 3.4, T)), o, m, 7.6, 14)
+    box((12.7, 2.5, 2.5), (0, -11.4, T + 1.25), m["black"], o, 0.1, place)
+    for k, words in enumerate(("CLK", "DT", "SW", "+", "GND")):
+        x = -5.08 + 2.54 * k
+        box((0.64, 9, 0.64), (x, -14.6, T + 1.25), m["gold"], o, 0, place)
+        print_on(words, 0.85, x, -8.7, T + 0.02, o, m, place, ink="silkscreen")
+    for x in (-7.4, 7.4):
+        box((1.6, 0.8, 0.5), (x, -8.8, T + 0.25), m["epoxy"], o, 0.05, place)
+
+
+def usb_b(o, m, place):
+    """The square socket of the Uno: 12 x 16 x 10.9, its mouth to the left, its origin in the middle of its foot."""
+    box((16, 12, 10.9), (0, 0, 5.45), m["tin"], o, 0.35, place)
+    box((0.4, 8.6, 7.9), (-7.95, 0, 5.6), m["epoxy"], o, 0.05, place)
+    box((1.2, 5.6, 3.2), (-7.7, 0, 5.6), m["white"], o, 0.2, place)
+
+
+# What goes where in circuit.json, said here with the same colours.
+RED, BLACK, BLUE, GREEN, YELLOW, ORANGE, VIOLET = "#c22a1f", "#1a1b1e", "#1f6fd6", "#1d9a50", "#f0c419", "#e06a00", "#8a4bc9"
+# The name of each wire: the pin it goes to, as circuit.json has it.
+NET = {YELLOW: "SCL", GREEN: "SDA", BLUE: "CLK", VIOLET: "DT", ORANGE: "SW", RED: "VCC", BLACK: "GND"}
+
+
+def lead(points, colour, o):
+    """A wire that turns with the table it lies on."""
+    before = set(bpy.data.objects)
+    r.cable(points, material(f"wire-{colour}", colour, 0.42, edge=0), 1.5)
+    for x in set(bpy.data.objects) - before:
+        x.parent, x["part"] = o, f"wire:{NET[colour]}"
+
+
+def jumper(points, colour, o, m):
+    """A wire with a pin at each end: it goes up from its hole, over and down."""
+    lead(points, colour, o)
+    for p in (points[0], points[-1]):
+        box((2.3, 2.3, 7), (p[0], p[1], p[2] + 3.6), m["black"], o, 0.2)
+
+
+def arch(a, b, up, bend=0.0):
+    """From one end to the other over the table, `up` high and `bend` to the side."""
+    a, b = Vector(a), Vector(b)
+    side = Vector((-(b - a).y, (b - a).x, 0)).normalized() * bend
+    top = max(a.z, b.z) + up
+    at = lambda k, z: tuple(a.lerp(b, k).xy + side.xy * math.sin(math.pi * k)) + (z,)
+    return [tuple(a), (a.x, a.y, a.z + 8), at(0.16, top - 1.5), at(0.5, top), at(0.84, top - 1.5), (b.x, b.y, b.z + 8), tuple(b)]
+
+
+def bench(o, m, bread, knob_at, face, first):
+    """Display and knob, the same for the two boards: the display in the columns `first` to `first` + 3 of row i. Gives back the holes and the pins to be wired."""
+    m.update(groove=material("groove", "#c9c3b3", 0.6, edge=0), minus=material("minus", "#2a62b8", 0.5, edge=0))
+    breadboard(o, m, bread)
+    middle = COLUMN(first) + 3.81
+    oled(o, m, bread @ Matrix.Translation((middle, ROWS["i"], 8.5)), face)
+    encoder_module(o, m, knob_at)
+    pin = lambda k: tuple(knob_at @ Vector((-5.08 + 2.54 * k, -19.5, T + 1.25)))
+    return lambda letter, n: tuple(hole(bread, letter, n)), pin
+
+
+def to_knob(a, pin, colour, o, m, k, turn):
+    """From a hole to a pin of the encoder, with a socket at that end."""
+    x, y, z = pin
+    way = Matrix.Rotation(math.radians(turn), 3, "Z") @ Vector((0, -1, 0))
+    dupont(x + way.x * 5, y + way.y * 5, z, o, m, turn)
+    out = [Vector((x, y, z)) + way * d for d in (11, 17)]
+    a = Vector(a)
+    lead([tuple(a), tuple(a + Vector((0, 0, 9))), tuple(a.lerp(out[1], 0.3).xy) + (a.z + 13 + k,), tuple(a.lerp(out[1], 0.75).xy) + (a.z + 4 + k,), tuple(out[1]), tuple(out[0])], colour, o)
+    box((2.3, 2.3, 7), (a[0], a[1], a[2] + 3.6), m["black"], o, 0.2)
+
+
+def d1mini():
+    """On the breadboard: its rows in b and i, so that a and j stay free for the wires."""
+    m, o = table()
+    lacquer = materials("#0a2a5a")
+    bread = lay(-14, 0, 0)
+    at, pin = bench(o, m, bread, lay(-8, 71, 0), "oled.png", 22)
+    # Its antenna to the right, the USB over the left edge: a quarter turn from how boards.py draws it.
+    middle = bread @ Matrix.Translation((COLUMN(8.5), (ROWS["b"] + ROWS["i"]) / 2, 8.5 + 2.54 + 0.2))
+    put("d1mini", o, middle @ Matrix.Rotation(-math.pi / 2, 4, "Z") @ Matrix.Translation((-12.8, 8.21 + 8.89, 0)), dict(m, **{k: v for k, v in lacquer.items() if k in ("soldermask", "copper", "via", "PCB")}))
+    d1mini_rest(o, m, middle @ Matrix.Rotation(-math.pi / 2, 4, "Z") @ Matrix.Translation((-12.8, 8.21 + 8.89, 0)))
+    # After the quarter turn the left row is the upper one, and the first pin is the farthest from the USB.
+    up = dict(zip("RST A0 D0 D5 D6 D7 D8 3V3".split(), range(12, 4, -1)))
+    down = dict(zip("TX RX D1 D2 D3 D4 GND 5V".split(), range(12, 4, -1)))
+    jumper(arch(at("j", up["3V3"]), at("+t", 3), 12), RED, o, m)
+    jumper(arch(at("a", down["GND"]), at("-b", 9), 12), BLACK, o, m)
+    jumper(arch(at("-b", 29), at("-t", 29), 16, -5), BLACK, o, m)
+    jumper(arch(at("j", 22), at("-t", 21), 11), BLACK, o, m)
+    jumper(arch(at("j", 23), at("+t", 25), 11), RED, o, m)
+    jumper(arch(at("a", down["D1"]), at("j", 24), 22, 6), YELLOW, o, m)
+    jumper(arch(at("a", down["D2"]), at("j", 25), 25, 3), GREEN, o, m)
+    for k, (hole_, colour) in enumerate(((at("j", up["D5"]), BLUE), (at("j", up["D6"]), VIOLET), (at("j", up["D7"]), ORANGE), (at("+t", 15), RED), (at("-t", 16), BLACK))):
+        to_knob(hole_, pin(k), colour, o, m, 1.2 * k, 0)
+    o.matrix_world = Matrix.Rotation(math.radians(-9), 4, "Z")
+    shoot("d1mini", (18, -205, 222), (-14, 22, 7), 69, 1.4)
+
+
+def uno_rest(o, m, place):
+    """What KiCad has no model of, and its large words."""
+    usb_b(o, m, place @ Matrix.Translation((1.6, -15.2, T)))
+    print_on("UNO R3", 3.4, 46.4, -22.6, T + 0.03, o, m, place, ink="silkscreen")
+    print_on("ATMEGA328P-PU", 1.5, 45.6, -38.4, T + 7.68, o, m, place, ink="silkscreen")
+
+
+def uno():
+    m, o = table()
+    lacquer = materials("#05454c")
+    own = dict(m, **{k: v for k, v in lacquer.items() if k in ("soldermask", "copper", "via", "PCB")})
+    top = corner(68.58, 53.34, 4, 0, -56, 4)
+    put("uno", o, top, own)
+    uno_rest(o, m, top)
+    at, pin = bench(o, m, lay(34, 4, 0), lay(-20, 73, 0), "oled.png", 10)
+    socket = lambda x, y: tuple(top @ Vector((x, -y, T + 8.5)))
+    low, high = 50.8, 2.54
+    x_of = {**{s: 27.94 + 2.54 * i for i, s in enumerate("NC IOREF RST 3V3 5V GND GND2 VIN".split())}, **{f"A{i}": 50.8 + 2.54 * i for i in range(6)}}
+    d_of = {str(7 - i): 45.72 + 2.54 * i for i in range(8)}
+    jumper(arch(socket(x_of["5V"], low), at("+b", 2), 16, -7), RED, o, m)
+    jumper(arch(socket(x_of["GND"], low), at("-b", 3), 13, -5), BLACK, o, m)
+    jumper(arch(at("+b", 28), at("+t", 28), 15, -4), RED, o, m)
+    jumper(arch(at("-b", 29), at("-t", 29), 17, -4), BLACK, o, m)
+    jumper(arch(at("j", 10), at("-t", 8), 11), BLACK, o, m)
+    jumper(arch(at("j", 11), at("+t", 13), 11), RED, o, m)
+    jumper(arch(socket(x_of["A5"], low), at("j", 12), 26, 5), YELLOW, o, m)
+    jumper(arch(socket(x_of["A4"], low), at("j", 13), 29, 9), GREEN, o, m)
+    for k, (hole_, colour) in enumerate(((socket(d_of["2"], high), BLUE), (socket(d_of["3"], high), VIOLET), (socket(d_of["4"], high), ORANGE), (at("+t", 3), RED), (at("-t", 4), BLACK))):
+        to_knob(hole_, pin(k), colour, o, m, 1.2 * k, 0)
+    o.matrix_world = Matrix.Rotation(math.radians(-7), 4, "Z")
+    shoot("uno", (20, -290, 300), (-9, 21, 7), 76, 1.4)
+
+
+def both_sides(name, size, colour, rest, eye, lens):
+    """The board alone, from above and from behind."""
+    m, o = table()
+    m.update({k: v for k, v in materials(colour).items() if k in ("soldermask", "copper", "via", "PCB")})
+    w, h = size
+    for place in (corner(w, h, 9, 0, -w / 2 - 4), lay(w / 2 + 4, 0, 9 + 6) @ Matrix.Rotation(math.pi, 4, "Y") @ Matrix.Translation((-w / 2, h / 2, 0))):
+        put(name, o, place, m)
+        rest(o, m, place)
+    o.matrix_world = Matrix.Rotation(math.radians(-10), 4, "Z")
+    shoot(f"{name}-board", eye, (0, 0, 9), lens, 1.4)
+
+
+def d1mini_rest(o, m, place):
+    print_on("ESP8266MOD", 1.2, 12.8, -14.6, T + 3.3, o, m, place)
+
+
+def d1mini_board():
+    both_sides("d1mini", (25.6, 34.2), "#0a2a5a", d1mini_rest, (16, -112, 122), 66)
+
+
+def uno_board():
+    both_sides("uno", (68.58, 53.34), "#05454c", uno_rest, (30, -230, 250), 62)
+
+
 def pi_zero(o, m, place):
     """A computer the size of a stick of gum: 65 x 30, its middle at the origin of `place`."""
     green = material("pi", "#0f4a2a", 0.34, edge=0.1, Coat_Weight=0.6, Coat_Roughness=0.12)
@@ -470,7 +683,7 @@ def dial_parts():
     shoot("dial-parts", (-34, -408, 1000), (-34, 4, 0), 67, 2.0)
 
 
-SCENES = dict(esp32s3=s3, esp32c3=c3, esp32c6=c6, esp32=esp32, zbitx=zbitx, embed=embed, rotary=rotary, advance=advance, dial=dial, knob=knob, **{"knob-parts": knob_parts, "dial-parts": dial_parts})
+SCENES = dict(d1mini=d1mini, uno=uno, **{"d1mini-board": d1mini_board, "uno-board": uno_board}, esp32s3=s3, esp32c3=c3, esp32c6=c6, esp32=esp32, zbitx=zbitx, embed=embed, rotary=rotary, advance=advance, dial=dial, knob=knob, **{"knob-parts": knob_parts, "dial-parts": dial_parts})
 SCENES["knob-pcb"] = lambda: lying("knob", (50, 40), 30, 320)
 SCENES["dial-pcb"] = lambda: lying("dial", (37, 58), 26, 262)
 if __name__ == "__main__":

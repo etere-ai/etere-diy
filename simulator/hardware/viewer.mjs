@@ -7,6 +7,10 @@ export const boards = await (await fetch(here('boards.json'))).json();
 /** What a node of the model is: its name says it, "chip:QFN-56" with the package after the colon. */
 export const PARTS = {
   esp32: ['ESP32 module', 'The processor, its flash memory and the antenna, under one shield.'],
+  esp8266: ['ESP8266 module', 'The processor with Wi-Fi, its flash memory and the antenna.'],
+  avr: ['ATmega328P', 'The processor of the Uno. It sits in a socket: a burnt one is changed in a minute.'],
+  jack: ['Power socket', 'It takes 7 to 12 volts, when the USB cable is not there.'],
+  breadboard: ['Breadboard', 'The five holes of a half row are joined inside; the long lines at the edges carry power and ground.'],
   chip: ['Chip', 'An integrated circuit: a driver, a charger, a USB bridge or a radio.'],
   transistor: ['Transistor or small chip', 'It switches power or a light when a pin says so.'],
   regulator: ['Voltage regulator', 'It makes the 3.3 volts of the chip out of the 5 of the USB cable.'],
@@ -106,6 +110,16 @@ export class Model {
     this.#lit = [];
     const paint = (n) => { if (!n.isMesh || !n.material.emissive) return; this.#lit.push([n, n.material]); n.material = n.material.clone(); n.material.emissive.set(0xff9a1f); n.material.emissiveIntensity = 0.55; n.material.emissiveMap = null; };
     if (node) node.traverse(paint); else if (words.length) this.#thing?.traverse((n) => { if (words.includes(word(n))) paint(n); });
+  }
+  /** Lights the wires that go to a pin, by its name; says whether there are any. */
+  wires(pin) {
+    const some = []; this.#thing?.traverse((n) => { if ((n.userData.name ?? '').split('#')[0] === `wire:${pin}`) some.push(n); });
+    this.light([]); if (!some.length) return false;
+    this.light([], { traverse: (paint) => some.forEach((n) => n.traverse(paint)) });
+    // It takes the colour of the light whole, and the others step back.
+    for (const [n] of this.#lit) n.material.color.set(0xff9a1f);
+    this.#thing.traverse((n) => { if (n.isMesh && word(n) === 'wire' && !this.#lit.some(([m]) => m === n)) { this.#lit.push([n, n.material]); n.material = Object.assign(n.material.clone(), { transparent: true, opacity: 0.16 }); } });
+    return true;
   }
   close() { cancelAnimationFrame(this.#frame); this.watch.disconnect(); this.controls.dispose(); this.renderer.dispose(); this.renderer.domElement.remove(); }
 }

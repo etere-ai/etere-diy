@@ -233,6 +233,134 @@
    }
   ]
  },
+ "d1mini": {
+  "title": "Wemos D1 mini",
+  "solder": true,
+  "bare": true,
+  "parts": [
+   {
+    "part": "SSD1306 display, 128 x 64",
+    "used": true,
+    "pins": [
+     [
+      "VCC",
+      "3V3",
+      "#c22a1f"
+     ],
+     [
+      "GND",
+      "GND",
+      "#1a1b1e"
+     ],
+     [
+      "SCL",
+      "D1, GPIO 5",
+      "#f0c419"
+     ],
+     [
+      "SDA",
+      "D2, GPIO 4",
+      "#1d9a50"
+     ]
+    ]
+   },
+   {
+    "part": "Encoder module, KY-040",
+    "used": true,
+    "pins": [
+     [
+      "+",
+      "3V3",
+      "#c22a1f"
+     ],
+     [
+      "GND",
+      "GND",
+      "#1a1b1e"
+     ],
+     [
+      "CLK",
+      "D5, GPIO 14",
+      "#1f6fd6"
+     ],
+     [
+      "DT",
+      "D6, GPIO 12",
+      "#8a4bc9"
+     ],
+     [
+      "SW",
+      "D7, GPIO 13",
+      "#e06a00"
+     ]
+    ]
+   }
+  ]
+ },
+ "uno": {
+  "title": "Arduino Uno",
+  "solder": true,
+  "bare": true,
+  "parts": [
+   {
+    "part": "SSD1306 display, 128 x 64",
+    "used": true,
+    "pins": [
+     [
+      "VCC",
+      "5V",
+      "#c22a1f"
+     ],
+     [
+      "GND",
+      "GND",
+      "#1a1b1e"
+     ],
+     [
+      "SCL",
+      "A5",
+      "#f0c419"
+     ],
+     [
+      "SDA",
+      "A4",
+      "#1d9a50"
+     ]
+    ]
+   },
+   {
+    "part": "Encoder module, KY-040",
+    "used": true,
+    "pins": [
+     [
+      "+",
+      "5V",
+      "#c22a1f"
+     ],
+     [
+      "GND",
+      "GND",
+      "#1a1b1e"
+     ],
+     [
+      "CLK",
+      "D2",
+      "#1f6fd6"
+     ],
+     [
+      "DT",
+      "D3",
+      "#8a4bc9"
+     ],
+     [
+      "SW",
+      "D4",
+      "#e06a00"
+     ]
+    ]
+   }
+  ]
+ },
  "embed": {
   "title": "LILYGO T-Embed",
   "source": "LILYGO, T-Embed, examples/factory/pin_config.h",

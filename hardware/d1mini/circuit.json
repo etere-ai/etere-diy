@@ -1,0 +1,21 @@
+{
+  "build": "d1mini",
+  "title": "Wemos D1 mini",
+  "author": "Andrea Piani",
+  "licence": "CERN-OHL-P-2.0",
+  "parts": {
+    "U1": {"module": "d1-mini", "label": "D1 mini, ESP8266"},
+    "DS1": {"module": "oled-0.96-i2c", "label": "SSD1306 display, 128 x 64"},
+    "ENC1": {"module": "ky-040", "label": "Encoder module, KY-040"}
+  },
+  "nets": [
+    {"name": "3V3", "function": "Power", "colour": "#c22a1f", "colour_name": "red", "pins": ["U1.3V3", "DS1.VCC", "ENC1.PLUS"]},
+    {"name": "GND", "function": "Ground", "colour": "#1a1b1e", "colour_name": "black", "pins": ["U1.GND", "DS1.GND", "ENC1.GND"]},
+    {"name": "SCL", "function": "Display clock", "colour": "#f0c419", "colour_name": "yellow", "pins": ["U1.D1", "DS1.SCL"]},
+    {"name": "SDA", "function": "Display data", "colour": "#1d9a50", "colour_name": "green", "pins": ["U1.D2", "DS1.SDA"]},
+    {"name": "ENC_A", "function": "Encoder A", "colour": "#1f6fd6", "colour_name": "blue", "pins": ["U1.D5", "ENC1.CLK"]},
+    {"name": "ENC_B", "function": "Encoder B", "colour": "#8a4bc9", "colour_name": "violet", "pins": ["U1.D6", "ENC1.DT"]},
+    {"name": "ENC_PUSH", "function": "Encoder push", "colour": "#e06a00", "colour_name": "orange", "pins": ["U1.D7", "ENC1.SW"]}
+  ],
+  "unconnected": {"U1": ["RST", "A0", "D0", "D8", "TX", "RX", "D3", "D4", "5V"]}
+}
