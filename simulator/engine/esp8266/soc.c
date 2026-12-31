@@ -34,6 +34,7 @@ typedef struct {
     int tx_count; uint64_t tx_due;                          // bytes that wait to go out, and when the first of them has gone
 } uart_t;
 static uart_t uart[2];
+uint32_t soc_uart_baud(int u);
 
 // Ten bits on the line, of clkdiv cycles of the 80 MHz bus each.
 static uint64_t uart_byte_ticks(const uart_t *U) { return 20ull * U->clkdiv; }
@@ -109,7 +110,7 @@ static void uart_write(int u, uint32_t off, uint32_t v)
         break;
     case 0x0C: U->ena = v; break;
     case 0x10: U->raw &= ~v; break;
-    case 0x14: U->clkdiv = v & 0xFFFFF; break;
+    case 0x14: U->clkdiv = v & 0xFFFFF; uart_rate(u, soc_uart_baud(u)); break;
     case 0x20:
         U->conf0 = v;
         if (v & (1u << 17)) { U->rx_count = 0; U->rx_head = 0; U->raw &= ~((1u << U_RXFIFO_FULL) | (1u << U_RXFIFO_TOUT)); }

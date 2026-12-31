@@ -156,6 +156,7 @@ const ours = { Origin: here, 'X-Etere': '1' };
 const bench = client(port), news = [];
 page.board.on('news', (x) => news.push(x));
 const wait = async (wanted, what) => { for (let i = 0; i < 1500; i++) { const x = news.find(wanted); if (x) { news.length = 0; return x; } await sleep(10); } assert.fail(`never came: ${what ?? wanted}, but ${JSON.stringify(news.filter((x) => !x.speed).slice(-20))}`); };
+const until = async (so, what) => { for (let i = 0; i < 300; i++) { if (await so()) return; await sleep(50); } assert.fail(what()); };
 const line = (start) => wait((x) => x.line?.startsWith(start), start);
 const firmware = (key) => project(path.join(ROOT, `dist/etere-${key}-${VERSION}.bin`)).image;
 
@@ -166,6 +167,7 @@ for (const [key, chip, refused] of [['d1mini', 'esp8266', '12:11:10:9:ili9341'],
   await assert.rejects(bench.run({ spec: { name: 'x', devices: [refused] }, image }), /refused/);
   await bench.run({ spec });
   await line('ready: turn the knob');
+  assert.ok(!page.board.lines.some((l) => /rf\[|ets Jan|SDK ver/.test(l.line)), 'the log of the ESP8266 before the sketch, at another speed');
   await bench.act({ trace: 'start', pins: `${led},${spec.encoder[0]}` });
   await bench.act({ turn: 5 });
   await line('7105000 Hz');
@@ -175,14 +177,14 @@ for (const [key, chip, refused] of [['d1mini', 'esp8266', '12:11:10:9:ili9341'],
   await line('7025000 Hz');
   await bench.act({ say: '14074000' });
   await line('14074000 Hz');
-  await sleep(600);
-  const png = await bench.screen(), { dots } = page.board.frame;
+  // Upright, the frequency is above and the lower right corner is empty. A busy computer gives the board its time late: this waits for what is to be there.
+  const lit = (x0, y0) => { let n = 0; for (let y = y0; y < y0 + 16; y++) for (let x = x0; x < x0 + 40; x++) n += page.board.frame?.dots?.[y * 128 + x] === 0xffff; return n; };
+  await until(() => lit(0, 20) > 100 && lit(88, 48) === 0, () => `${key}: ${lit(0, 20)} and ${lit(88, 48)} dots`);
+  const png = await bench.screen();
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [128, 64]);
-  // Upright, the frequency is above and the lower right corner is empty.
-  const lit = (x0, y0) => { let n = 0; for (let y = y0; y < y0 + 16; y++) for (let x = x0; x < x0 + 40; x++) n += dots[y * 128 + x] === 0xffff; return n; };
-  assert.ok(lit(0, 20) > 100 && lit(88, 48) === 0, `${key}: ${lit(0, 20)} and ${lit(88, 48)} dots`);
-  const edges = (await bench.waves()).split('#').slice(2).flatMap((x) => { const [ns, ...all] = x.trim().split('\n'); return all.map((e) => [Number(ns), Number(e.slice(2))]); });
-  assert.equal(edges.filter(([, pin]) => pin === spec.encoder[0]).length, 2 * (5 + 8), key);
+  await until(async () => (await bench.waves()).split(`g${led}\n`).length > 4, () => `${key}: its LED does not move`);
+  const waves = await bench.waves(), edges = waves.split('#').slice(2).flatMap((x) => { const [ns, ...all] = x.trim().split('\n'); return all.map((e) => [Number(ns), Number(e.slice(2))]); });
+  assert.equal(edges.filter(([, pin]) => pin === spec.encoder[0]).length, 2 * (5 + 8), `${key}: ${waves}`);
   const [one, two] = edges.filter(([, pin]) => pin === led);
   assert.ok(Math.abs(two[0] - one[0] - 500e6) < 40e6, `${key}: its LED moves every ${(two[0] - one[0]) / 1e6} ms`);
   await bench.stop();
@@ -200,13 +202,13 @@ for (const [key, file, devices, button, pwm, hz, duty, restart] of [
   await bench.act({ pin: analogue[0], volts: analogue[1] / 2 });
   await assert.rejects(bench.act({ pin: 1, volts: 1 }), /analogue pins/);
   await bench.act({ trace: 'start', pins: `${pwm}` });
-  await sleep(100);
+  await until(async () => (await bench.waves()).split('#').length > 60, () => `${key}: no PWM on ${pwm}`);
   await bench.act({ trace: 'stop' });
   const turns = (await bench.waves()).split('#').slice(2).map((x) => x.trim().split('\n')).map(([ns, e]) => [Number(ns), e[0]]), ups = turns.filter(([, to]) => to === '1');
   const period = (ups.at(-1)[0] - ups[0][0]) / (ups.length - 1), high = turns.slice(turns.indexOf(ups[0])).reduce((sum, [ns, to], i, all) => sum + (to === '1' && all[i + 1] ? all[i + 1][0] - ns : 0), 0) / ups.length;
   assert.ok(Math.abs(period * hz / 1e9 - 1) < 0.02 && Math.abs(high / period - duty) < 0.02, `${key}: PWM of ${1e9 / period} Hz, high for ${high / period}`);
-  const colours = Object.groupBy(page.board.frame.dots, (dot) => dot);
-  assert.deepEqual([colours[0xf800]?.length, colours[0x07e0]?.length, colours[0x000f]?.length], [3600, 3600, 240 * 320 - 7200], key);
+  const dots = (colour) => page.board.frame?.dots?.filter((dot) => dot === colour).length;
+  await until(() => dots(0xf800) === 3600 && dots(0x07e0) === 3600 && dots(0x000f) === 240 * 320 - 7200, () => `${key}: ${[0xf800, 0x07e0, 0x000f].map(dots)} dots of red, green and blue`);
   await bench.act({ say: 'go' });
   await wait((x) => restart.test(x.line ?? ''), String(restart));
   const said = (what) => Number((page.board.lines.find((l) => l.line.startsWith(what))?.line ?? '').slice(what.length).match(/\d+/)?.[0]), near = (n, wanted, by) => assert.ok(Math.abs(n - wanted) <= by, `${key}: ${n}, not ${wanted}`);
