@@ -1,4 +1,10 @@
 [
+  { "v": "0.3.5", "on": "2026-12-31", "lines": [
+    "ESP8266 AND ARDUINO UNO: a D1 mini and an Uno R3, with an SSD1306 display and a knob on a breadboard. They run your .bin and your .hex, unchanged",
+    "TOUCH A PIN: its wire lights up on the 3D model, from one end to the other, and the others step back",
+    "ANALOGUE PINS: put a voltage on A0, from the command line or by an AI",
+    "Four ideas for the two new boards, each with its display alive"
+  ] },
   { "v": "0.3.4", "on": "2026-12-31", "lines": [
     "3D AND PINS: turn seven devices with the mouse, touch a part and see its pins, with the firmware running on the display",
     "A NEW ICON: a green board with a wave on its chip, so you tell it from Etere Studio at once",

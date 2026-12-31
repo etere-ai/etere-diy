@@ -74,6 +74,8 @@ claude mcp add etere-simulator -- etere-simulator mcp    # the bench for Claude 
 | <a href="hardware/rotary"><img src="hardware/rotary/photo.jpg" width="420" alt="CrowPanel Rotary: a metal knob with the frequency on its round display"></a> | **[Etere Dial on a CrowPanel Rotary](hardware/rotary)**<br>The Dial as one round knob: the ring turns, the display is inside it. Nothing to solder or print.<br><br>*Parts:* Elecrow CrowPanel 1.28 inch HMI ESP32 Rotary Display<br>[Wiring and pins](hardware/rotary/wiring.svg) |
 | <a href="hardware/advance"><img src="hardware/advance/photo.jpg" width="420" alt="CrowPanel Advance 2.8 with the frequency, the S meter and six keys on its display"></a> | **[Etere Dial on a CrowPanel Advance 2.8](hardware/advance)**<br>The Dial as a touch panel: drag to tune, tap a figure for the step, six keys always there. Nothing to solder or print.<br><br>*Parts:* Elecrow CrowPanel Advance 2.8 inch<br>[Wiring and pins](hardware/advance/wiring.svg) |
 | <a href="hardware/embed4732"><img src="hardware/embed4732/photo.jpg" width="420" alt="T-Embed SI4732: a clear green case, an orange dial and an aerial"></a> | **[T-Embed SI4732, with ATS-Mini](hardware/embed4732)**<br>A real receiver that Etere.AI drives by Bluetooth or Wi-Fi. It keeps its own open source firmware, and runs in the simulator.<br><br>*Parts:* LILYGO T-Embed SI4732<br>[Wiring and pins](hardware/embed4732/wiring.svg) |
+| <a href="hardware/d1mini"><img src="hardware/d1mini/photo.jpg" width="420" alt="D1 mini, SSD1306 display and encoder on a breadboard"></a> | **[D1 mini, ESP8266](hardware/d1mini)**<br>For your own sketches: the little ESP8266 board, a small display and a knob on a breadboard. Runs in the simulator.<br><br>*Parts:* Wemos D1 mini, SSD1306 display, KY-040 encoder<br>[Wiring and pins](hardware/d1mini/wiring.svg) |
+| <a href="hardware/uno"><img src="hardware/uno/photo.jpg" width="420" alt="Arduino Uno, SSD1306 display and encoder on a breadboard"></a> | **[Arduino Uno](hardware/uno)**<br>For your own sketches: the board everybody starts with, with the same display and knob. Runs in the simulator.<br><br>*Parts:* Arduino Uno R3, SSD1306 display, KY-040 encoder<br>[Wiring and pins](hardware/uno/wiring.svg) |
 | <a href="hardware/sdr"><img src="hardware/sdr/photo.jpg" width="420" alt="Etere SDR: a flat black case, its metal front with the filter knob and the aerial socket"></a> | **[Etere SDR](hardware/sdr)**<br>A shortwave receiver, 0.5 to 30 MHz, that Etere.AI listens to through the Mac. For those who already solder.<br><br>*Parts:* ESP32-S3-DevKitC-1, Si5351, detector, op-amp, ADC<br>[Schematic](hardware/sdr/schematic.svg) |
 
 ## How each one is wired
@@ -87,6 +89,8 @@ claude mcp add etere-simulator -- etere-simulator mcp    # the bench for Claude 
 | LILYGO T-Embed SI4732 | [wiring](hardware/embed4732/wiring.svg) | [table](docs/pins.md#lilygo-t-embed-si4732) | [ATS-Mini](https://github.com/esp32-si4732/ats-mini) | Bluetooth, Wi-Fi: iPhone, iPad, Mac |
 | CrowPanel Rotary 1.28 | [wiring](hardware/rotary/wiring.svg) | [table](docs/pins.md#elecrow-crowpanel-rotary-128-inch) | `etere-rotary` | USB: Mac, Android |
 | CrowPanel Advance 2.8 | [wiring](hardware/advance/wiring.svg) | [table](docs/pins.md#elecrow-crowpanel-advance-28-inch) | `etere-advance` | USB: Mac, Android |
+| Wemos D1 mini, ESP8266 | [wiring](hardware/d1mini/wiring.svg) | [table](docs/pins.md#d1-mini-and-uno) | [sketch](simulator/firmware/d1mini/d1mini.ino) | USB, with a sketch that speaks [the protocol](docs/protocol.md) |
+| Arduino Uno | [wiring](hardware/uno/wiring.svg) | [table](docs/pins.md#d1-mini-and-uno) | [sketch](simulator/firmware/uno/uno.ino) | USB, with a sketch that speaks [the protocol](docs/protocol.md) |
 | Etere SDR | [schematic](hardware/sdr/schematic.svg) | [notes](hardware/sdr/README.md) | `etere-sdr` | USB: Mac |
 
 [![Wiring and pins of the T-LoRa Pager](hardware/pager/wiring.svg)](hardware/pager)
@@ -119,6 +123,7 @@ The SDR has its [schematic](hardware/sdr/schematic.svg) and no board yet. The bo
   for the CrowPanel, with a finger on a simulated FT6336. Pins and start-up come from LILYGO's library and from Elecrow's schematics.
 - The T-Embed SI4732 runs the official ATS-Mini 2.51 in the simulator, with a simulated Si4732. How Etere.AI drives it was tried with the
   firmware's own command code on a computer, not over the air.
+- The D1 mini and the Uno run in the simulator, with sketches of Arduino built by the usual tools. Neither has been tried beside a real board.
 - The SDR's receiving path works in an ngspice simulation ([results](hardware/sdr/RESULTS.md)). Its firmware runs in the emulator with a
   station of its own in place of the aerial, and the Mac program finds that station where it should be.
   Etere.AI's own receiver code recognises the SDR by its address and plays the station at the right pitch in AM and USB.

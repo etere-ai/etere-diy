@@ -135,7 +135,7 @@ for the encoders that rest twice a cycle. With an `ft5x06` among the devices, `"
 
 **With a picture**, the bench shows your device and you turn its knob there. Add `"photo": "myvfo.jpg"`, 1200 x 800, and the four corners in
 it, top left first and then clockwise, of `"screen"`, of `"knob"` and, as `"at"`, of each key. A round display takes `"round": true`.
-[builds.json](../simulator/builds.json) has eight examples. To start from our scenes, open `hardware/knob/etere-knob.blend` and the others in
+[builds.json](../simulator/builds.json) has ten examples. To start from our scenes, open `hardware/knob/etere-knob.blend` and the others in
 Blender: `hardware/render.py` writes the corners beside each picture.
 
 **Without its case**: *Bare board*, on the picture, shows the same device as its electronics on the table, the maker's board, the display,
@@ -173,8 +173,8 @@ one of its own. Tested with Hamlib 4.7.2. If a program does not get on with it, 
 | `pager` | LILYGO T-LoRa Pager | Etere |
 | `rotary` | Elecrow CrowPanel Rotary 1.28 | Etere |
 | `advance` | Elecrow CrowPanel Advance 2.8, with its touch panel | Etere |
-| `d1mini` | Wemos D1 mini (ESP8266) with an SSD1306 and an EC11 knob; from the terminal, it has no picture yet | [Its sketch](../simulator/firmware/d1mini/d1mini.ino) |
-| `uno` | Arduino Uno with the same parts; from the terminal, it has no picture yet | [Its sketch](../simulator/firmware/uno/uno.ino) |
+| `d1mini` | Wemos D1 mini (ESP8266) with an SSD1306 display and a knob on a breadboard | [Its sketch](../simulator/firmware/d1mini/d1mini.ino) |
+| `uno` | Arduino Uno with the same parts | [Its sketch](../simulator/firmware/uno/uno.ino) |
 
 How each is wired: [pins.md](pins.md).
 
