@@ -5,7 +5,7 @@ export default {
   running: 'Running {chip}, {speed}% of the speed of the real chip',
   stopped: 'The firmware stopped the chip',
   yours: 'Your firmware',
-  views: { device: 'Finished device', board: 'Bare board', round: '3D and pins' },
+  views: { device: 'Finished device', board: 'Bare board' },
   boardOf: 'The board: {name}',
   knob: 'Knob',
   help: 'Turn the knob with the wheel, by dragging round it or with the arrow keys. Press it with a click. The keys work too.',
