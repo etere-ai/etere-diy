@@ -1,0 +1,38 @@
+[
+  { "v": "0.3.3", "on": "2026-12-31", "lines": [
+    "THREE MORE DEVICES: LILYGO T-LoRa Pager, CrowPanel Advance 2.8 with its touch display, and LILYGO T-Embed SI4732 with the official ATS-Mini firmware",
+    "AIRSPY: an HF+ Discovery and a Mini, each as a SPY Server on its port, with stations to hear",
+    "MIDI: a controller with knobs and keys for the programs of a Mac, with the command etere-simulator midi",
+    "ETERE STUDIO: from here you install it with one click, or open it. You say what you want and an AI writes the firmware, then sends it to this bench",
+    "WHAT'S NEW: this page, with every version from the first day",
+    "WIRING: how each board is connected, pin by pin, drawn and checked against the firmware",
+    "A key pressed from the bench lasts as long as you ask, also on a busy computer",
+    "No black square on the picture any more before the display starts"
+  ] },
+  { "v": "0.3.2", "on": "2026-12-29", "lines": [
+    "BARE BOARDS: every device with its case or as its circuit boards on the table. One press changes the picture, also while the firmware runs",
+    "A firmware of yours shows the board one buys with its chip: ESP32-S3-DevKitC-1, ESP32-DevKitC, ESP32-C6-DevKitC-1 or ESP32-C3 SuperMini",
+    "The Blender scenes of the boards, to download and change"
+  ] },
+  { "v": "0.3.1", "on": "2026-12-29", "lines": [
+    "ETERE HARDWARE SIMULATOR: ESP32 boards with their real firmware and radios for your programs, in one window, on the Mac and in the browser",
+    "YOUR FIRMWARE: from Arduino, PlatformIO and ESP-IDF, with displays, sensors, keys and an encoder",
+    "LOGIC ANALYSER: it writes VCD, beside a serial console and a command line",
+    "YOUR AI: Claude Code, Codex, Gemini and others can run a board, look at its display and turn its knob",
+    "RADIOS: rigctld, a Kenwood TS-2000, an RTL-SDR on rtl_tcp and an HF Signals zBitx to connect to. Nothing transmits",
+    "A simulated knob tunes the real Etere.AI on the Mac"
+  ] },
+  { "v": "0.3.0", "on": "2026-12-28", "lines": [
+    "CROWPANEL ROTARY: the ring round the display tunes, and the S meter runs round the edge",
+    "A board behind a USB to serial adapter works too, when you name its port"
+  ] },
+  { "v": "0.2.0", "on": "2026-12-27", "lines": [
+    "LILYGO T-EMBED: the Dial on a board you buy ready made, with a row of keys under the knob",
+    "The firmware can be written to a board from the browser"
+  ] },
+  { "v": "0.1.0", "on": "2026-12-26", "first": true, "lines": [
+    "Three projects to build: Etere Knob, Etere Dial and a shortwave receiver, with schematics, firmware and cases",
+    "The firmware runs in an emulator, with nothing built yet",
+    "The Mac program that connects them to Etere.AI"
+  ] }
+]

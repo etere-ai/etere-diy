@@ -23,3 +23,4 @@ node --check mac/etere-diy.mjs
 node mac/test.mjs
 node simulator/server/test.mjs
 node --test scripts/test-zbitx.mjs
+node --test scripts/test-install.mjs

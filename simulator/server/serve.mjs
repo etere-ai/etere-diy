@@ -9,6 +9,7 @@ import { BUILDS, Board } from './board.mjs';
 import { Rig, openKenwood, openRigctld } from './rig.mjs';
 import { open as openRTL } from './rtl.mjs';
 import { open as openAirspy } from './airspy.mjs';
+import { install, installed, start } from './install.mjs';
 
 const PAGE = fileURLToPath(new URL('..', import.meta.url)), ROOT = path.join(PAGE, '..');
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', mjs: 'text/javascript', js: 'text/javascript', json: 'application/json', wasm: 'application/wasm', jpg: 'image/jpeg', svg: 'image/svg+xml' };
@@ -16,6 +17,7 @@ const VERSION = readFileSync(path.join(ROOT, 'firmware/VERSION'), 'utf8').trim()
 // How to start this very copy from a terminal or from an AI's settings: the app says it itself, npx keeps its copy where nobody should point.
 const CLI = path.join(PAGE, 'server/cli.mjs');
 const COMMAND = process.env.ETERE_SIMULATOR ? [process.env.ETERE_SIMULATOR] : CLI.includes('node_modules') ? ['npx', '-y', '--allow-remote=root', 'https://etereai.com/simulator.tgz'] : ['node', CLI];
+const STUDIO = 'Etere Studio';
 const RELEASE = `https://github.com/etere-ai/etere-diy/releases/download/v${VERSION}`;
 
 /** The radios and their doors. */
@@ -54,14 +56,28 @@ export async function bench({ rigctld = 4532, kenwood = 4533, rtl = 1234, airspy
 /** The page of the simulator. `table`: what bench() gives. */
 export function serve(table, port = 8460) {
   const board = new Board();
-  let photo = null;
+  let photo = null, bringing = null;
+  // Etere Studio writes firmware with an AI and sends it here. It is a program for the Mac.
+  const studio = () => ({ can: process.platform === 'darwin', here: Boolean(installed(STUDIO)), busy: bringing });
+  async function toStudio() {
+    if (process.platform !== 'darwin') throw new Error('Etere Studio runs on a Mac');
+    const at = installed(STUDIO);
+    if (at || bringing !== null) return at && start(at);
+    bringing = .001;
+    try {
+      const release = await fetch('https://studio.etereai.com/release.json');
+      if (!release.ok) throw new Error(`studio.etereai.com ${release.status}`);
+      const { files } = await release.json();
+      start(await install(STUDIO, files[process.arch === 'arm64' ? 'arm64' : 'x86_64'], (x) => { bringing = x; }));
+    } finally { bringing = null; }
+  }
   const server = http.createServer(async (ask, answer) => {
     const url = new URL(ask.url, 'http://x');
     const here = `127.0.0.1:${server.address().port}`;
     // No other site may reach a radio through this port: not by a name of its own for 127.0.0.1, not from its pages.
     const { host, origin, 'sec-fetch-site': from, 'x-etere': ours } = ask.headers;
     const stranger = host !== here || (origin && origin !== `http://${here}`) || (from && !['same-origin', 'none'].includes(from)) || (ask.method !== 'GET' && !ours);
-    if (stranger && (ask.method !== 'GET' || /^\/(board|state|traffic|about)\b/.test(url.pathname))) return answer.writeHead(403).end();
+    if (stranger && (ask.method !== 'GET' || /^\/(board|state|traffic|about|studio)\b/.test(url.pathname))) return answer.writeHead(403).end();
     const news = () => {
       answer.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
       return (x) => answer.write(`data: ${JSON.stringify(x)}\n\n`);
@@ -83,6 +99,7 @@ export function serve(table, port = 8460) {
         }
         if (url.pathname === '/board/photo') photo = body;
         else if (url.pathname === '/board/stop') board.stop();
+        else if (url.pathname === '/studio') { await toStudio(); return reply(studio()); }
         else if (url.pathname === '/board/do') {
           const { turn, press, ms, pin, high, say, port: line, trace, pins, touch, drag } = JSON.parse(body);
           if (turn) await board.turn(turn);
@@ -106,6 +123,7 @@ export function serve(table, port = 8460) {
           const off = table.listen(send), timer = setInterval(send, 500);
           return answer.on('close', () => { off(); clearInterval(timer); });
         }
+        case '/studio': return reply(studio());
         case '/about': return reply({ version: VERSION, command: COMMAND });
         case '/traffic': {
           const tell = news();

@@ -40,7 +40,7 @@ cp "$shell" "$contents/MacOS/EtereHardwareSimulator"
 sed -e "s/@VERSION@/$version/" -e "s/@BUILD@/$build/" -e "s/@MACOS@/$macos/" app/Info.plist > "$contents/Info.plist"
 sed "s/@ENTRY@/$entry/" app/etere-simulator > "$resources/etere-simulator"
 chmod +x "$resources/etere-simulator"
-cp -R app/AppIcon.icns app/en.lproj app/it.lproj "$resources/"
+cp -R app/AppIcon.icns app/en.lproj "$resources/"
 tar xzf "$tar" -C "$contents/Helpers" --strip-components 2 "node-v$node-darwin-$kind/bin/node"
 
 # The simulator finds its files where they are in the repository.

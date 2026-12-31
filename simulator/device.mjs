@@ -7,6 +7,8 @@ const make = (tag, props) => Object.assign(document.createElement(tag), props);
 export function device(stage, build, photo, { pin, turn, finger, words }) {
   const bench = make('div', { className: 'bench-in' });
   const picture = make('img', { src: photo, alt: '' }), turning = make('img', { src: photo, alt: '' }), glass = make('canvas', {});
+  // Until the first picture there is no plane for it, and it would lie on the corner of the board.
+  glass.style.visibility = 'hidden';
   bench.append(picture, turning, glass);
   stage.replaceChildren(bench);
   const scale = () => { bench.style.transform = `scale(${stage.clientWidth / 1200})`; };
@@ -29,6 +31,7 @@ export function device(stage, build, photo, { pin, turn, finger, words }) {
     if (glass.width !== 2 * wide) {
       glass.width = 2 * wide; glass.height = 2 * high;
       glass.style.transform = css(plane(build.screen, 2 * wide, 2 * high));
+      glass.style.visibility = '';
     }
     const g = glass.getContext('2d');
     g.imageSmoothingEnabled = false;
