@@ -39,9 +39,9 @@ const word = (node) => { const n = owner(node); return n ? kind(n) : 'case'; };
 
 export class Model {
   #scene = new Scene(); #camera = new PerspectiveCamera(28, 1, 1, 5000); #ray = new Raycaster(); #lit = []; #thing; #texture; #asked = 0; #frame = 0;
-  /** onpick hears { word, name, what, model } of the part touched, or null. */
-  constructor(place, { onpick } = {}) {
-    this.place = place;
+  /** onpick hears { word, name, what, model } of the part touched, or null; `near` is how much closer than usual to stand. */
+  constructor(place, { onpick, near = 1 } = {}) {
+    this.place = place; this.near = near;
     const r = this.renderer = new WebGLRenderer({ antialias: true, alpha: true });
     r.toneMapping = NeutralToneMapping; r.toneMappingExposure = 1.05; r.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.#scene.environment = new PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; 
@@ -66,14 +66,16 @@ export class Model {
     let away = Math.hypot(x, y, z) * 2;
     for (let i = 0; i < 6; i++) {
       c.near = away / 100; c.far = away * 10; c.position.set(-0.35, 0.95, 0.9).setLength(away); c.lookAt(0, 0, 0); c.updateProjectionMatrix(); c.updateMatrixWorld();
-      away *= Math.max(...corners.map((v) => { const p = v.clone().project(c); return Math.max(Math.abs(p.x) / 0.84, Math.abs(p.y) / 0.74); }));
+      away *= Math.max(...corners.map((v) => { const p = v.clone().project(c); return Math.max(Math.abs(p.x) / 0.84, Math.abs(p.y) / 0.74) / this.near; }));
     }
     this.controls.minDistance = away * 0.12; this.controls.maxDistance = away * 2.2;
   }
   /** Shows a board, in its case or bare. */
-  async show(board, bare = false) {
+  show(board, bare = false) { return this.open(here(`models/${board}${bare ? '-board' : ''}.glb`), boards[board]?.title ?? board); }
+  /** Shows any model, from its address. */
+  async open(address, title) {
     const asked = ++this.#asked, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(here(`models/${board}${bare ? '-board' : ''}.glb`));
+    const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(address);
     if (asked !== this.#asked) return;
     this.light([]); if (this.#thing) { this.#scene.remove(this.#thing); this.#thing.traverse((n) => { n.geometry?.dispose(); }); }
     // The cable goes off the table: it would make the device small.
@@ -82,7 +84,7 @@ export class Model {
     this.#thing = new Group(); this.#thing.add(scene); this.#scene.add(this.#thing);
     this.parts = new Set(); const metal = new Set(); scene.traverse((n) => { if (!n.isMesh) return; this.parts.add(word(n)); if (n.material.metalness > 0.8) metal.add(n.material); });
     for (const m of metal) m.color.multiplyScalar(0.55);
-    this.controls.autoRotate = !still; this.renderer.domElement.setAttribute('aria-label', boards[board]?.title ?? board); this.#fit(); if (this.screen) this.live(this.screen);
+    this.controls.autoRotate = !still; this.renderer.domElement.setAttribute('aria-label', title); this.#fit(); if (this.screen) this.live(this.screen);
   }
   /** The canvas of the simulator, on the glass of the display. */
   live(canvas) {

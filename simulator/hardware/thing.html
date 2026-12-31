@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>A product, in three dimensions</title>
+<style>html, body, main { margin: 0; height: 100%; background: #0d0e10; } p { position: fixed; inset: auto 0 0; margin: 0; padding: 14px; text-align: center; font: 14px system-ui; color: #a8a49a; pointer-events: none; }</style>
+<main></main><p role="status">Opening the model…</p>
+<script type="module">
+// ?model= is the address of a .glb, ?title= its name: the shop's things, which are not boards of the simulator.
+import { Model } from './viewer.mjs';
+const asked = new URLSearchParams(location.search), said = document.querySelector('p');
+try { await new Model(document.querySelector('main')).open(asked.get('model'), asked.get('title')); said.textContent = 'Drag to turn it.'; } catch { said.textContent = 'The model could not be opened.'; }
+</script>
+</html>

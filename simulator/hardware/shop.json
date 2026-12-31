@@ -3,19 +3,27 @@
  "groups": [
   [
    "boards",
-   "Boards to program"
+   "Boards you can try here"
+  ],
+  [
+   "display",
+   "Displays and knobs"
+  ],
+  [
+   "module",
+   "Boards for your circuit"
   ],
   [
    "etere",
    "Radios to connect"
   ],
   [
-   "home",
-   "Radios for home"
-  ],
-  [
    "pocket",
    "Pocket radios"
+  ],
+  [
+   "home",
+   "Radios for home"
   ],
   [
    "antenna",
@@ -24,9 +32,13 @@
   [
    "mesh",
    "Messages without a network"
+  ],
+  [
+   "ham",
+   "Radios for the car"
   ]
  ],
- "note": "The shops sell and ship. These are affiliate links: we earn a commission and you pay the same price. Price brackets are in US dollars. The 15 dollars off come with our code ETEREAI, which goes into the Radioddity basket by itself: check it before you pay.",
+ "note": "The shops sell and ship. These are affiliate links: we earn a commission and you pay the same price. The price is the one on their page. The 15 dollars off come with our code ETEREAI, which goes into the Radioddity basket by itself: check it before you pay.",
  "items": [
   {
    "key": "embed4732",
@@ -41,6 +53,11 @@
     "900 mAh battery"
    ],
    "picture": "https://etereai.com/img/hardware/embed4732-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/embed4732-1-800.webp",
+    "https://etereai.com/img/hardware/embed4732-2-800.webp",
+    "https://etereai.com/img/hardware/embed4732-3-800.webp"
+   ],
    "buy": "https://lilygo.cc/products/t-embed-si4732?bg_ref=UKS4azUFBl",
    "board": "embed4732",
    "code": {
@@ -62,6 +79,11 @@
     "Knob"
    ],
    "picture": "https://etereai.com/img/hardware/tembed-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/tembed-1-800.webp",
+    "https://etereai.com/img/hardware/tembed-2-800.webp",
+    "https://etereai.com/img/hardware/tembed-3-800.webp"
+   ],
    "buy": "https://lilygo.cc/products/t-embed?bg_ref=UKS4azUFBl",
    "board": "embed",
    "code": {
@@ -83,6 +105,11 @@
     "LoRa, GPS and NFC"
    ],
    "picture": "https://etereai.com/img/hardware/pager-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/pager-1-800.webp",
+    "https://etereai.com/img/hardware/pager-2-800.webp",
+    "https://etereai.com/img/hardware/pager-3-800.webp"
+   ],
    "buy": "https://lilygo.cc/products/t-lora-pager?bg_ref=UKS4azUFBl",
    "board": "pager",
    "code": {
@@ -104,6 +131,12 @@
     "Knob and touch"
    ],
    "picture": "https://etereai.com/img/hardware/rotary-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/rotary-1-800.webp",
+    "https://etereai.com/img/hardware/rotary-2-800.webp",
+    "https://etereai.com/img/hardware/rotary-3-800.webp",
+    "https://etereai.com/img/hardware/rotary-4-800.webp"
+   ],
    "buy": "https://www.awin1.com/cread.php?awinmid=82721&awinaffid=3203142&ued=https%3A%2F%2Fwww.elecrow.com%2Fcrowpanel-1-28inch-hmi-esp32-rotary-display-240-240-ips-round-touch-knob-screen.html",
    "board": "rotary",
    "code": {
@@ -125,6 +158,11 @@
     "Six keys"
    ],
    "picture": "https://etereai.com/img/hardware/advance28-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/advance28-1-800.webp",
+    "https://etereai.com/img/hardware/advance28-2-800.webp",
+    "https://etereai.com/img/hardware/advance28-3-800.webp"
+   ],
    "buy": "https://www.awin1.com/cread.php?awinmid=82721&awinaffid=3203142&ued=https%3A%2F%2Fwww.elecrow.com%2Fcrowpanel-advance-2-8-hmi-esp32-ai-display-320x240-artificial-ips-intelligent-touchscreen.html",
    "board": "advance",
    "code": {
@@ -146,8 +184,17 @@
     "50 x 86 mm"
    ],
    "picture": "https://etereai.com/img/hardware/display28-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/display28-1-800.webp",
+    "https://etereai.com/img/hardware/display28-2-800.webp",
+    "https://etereai.com/img/hardware/display28-3-800.webp",
+    "https://etereai.com/img/hardware/display28-4-800.webp"
+   ],
    "buy": "https://www.awin1.com/cread.php?awinmid=82721&awinaffid=3203142&ued=https%3A%2F%2Fwww.elecrow.com%2F2-8-inch-320x240-spi-serial-tft-lcd-module-display-with-driver-ic-ili9341.html",
-   "board": "dial"
+   "makes": {
+    "board": "dial",
+    "name": "Etere Dial"
+   }
   },
   {
    "key": "starter",
@@ -162,8 +209,16 @@
     "Power module"
    ],
    "picture": "https://etereai.com/img/hardware/starter-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/starter-1-800.webp",
+    "https://etereai.com/img/hardware/starter-2-800.webp",
+    "https://etereai.com/img/hardware/starter-3-800.webp"
+   ],
    "buy": "https://www.awin1.com/cread.php?awinmid=82721&awinaffid=3203142&ued=https%3A%2F%2Fwww.elecrow.com%2Felecrow-upgraded-electronics-kit.html",
-   "board": "knob"
+   "makes": {
+    "board": "knob",
+    "name": "Etere Knob"
+   }
   },
   {
    "key": "m1",
@@ -178,6 +233,10 @@
     "GPS"
    ],
    "picture": "https://etereai.com/img/hardware/m1-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/m1-1-800.webp",
+    "https://etereai.com/img/hardware/m1-2-800.webp"
+   ],
    "buy": "https://www.awin1.com/cread.php?awinmid=82721&awinaffid=3203142&ued=https%3A%2F%2Fwww.elecrow.com%2Fthinknode-m1-meshtastic-lora-signal-transceiver-powered-by-nrf52840-with-154-screen-support-gps.html",
    "code": {
     "name": "Meshtastic",
@@ -198,6 +257,9 @@
     "1200 mAh battery"
    ],
    "picture": "https://etereai.com/img/hardware/m5-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/m5-1-800.webp"
+   ],
    "buy": "https://www.awin1.com/cread.php?awinmid=82721&awinaffid=3203142&ued=https%3A%2F%2Fwww.elecrow.com%2Fthinknode-m5-meshtastic-lora-signal-transceiver-esp32-s3-1-54-screen-gps-function.html",
    "code": {
     "name": "Meshtastic",
@@ -218,6 +280,10 @@
     "Two antennas included"
    ],
    "picture": "https://etereai.com/img/hardware/dp666-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/dp666-1-800.webp",
+    "https://etereai.com/img/hardware/dp666-2-800.webp"
+   ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-dp-666%3Fref%3Duyujibnc",
    "off": 15
   },
@@ -234,6 +300,10 @@
     "Replaceable battery"
    ],
    "picture": "https://etereai.com/img/hardware/x6200-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/x6200-1-800.webp",
+    "https://etereai.com/img/hardware/x6200-2-800.webp"
+   ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-x6200%3Fref%3Duyujibnc",
    "off": 15,
    "code": {
@@ -255,6 +325,10 @@
     "3000 mAh battery"
    ],
    "picture": "https://etereai.com/img/hardware/x6100-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/x6100-1-800.webp",
+    "https://etereai.com/img/hardware/x6100-2-800.webp"
+   ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-x6100%3Fref%3Duyujibnc",
    "off": 15,
    "code": {
@@ -276,6 +350,9 @@
     "0.5 to 30 MHz"
    ],
    "picture": "https://etereai.com/img/hardware/g90-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/g90-1-800.webp"
+   ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-g90-hf-transceiver%3Fref%3Duyujibnc",
    "off": 15,
    "code": {
@@ -297,6 +374,10 @@
     "PL-259 plug"
    ],
    "picture": "https://etereai.com/img/hardware/hf008-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/hf008-1-800.webp",
+    "https://etereai.com/img/hardware/hf008-2-800.webp"
+   ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fradioddity-hf008-antenna%3Fref%3Duyujibnc",
    "off": 15
   },
@@ -313,6 +394,10 @@
     "For the Xiegu G90"
    ],
    "picture": "https://etereai.com/img/hardware/de19-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/de19-1-800.webp",
+    "https://etereai.com/img/hardware/de19-2-800.webp"
+   ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-de-19%3Fref%3Duyujibnc",
    "off": 15
   },
@@ -329,6 +414,10 @@
     "5000 mAh battery"
    ],
    "picture": "https://etereai.com/img/hardware/mlite880-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/mlite880-1-800.webp",
+    "https://etereai.com/img/hardware/mlite880-2-800.webp"
+   ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-mlite-880%3Fref%3Duyujibnc",
    "off": 15
   },
@@ -345,6 +434,10 @@
     "3.5-inch touchscreen"
    ],
    "picture": "https://etereai.com/img/hardware/dsp2-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/dsp2-1-800.webp",
+    "https://etereai.com/img/hardware/dsp2-2-800.webp"
+   ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-dsp2%3Fref%3Duyujibnc",
    "off": 15,
    "out": true
@@ -362,6 +455,10 @@
     "Bluetooth and headphones"
    ],
    "picture": "https://etereai.com/img/hardware/ats200-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/ats200-1-800.webp",
+    "https://etereai.com/img/hardware/ats200-2-800.webp"
+   ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-ats200%3Fref%3Duyujibnc",
    "off": 15
   },
@@ -378,6 +475,9 @@
     "SSB, aircraft and CB"
    ],
    "picture": "https://etereai.com/img/hardware/rf780-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/rf780-1-800.webp"
+   ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-rf780%3Fref%3Duyujibnc",
    "off": 15
   },
@@ -394,6 +494,10 @@
     "Replaceable battery"
    ],
    "picture": "https://etereai.com/img/hardware/rf320-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/rf320-1-800.webp",
+    "https://etereai.com/img/hardware/rf320-2-800.webp"
+   ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-rf320%3Fref%3Duyujibnc",
    "off": 15
   },
@@ -410,6 +514,11 @@
     "1600 memories"
    ],
    "picture": "https://etereai.com/img/hardware/rf919-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/rf919-1-800.webp",
+    "https://etereai.com/img/hardware/rf919-2-800.webp",
+    "https://etereai.com/img/hardware/rf919-3-800.webp"
+   ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-rf919%3Fref%3Duyujibnc",
    "off": 15
   },
@@ -426,6 +535,10 @@
     "Listed for the RF919"
    ],
    "picture": "https://etereai.com/img/hardware/sw001-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/sw001-1-800.webp",
+    "https://etereai.com/img/hardware/sw001-2-800.webp"
+   ],
    "buy": "https://www.radioddity.com/products/raddy-sw001?ref=uyujibnc"
   },
   {
@@ -441,6 +554,10 @@
     "12.5 x 10 cm"
    ],
    "picture": "https://etereai.com/img/hardware/donutwb-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/donutwb-1-800.webp",
+    "https://etereai.com/img/hardware/donutwb-2-800.webp"
+   ],
    "buy": "https://www.radioddity.com/products/raddy-donut-wb-antenna?ref=uyujibnc"
   },
   {
@@ -456,6 +573,9 @@
     "Male SMA connector"
    ],
    "picture": "https://etereai.com/img/hardware/donutmwsw-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/donutmwsw-1-800.webp"
+   ],
    "buy": "https://www.radioddity.com/products/raddy-donut-mw-sw-antenna?ref=uyujibnc"
   },
   {
@@ -471,6 +591,9 @@
     "Calibration kit included"
    ],
    "picture": "https://etereai.com/img/hardware/nanovna-1-800.webp",
+   "pictures": [
+    "https://etereai.com/img/hardware/nanovna-1-800.webp"
+   ],
    "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fnanovna-h4%3Fref%3Duyujibnc",
    "off": 15,
    "code": {
@@ -478,6 +601,692 @@
     "url": "https://github.com/hugen79/NanoVNA-H",
     "licence": null
    }
+  },
+  {
+   "key": "tdisplays3",
+   "name": "LILYGO T-Display-S3",
+   "group": "display",
+   "shop": "LILYGO",
+   "under": 20,
+   "says": "The small display board most first projects start from. Two buttons, plenty of free pins and a battery socket.",
+   "chips": [
+    "1.9 inch, 170 x 320",
+    "ESP32-S3, 16 MB",
+    "Two buttons"
+   ],
+   "picture": "https://studio.etereai.com/shop/tdisplays3-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/tdisplays3-1.webp",
+    "https://studio.etereai.com/shop/tdisplays3-2.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t-display-s3?bg_ref=UKS4azUFBl",
+   "model": "https://studio.etereai.com/shop/tdisplays3.glb",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-Display-S3",
+    "licence": "MIT"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Display-S3/blob/main/schematic/T_Display_S3.pdf"
+    },
+    {
+     "name": "3D file of the maker",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Display-S3/blob/main/dimensions/t-display-s3-full.stp"
+    }
+   ]
+  },
+  {
+   "key": "amoled143",
+   "name": "LILYGO T-Display-S3 AMOLED 1.43",
+   "group": "display",
+   "shop": "LILYGO",
+   "under": 40,
+   "says": "A round AMOLED display with deep blacks, for a clock, a gauge or the dial of a radio.",
+   "chips": [
+    "466 x 466, round",
+    "ESP32-S3, 16 MB",
+    "Touch"
+   ],
+   "picture": "https://studio.etereai.com/shop/amoled143-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/amoled143-1.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t-display-s3-amoled-1-64?bg_ref=UKS4azUFBl",
+   "model": "https://studio.etereai.com/shop/amoled143.glb",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-Display-S3-AMOLED-1.43-1.75",
+    "licence": "MIT"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Display-S3-AMOLED-1.43-1.75/blob/main/project/T-Display-S3-AMOLED-1.43-1.75_V1.0.pdf"
+    },
+    {
+     "name": "3D file of the maker",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Display-S3-AMOLED-1.43-1.75/blob/main/structure/3D_PCB_T-Display-S3-AMOLED-1.43-1.75_V1.0_202504081815.step"
+    }
+   ]
+  },
+  {
+   "key": "tencoder",
+   "name": "LILYGO T-Encoder Pro",
+   "group": "display",
+   "shop": "LILYGO",
+   "under": 40,
+   "says": "A knob with a round AMOLED display in the middle. It can be the tuning knob of your radio.",
+   "chips": [
+    "Knob and touch",
+    "ESP32-S3, 16 MB",
+    "Buzzer"
+   ],
+   "picture": "https://studio.etereai.com/shop/tencoder-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/tencoder-1.webp",
+    "https://studio.etereai.com/shop/tencoder-2.webp",
+    "https://studio.etereai.com/shop/tencoder-3.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t-encoder-pro?bg_ref=UKS4azUFBl",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-Encoder-Pro",
+    "licence": "GPL-3.0"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Encoder-Pro/blob/arduino-esp32-libs_V3.0.7/project/%5BSCH%5D%5BT-Encoder-Pro_V1.0%5D.pdf"
+    }
+   ]
+  },
+  {
+   "key": "tcircle",
+   "name": "LILYGO T-Circle S3",
+   "group": "display",
+   "shop": "LILYGO",
+   "under": 25,
+   "says": "A round button you can talk to: a tiny touch display, a microphone and a speaker.",
+   "chips": [
+    "0.75 inch, round",
+    "Microphone and speaker",
+    "ESP32-S3"
+   ],
+   "picture": "https://studio.etereai.com/shop/tcircle-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/tcircle-1.webp",
+    "https://studio.etereai.com/shop/tcircle-2.webp",
+    "https://studio.etereai.com/shop/tcircle-3.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t-circle-s3?bg_ref=UKS4azUFBl",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-Circle-S3",
+    "licence": "GPL-3.0"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Circle-S3/blob/arduino-esp32-libs_V2.0.14/project/T-Circle-S3_V1.0.pdf"
+    }
+   ]
+  },
+  {
+   "key": "tpanel",
+   "name": "LILYGO T-Panel S3",
+   "group": "display",
+   "shop": "LILYGO",
+   "under": 60,
+   "says": "A square touch panel for the wall or the desk, with screw terminals for a wired bus.",
+   "chips": [
+    "480 x 480 touch",
+    "RS485 or CAN",
+    "7 to 24 volts"
+   ],
+   "picture": "https://studio.etereai.com/shop/tpanel-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/tpanel-1.webp",
+    "https://studio.etereai.com/shop/tpanel-2.webp",
+    "https://studio.etereai.com/shop/tpanel-3.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t-panel-s3?bg_ref=UKS4azUFBl",
+   "model": "https://studio.etereai.com/shop/tpanel.glb",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-Panel",
+    "licence": "GPL-3.0"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Panel/blob/main/project/T-Panel_V1.2.pdf"
+    },
+    {
+     "name": "3D file of the maker",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Panel/blob/main/structure/T-Panel_V1.2.step"
+    }
+   ]
+  },
+  {
+   "key": "tdisplayp4",
+   "name": "LILYGO T-Display P4",
+   "group": "display",
+   "shop": "LILYGO",
+   "under": 120,
+   "says": "The fast one: an ESP32-P4 behind a large touch display, in a case that looks like a rugged phone.",
+   "chips": [
+    "ESP32-P4",
+    "4 inch touch",
+    "Camera and Ethernet"
+   ],
+   "picture": "https://studio.etereai.com/shop/tdisplayp4-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/tdisplayp4-1.webp",
+    "https://studio.etereai.com/shop/tdisplayp4-2.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t-display-p4?bg_ref=UKS4azUFBl",
+   "model": "https://studio.etereai.com/shop/tdisplayp4.glb",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-Display-P4",
+    "licence": "GPL-3.0"
+   },
+   "papers": [
+    {
+     "name": "3D file of the maker",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Display-P4/blob/main/structure/H753.stp"
+    }
+   ]
+  },
+  {
+   "key": "tkeyboard",
+   "name": "LILYGO T-Keyboard S3 Pro",
+   "group": "display",
+   "shop": "LILYGO",
+   "under": 65,
+   "says": "Four keys with a display inside each one, and a knob. The label on the key is whatever your program draws.",
+   "chips": [
+    "Four display keys",
+    "Knob",
+    "More units snap on"
+   ],
+   "picture": "https://studio.etereai.com/shop/tkeyboard-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/tkeyboard-1.webp",
+    "https://studio.etereai.com/shop/tkeyboard-2.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t-keyboard-s3-pro?bg_ref=UKS4azUFBl",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-Keyboard-S3-Pro",
+    "licence": "GPL-3.0"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Keyboard-S3-Pro/blob/main/project/SCH_T-Keyboard-S3-Pro_MCU_V1.1.pdf"
+    }
+   ]
+  },
+  {
+   "key": "t547",
+   "name": "LILYGO T5 4.7 inch e-paper",
+   "group": "display",
+   "shop": "LILYGO",
+   "under": 45,
+   "says": "An electronic paper display that keeps its picture with no power. Good for schedules, weather and band conditions.",
+   "chips": [
+    "960 x 540, 16 greys",
+    "ESP32-S3, 16 MB",
+    "Runs on a battery"
+   ],
+   "picture": "https://studio.etereai.com/shop/t547-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/t547-1.webp",
+    "https://studio.etereai.com/shop/t547-2.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t5-4-7-inch-e-paper-v2-3?bg_ref=UKS4azUFBl",
+   "model": "https://studio.etereai.com/shop/t547.glb",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/LilyGo-EPD47",
+    "licence": "GPL-3.0"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/LilyGo-EPD47/blob/esp32s3/schematic/T5-ePaper-S3-V2.3.pdf"
+    },
+    {
+     "name": "3D file of the maker",
+     "url": "https://github.com/Xinyuan-LilyGO/LilyGo-EPD47/blob/esp32s3/shell/style2/full.stp"
+    }
+   ]
+  },
+  {
+   "key": "tqtc6",
+   "name": "LILYGO T-QT C6",
+   "group": "display",
+   "shop": "LILYGO",
+   "under": 25,
+   "says": "A complete computer with a touch display, two thumbnails wide.",
+   "chips": [
+    "0.85 inch touch",
+    "ESP32-C6",
+    "Wi-Fi 6 and Zigbee"
+   ],
+   "picture": "https://studio.etereai.com/shop/tqtc6-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/tqtc6-1.webp",
+    "https://studio.etereai.com/shop/tqtc6-2.webp",
+    "https://studio.etereai.com/shop/tqtc6-3.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t-qt-c6?bg_ref=UKS4azUFBl",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-QT-C6",
+    "licence": "GPL-3.0"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-QT-C6/blob/main/project/T-QT-C6_V1.2/T-QT-C6_MCU_V1.2.pdf"
+    }
+   ]
+  },
+  {
+   "key": "tcamera",
+   "name": "LILYGO T-Camera Plus S3",
+   "group": "display",
+   "shop": "LILYGO",
+   "under": 40,
+   "says": "A camera on one side and a touch display on the other, with microphone and speaker.",
+   "chips": [
+    "Camera",
+    "1.3 inch touch",
+    "ESP32-S3, 16 MB"
+   ],
+   "picture": "https://studio.etereai.com/shop/tcamera-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/tcamera-1.webp",
+    "https://studio.etereai.com/shop/tcamera-2.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t-camera-plus-s3?bg_ref=UKS4azUFBl",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-CameraPlus-S3",
+    "licence": "GPL-3.0"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-CameraPlus-S3/blob/arduino-esp32-libs_V2.0.14/project/T-CameraPlus-S3_V1.0-V1.1_20241109.pdf"
+    }
+   ]
+  },
+  {
+   "key": "t7s3",
+   "name": "LILYGO T7-S3",
+   "group": "module",
+   "shop": "LILYGO",
+   "under": 10,
+   "says": "The plain board for your own circuit: no display, many pins, a battery socket. It costs little, so take two.",
+   "chips": [
+    "ESP32-S3, 16 MB",
+    "Battery charger",
+    "Many free pins"
+   ],
+   "picture": "https://studio.etereai.com/shop/t7s3-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/t7s3-1.webp",
+    "https://studio.etereai.com/shop/t7s3-2.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t7-s3?bg_ref=UKS4azUFBl",
+   "model": "https://studio.etereai.com/shop/t7s3.glb",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T7-S3",
+    "licence": "MIT"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T7-S3/blob/main/schematic/T7S3-V1.2.pdf"
+    },
+    {
+     "name": "3D file of the maker",
+     "url": "https://github.com/Xinyuan-LilyGO/T7-S3/blob/main/3D_File/T7S3-V1.2.stp"
+    }
+   ]
+  },
+  {
+   "key": "tdongle",
+   "name": "LILYGO T-Dongle-S3",
+   "group": "module",
+   "shop": "LILYGO",
+   "under": 15,
+   "says": "It looks like a USB stick, and inside there is an ESP32-S3 with a small display, a light and a card slot.",
+   "chips": [
+    "Plugs into USB",
+    "0.96 inch display",
+    "microSD"
+   ],
+   "picture": "https://studio.etereai.com/shop/tdongle-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/tdongle-1.webp",
+    "https://studio.etereai.com/shop/tdongle-2.webp",
+    "https://studio.etereai.com/shop/tdongle-3.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t-dongle-s3?bg_ref=UKS4azUFBl",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-Dongle-S3",
+    "licence": "MIT"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Dongle-S3/blob/main/schematic/T-Dongle-S3.pdf"
+    }
+   ]
+  },
+  {
+   "key": "tfpga",
+   "name": "LILYGO T-FPGA",
+   "group": "module",
+   "shop": "LILYGO",
+   "under": 25,
+   "says": "An ESP32-S3 next to a small FPGA, for those who want to draw their own logic.",
+   "chips": [
+    "Gowin GW1NSR-4C",
+    "ESP32-S3, 16 MB",
+    "M.2 module"
+   ],
+   "picture": "https://studio.etereai.com/shop/tfpga-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/tfpga-1.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t-fpga?bg_ref=UKS4azUFBl",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-FPGA",
+    "licence": "MIT"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-FPGA/blob/main/schematic/T-FPGA-V1.0%20CORE.pdf"
+    }
+   ]
+  },
+  {
+   "key": "tcan485",
+   "name": "LILYGO T-CAN485",
+   "group": "module",
+   "shop": "LILYGO",
+   "under": 15,
+   "says": "It speaks the two buses of cars, boats and machines: CAN and RS485.",
+   "chips": [
+    "CAN and RS485",
+    "ESP32",
+    "5 to 12 volts"
+   ],
+   "picture": "https://studio.etereai.com/shop/tcan485-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/tcan485-1.webp",
+    "https://studio.etereai.com/shop/tcan485-2.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t-can485?bg_ref=UKS4azUFBl",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-CAN485",
+    "licence": "MIT"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-CAN485/blob/arduino-esp32-libs_v3.0.1/project/T-CAN485.pdf"
+    }
+   ]
+  },
+  {
+   "key": "t2can",
+   "name": "LILYGO T-2CAN",
+   "group": "module",
+   "shop": "LILYGO",
+   "under": 30,
+   "says": "Two separate CAN buses on one board, to read one and write to the other.",
+   "chips": [
+    "Two CAN buses",
+    "ESP32-S3, 16 MB",
+    "CAN FD version too"
+   ],
+   "picture": "https://studio.etereai.com/shop/t2can-1.webp",
+   "pictures": [
+    "https://studio.etereai.com/shop/t2can-1.webp"
+   ],
+   "buy": "https://lilygo.cc/products/t-2can?bg_ref=UKS4azUFBl",
+   "model": "https://studio.etereai.com/shop/t2can.glb",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-2Can",
+    "licence": "MIT"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-2Can/blob/main/project/T-2Can_V1.0.pdf"
+    },
+    {
+     "name": "3D file of the maker",
+     "url": "https://github.com/Xinyuan-LilyGO/T-2Can/blob/main/structure/T-2Can_v1.0_202602251123.step"
+    }
+   ]
+  },
+  {
+   "key": "tconnect",
+   "name": "LILYGO T-Connect Pro",
+   "group": "module",
+   "shop": "LILYGO",
+   "under": 75,
+   "says": "For the electrical cabinet: a touch display, wired buses, Ethernet, LoRa and a relay in one box.",
+   "chips": [
+    "CAN, RS485, RS232",
+    "Ethernet and LoRa",
+    "10 A relay"
+   ],
+   "buy": "https://lilygo.cc/products/t-connect-pro?bg_ref=UKS4azUFBl",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-Connect-Pro",
+    "licence": "GPL-3.0"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Connect-Pro/blob/main/project/T-Connect-Pro_V1.0.pdf"
+    },
+    {
+     "name": "3D file of the maker",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Connect-Pro/blob/main/3D_File/h76100.stl"
+    }
+   ]
+  },
+  {
+   "key": "tdeckpro",
+   "name": "LILYGO T-Deck Pro",
+   "group": "mesh",
+   "shop": "LILYGO",
+   "under": 100,
+   "says": "A keyboard, an e-paper touch display, LoRa and GPS. It writes to your friends where the phone has no signal.",
+   "chips": [
+    "3.1 inch e-paper",
+    "Keyboard",
+    "LoRa and GPS"
+   ],
+   "buy": "https://lilygo.cc/products/t-deck-pro?bg_ref=UKS4azUFBl",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-Deck-Pro",
+    "licence": "GPL-3.0"
+   },
+   "papers": [
+    {
+     "name": "3D file of the maker",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Deck-Pro/blob/master/case/surface-covre.stl"
+    }
+   ]
+  },
+  {
+   "key": "techo",
+   "name": "LILYGO T-Echo",
+   "group": "mesh",
+   "shop": "LILYGO",
+   "under": 55,
+   "says": "A small Meshtastic node with an e-paper display that lasts for days on one charge.",
+   "chips": [
+    "LoRa and GPS",
+    "nRF52840",
+    "1.54 inch e-paper"
+   ],
+   "buy": "https://lilygo.cc/products/t-echo-lilygo?bg_ref=UKS4azUFBl",
+   "code": {
+    "name": "LILYGO on GitHub",
+    "url": "https://github.com/Xinyuan-LilyGO/T-Echo",
+    "licence": "MIT"
+   },
+   "papers": [
+    {
+     "name": "Wiring diagram",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Echo/blob/main/schematic/T-Echo_Schematic.pdf"
+    },
+    {
+     "name": "3D file of the maker",
+     "url": "https://github.com/Xinyuan-LilyGO/T-Echo/blob/main/dimensions/t-echo_3d.stl"
+    }
+   ]
+  },
+  {
+   "key": "g106",
+   "name": "Xiegu G106",
+   "group": "etere",
+   "shop": "Radioddity",
+   "says": "A small shortwave radio that receives and transmits with 5 watts. It fits in a rucksack.",
+   "chips": [
+    "5 watts",
+    "Shortwave",
+    "Portable"
+   ],
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-g106%3Fref%3Duyujibnc",
+   "off": 15
+  },
+  {
+   "key": "xpa125b",
+   "name": "Xiegu XPA125B",
+   "group": "etere",
+   "shop": "Radioddity",
+   "says": "It takes the few watts of a small radio to about a hundred, and tunes the antenna by itself.",
+   "chips": [
+    "100 to 125 watts",
+    "Antenna tuner",
+    "1.8 to 30 MHz"
+   ],
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-xpa125b%3Fref%3Duyujibnc",
+   "off": 15
+  },
+  {
+   "key": "gy03",
+   "name": "Xiegu GY03 speaker",
+   "group": "etere",
+   "shop": "Radioddity",
+   "says": "An external speaker, for hearing the small radios well on the desk.",
+   "chips": [
+    "3 watts",
+    "3.5 mm plug"
+   ],
+   "buy": "https://www.radioddity.com/products/xiegu-gy03-external-speaker?ref=uyujibnc"
+  },
+  {
+   "key": "vg4",
+   "name": "Xiegu VG4",
+   "group": "antenna",
+   "shop": "Radioddity",
+   "says": "A vertical antenna for the garden or the roof, on four shortwave bands.",
+   "chips": [
+    "40, 20, 15 and 10 metres",
+    "Vertical"
+   ],
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fxiegu-vg4%3Fref%3Duyujibnc",
+   "off": 15
+  },
+  {
+   "key": "rf760",
+   "name": "Raddy RF760",
+   "group": "pocket",
+   "shop": "Radioddity",
+   "says": "A small radio that hears nearly everything: FM, shortwave with SSB, airband and weather.",
+   "chips": [
+    "SSB",
+    "700 memories",
+    "Airband and marine"
+   ],
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fraddy-rf760%3Fref%3Duyujibnc",
+   "off": 15
+  },
+  {
+   "key": "rf75a",
+   "name": "Raddy RF75A",
+   "group": "pocket",
+   "shop": "Radioddity",
+   "says": "A pocket shortwave radio that charges from USB-C.",
+   "chips": [
+    "FM, AM and shortwave",
+    "Weather band",
+    "USB-C"
+   ],
+   "buy": "https://www.radioddity.com/products/raddy-rf75a?ref=uyujibnc"
+  },
+  {
+   "key": "rf750",
+   "name": "Raddy RF750 Plus",
+   "group": "pocket",
+   "shop": "Radioddity",
+   "says": "A tiny shortwave radio for the suitcase.",
+   "chips": [
+    "FM, AM and shortwave",
+    "Pocket size"
+   ],
+   "buy": "https://www.radioddity.com/products/raddy-rf750-plus?ref=uyujibnc"
+  },
+  {
+   "key": "db25d",
+   "name": "Radioddity DB25-D",
+   "group": "ham",
+   "shop": "Radioddity",
+   "says": "A small digital radio for the car, with GPS and Bluetooth. You need an amateur licence to transmit.",
+   "chips": [
+    "20 watts, VHF and UHF",
+    "DMR and APRS",
+    "Bluetooth"
+   ],
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fradioddity-db25d%3Fref%3Duyujibnc",
+   "off": 15
+  },
+  {
+   "key": "db20g",
+   "name": "Radioddity DB20-G",
+   "group": "ham",
+   "shop": "Radioddity",
+   "says": "A small radio for the car on the GMRS channels of the United States, where it needs a licence.",
+   "chips": [
+    "20 watts",
+    "500 channels",
+    "GMRS, USA"
+   ],
+   "buy": "https://www.radioddity.com/discount/ETEREAI?redirect=%2Fproducts%2Fradioddity-db20g%3Fref%3Duyujibnc",
+   "off": 15
   }
  ]
 }
