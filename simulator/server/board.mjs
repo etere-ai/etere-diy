@@ -11,8 +11,8 @@ import { crc32, deflateSync } from 'node:zlib';
 import { host, start, turn, under } from '../chip.mjs';
 
 host.bytes = async (url) => { const b = await readFile(url); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-host.worker = () => {
-  const thread = new Worker(new URL('thread.mjs', import.meta.url));
+host.worker = (url) => {
+  const thread = new Worker(new URL('thread.mjs', import.meta.url), { workerData: url.href });
   thread.on('message', (data) => thread.onmessage({ data })).on('error', (e) => thread.onerror(e));
   return thread;
 };
@@ -74,6 +74,7 @@ export class Board extends EventEmitter {
   #on() { if (!this.#chip) throw new Error('no board is running'); return this.#chip; }
 
   pin(n, high) { this.#on().pin(n, high); }
+  volts(n, v) { this.#on().volts(n, v); }
   say(line, port = 'usb') { this.#on().say(line, port); }
   /** Turns the knob, clockwise for a number above zero. The clicks of everyone wait for each other. */
   turn(clicks) {

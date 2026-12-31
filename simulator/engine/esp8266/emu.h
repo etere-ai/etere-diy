@@ -29,6 +29,7 @@
 #define EXC_LOADSTORE_ERR  3
 #define EXC_LEVEL1_INT     4
 #define EXC_DIV0           6
+#define EXC_UNALIGNED      9
 #define EXC_IFETCH_PROHIB  20
 #define EXC_LOAD_PROHIB    28
 #define EXC_STORE_PROHIB   29
@@ -76,6 +77,7 @@ enum boot_stage {
 
 typedef struct {
     uint64_t cycles;        // CPU cycles (1 per instruction)
+    uint64_t idle;          // of these, the ones spent waiting for an interrupt
     uint64_t tick;          // virtual time in 1/160 us units
     uint32_t tpc;           // ticks per cycle: 1 at 160 MHz, 2 at 80 MHz
     uint32_t cpu_mhz;
@@ -160,7 +162,9 @@ void soc_flash_command(uint32_t cmd);
 uint32_t spi_flash_read(uint32_t addr, void *dst, uint32_t n);
 uint32_t spi_flash_write(uint32_t addr, const void *src, uint32_t n);
 uint32_t spi_flash_erase(uint32_t addr, uint32_t n);
+void soc_set_analogue(uint32_t reading);
 void uart_tx_byte(int u, uint8_t b);
+__attribute__((noreturn)) void emu_sleep(uint64_t ticks);  // deep sleep, for so many E.tick
 
 // rom.c
 void rom_init(void);

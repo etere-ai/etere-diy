@@ -183,12 +183,14 @@ static inline uint32_t nsa(uint32_t x)
 // Fast-path memory for DRAM/IRAM, everything else through soc.c.
 static inline uint32_t ld32(uint32_t a)
 {
+    if (a & 3) return mem_ld32(a);
     if (a - DRAM_BASE < DRAM_SIZE) return rd32le(mem_dram + (a - DRAM_BASE));
     if (a - IRAM_BASE < IRAM_SIZE) return rd32le(mem_iram + (a - IRAM_BASE));
     return mem_ld32(a);
 }
 static inline void st32(uint32_t a, uint32_t v)
 {
+    if (a & 3) { mem_st32(a, v); return; }
     if (a - DRAM_BASE < DRAM_SIZE) { memcpy(mem_dram + (a - DRAM_BASE), &v, 4); return; }
     if (a - IRAM_BASE < IRAM_SIZE) { memcpy(mem_iram + (a - IRAM_BASE), &v, 4); return; }
     mem_st32(a, v);
@@ -200,7 +202,7 @@ static inline uint32_t ld8(uint32_t a)
 }
 static inline uint32_t ld16(uint32_t a)
 {
-    if (a - DRAM_BASE < DRAM_SIZE) { uint16_t v; memcpy(&v, mem_dram + (a - DRAM_BASE), 2); return v; }
+    if (a - DRAM_BASE < DRAM_SIZE && !(a & 1)) { uint16_t v; memcpy(&v, mem_dram + (a - DRAM_BASE), 2); return v; }
     return mem_ld16(a);
 }
 static inline void st8(uint32_t a, uint32_t v)
@@ -210,7 +212,7 @@ static inline void st8(uint32_t a, uint32_t v)
 }
 static inline void st16(uint32_t a, uint32_t v)
 {
-    if (a - DRAM_BASE < DRAM_SIZE) { uint16_t h = (uint16_t)v; memcpy(mem_dram + (a - DRAM_BASE), &h, 2); return; }
+    if (a - DRAM_BASE < DRAM_SIZE && !(a & 1)) { uint16_t h = (uint16_t)v; memcpy(mem_dram + (a - DRAM_BASE), &h, 2); return; }
     mem_st16(a, v);
 }
 
@@ -850,13 +852,18 @@ int cpu_run(uint32_t stop_pc)
     E.fault_jmp = &jb;
     setjmp(jb);   // a faulting guest access lands here with the exception already raised
     for (;;) {
-        if (E.tick >= E.next_event) soc_events();
+        if (E.tick >= E.next_event) {
+            soc_events();
+            // Back to the worker, but never from inside a call the ROM has made: its half is on our own stack.
+            if (E.stop && !E.call_depth) { E.stop = STOP_NONE; E.fault_jmp = prev; return STOP_QUIT; }
+        }
         if (E.irq_req) take_irq();
         if (C.waiting) {
             if (E.next_event > E.tick) {
                 uint64_t d = E.next_event - E.tick;
                 E.tick = E.next_event;
                 E.cycles += d / E.tpc;
+                E.idle += d / E.tpc;
             }
             continue;
         }

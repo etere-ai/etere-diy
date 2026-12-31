@@ -37,8 +37,8 @@ export async function develop(root, yours) {
       make('h3', {}, 'Any other'), code(JSON.stringify({ mcpServers: { 'etere-simulator': { command: command[0], args: [...command.slice(1), 'mcp'] } } }, null, 2)),
       make('p', {}, 'An AI without MCP can use the commands on the left.')),
     make('section', {}, make('h2', {}, 'What is simulated'), rows(
-      ['Processors', 'ESP32, ESP32-S3, ESP32-C3 and ESP32-C6, instruction by instruction, from their own boot ROM'],
-      ['Displays', 'ST7789, ILI9341, GC9A01, ST7735, ILI9486, ILI9488 and SSD1351, on SPI. ESP32-S3 only'],
+      ['Processors', 'ESP32, ESP32-S3, ESP32-C3 and ESP32-C6, instruction by instruction, from their own boot ROM. ESP8266, with its ROM written again. Arduino Uno'],
+      ['Displays', 'ST7789, ILI9341, GC9A01, ST7735, ILI9486, ILI9488 and SSD1351, on SPI, on the ESP32-S3. SSD1306 and ILI9341 on the ESP8266 and the Uno'],
       ['Sensors', 'BMP280, BME280 and others on I2C; WS2812 LEDs. ESP32-S3 only'],
       ['Pins', 'Buttons, encoders, and a logic analyser that writes VCD for PulseView and GTKWave'],
       ['Radios', 'Hamlib rigctld, Kenwood TS-2000 CAT, rtl_tcp, Airspy HF+ Discovery and Mini on SPY Server, and HF Signals zBitx, each on its port'])),

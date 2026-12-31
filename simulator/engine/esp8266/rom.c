@@ -411,6 +411,9 @@ void rom_wake_scheduler(void)
 
 // interrupts and exceptions
 FN(r_isr_attach) { uint32_t n = A2 & 15; isr[n].fn = A3; isr[n].arg = A4; RETV(); }
+// MicroPython keeps interrupts out with these; the levels are the ones they leave on a chip.
+FN(r_intr_lock)   { C.ps = (C.ps & ~PS_INTLEVEL) | 3; RETV(); }
+FN(r_intr_unlock) { C.ps &= ~PS_INTLEVEL; RETV(); }
 FN(r_isr_mask)   { C.intenable &= ~A2; irq_update(); RETV(); }
 FN(r_isr_unmask) { C.intenable |= A2; irq_update(); RETV(); }
 FN(r_set_exc_handler) {
@@ -647,6 +650,8 @@ static const rom_entry_t rom_table[] = {
     { 0x40000dd0, "ets_task", r_ets_task },
     { 0x40000e04, "ets_run", r_ets_run },
     { 0x40000e24, "ets_post", r_ets_post },
+    { 0x40000f74, "ets_intr_lock", r_intr_lock },
+    { 0x40000f80, "ets_intr_unlock", r_intr_unlock },
     { 0x40000f88, "ets_isr_attach", r_isr_attach },
     { 0x40000f98, "ets_isr_mask", r_isr_mask },
     { 0x40000fa8, "ets_isr_unmask", r_isr_unmask },
@@ -663,8 +668,10 @@ static const rom_entry_t rom_table[] = {
     { 0x400025e0, "rtc_get_reset_reason", r_reset_reason },
     { 0x40002a88, "ets_strcpy", r_strcpy },
     { 0x40002a98, "ets_strncpy", r_strncpy },
+    { 0x40002aa8, "ets_strcmp", r_strcmp },
     { 0x40002ab8, "ets_strncmp", r_strncmp },
     { 0x40002ac8, "ets_strlen", r_strlen },
+    { 0x40002ad8, "ets_strstr", r_strstr },
     { 0x40002ae8, "ets_bzero", r_bzero },
     { 0x40002be8, "ets_putc", r_ets_putc },
     { 0x40002ecc, "ets_delay_us", r_delay_us },
@@ -708,8 +715,10 @@ static const rom_entry_t rom_table[] = {
     { 0x4000ba28, "hmac_sha1", r_hmac_sha1 },
     { 0x4000ba48, "sha1_prf", r_sha1_prf },
     { 0x4000bdc8, "strcmp", r_strcmp },
+    { 0x4000bec8, "strcpy", r_strcpy },
     { 0x4000bf4c, "strlen", r_strlen },
     { 0x4000bfa8, "strncmp", r_strncmp },
+    { 0x4000c0a0, "strncpy", r_strncpy },
     { 0x4000c180, "__addsf3", r_addsf3 },
     { 0x4000c268, "__subsf3", r_subsf3 },
     { 0x4000c3dc, "__mulsf3", r_mulsf3 },
@@ -728,6 +737,7 @@ static const rom_entry_t rom_table[] = {
     { 0x4000dc88, "__divsi3", r_divsi3 },
     { 0x4000dcf0, "__umulsidi3", r_umulsidi3 },
     { 0x4000dd68, "rc4_skip", r_rc4_skip },
+    { 0x4000de84, "bzero", r_bzero },
     { 0x4000dea8, "memcmp", r_memcmp },
     { 0x4000df48, "memcpy", r_memcpy },
     { 0x4000e04c, "memmove", r_memmove },

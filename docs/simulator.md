@@ -1,6 +1,6 @@
 # Etere Hardware Simulator: the guide
 
-A bench on your computer. On it there is one ESP32 board at a time, with its real firmware, and a set of radios for programs to connect to.
+A bench on your computer. On it there is one board at a time, with its real firmware, and a set of radios for programs to connect to.
 The window, the terminal and an AI all work on the same board: what one does, the others see. It does not simulate the Etere.AI app.
 Nothing here transmits.
 
@@ -66,6 +66,8 @@ Give it what your tools leave behind, unchanged:
 etere-simulator run .pio/build/esp32-s3-devkitc-1        # PlatformIO
 etere-simulator run build                                # ESP-IDF
 etere-simulator run sketch.ino.merged.bin                # Arduino: Sketch, Export Compiled Binary
+etere-simulator run sketch.ino.bin                       # the same for an ESP8266, which has one file
+etere-simulator run sketch.ino.hex                       # and for an Arduino Uno
 ```
 
 With parts wired to it, on the ESP32-S3:
@@ -82,12 +84,24 @@ etere-simulator run build --part 12:11:10:9:st7789 --part 0:0x76:bme280 --part 4
 | Receiver on I2C | `bus:0x63:si4732` | Si4732 and Si4735, with made-up stations |
 | LED strip | `pin:number:ws2812` | |
 
+On an ESP8266 (Wemos D1 mini, NodeMCU) or an Arduino Uno one display:
+
+```sh
+etere-simulator run sketch.ino.bin --part 4:5:0x3c:ssd1306      # I2C: SDA:SCL:address:model, here D2 and D1
+etere-simulator run sketch.ino.bin --part 14:13:15:0:ili9341    # SPI: D5 and D7 always, then CS and DC, here D8 and D3
+etere-simulator run sketch.ino.hex --part 0:0x3c:ssd1306        # Uno, I2C: on A4 and A5
+etere-simulator run sketch.ino.hex --part 13:11:10:9:ili9341    # Uno, SPI: 13 and 11 always, then CS and DC
+```
+
+The models are `ssd1306`, `ssd1306-128x32` and `ili9341`. Pins are the numbers of the chip, on the Uno those of the board: D0 is 16, D1 5, D2 4, D3 0, D4 2, D5 14, D6 12, D7 13, D8 15; A0 of the Uno is 14.
+
 Then use it:
 
 ```sh
 etere-simulator turn 3              # needs a board that says where its encoder is, see below
 etere-simulator touch 60 120 90 120 # a finger on the display, from here to there; two numbers are a tap
 etere-simulator press 0             # GPIO0 to ground for a moment
+etere-simulator volts 17 1.2        # on A0 of an ESP8266; A0 to A5 of an Uno are 14 to 19
 etere-simulator serial              # what it wrote
 etere-simulator say "status"        # a line on its USB port
 etere-simulator screen shot.png
@@ -159,6 +173,8 @@ one of its own. Tested with Hamlib 4.7.2. If a program does not get on with it, 
 | `pager` | LILYGO T-LoRa Pager | Etere |
 | `rotary` | Elecrow CrowPanel Rotary 1.28 | Etere |
 | `advance` | Elecrow CrowPanel Advance 2.8, with its touch panel | Etere |
+| `d1mini` | Wemos D1 mini (ESP8266) with an SSD1306 and an EC11 knob; from the terminal, it has no picture yet | [Its sketch](../simulator/firmware/d1mini/d1mini.ino) |
+| `uno` | Arduino Uno with the same parts; from the terminal, it has no picture yet | [Its sketch](../simulator/firmware/uno/uno.ino) |
 
 How each is wired: [pins.md](pins.md).
 
@@ -219,7 +235,7 @@ Any other program that takes MCP servers:
 With the Mac app instead of Node, *Copy MCP Configuration* in its menu gives the same with the right path. An AI without MCP that can use a
 terminal needs only the commands below.
 
-The tools: `state`, `run_board`, `stop_board`, `look`, `turn_knob`, `press_key`, `touch_display`, `set_pin`, `send_serial`, `read_serial`, `trace_pins`,
+The tools: `state`, `run_board`, `stop_board`, `look`, `turn_knob`, `press_key`, `touch_display`, `set_pin`, `set_volts`, `send_serial`, `read_serial`, `trace_pins`,
 `tune_radio`, `stations`. The bench opens by itself if it is not open. Everything stays on your computer, apart from what your AI program sends
 to its own service.
 
@@ -231,8 +247,8 @@ is open; `run` opens one if there is none. `etere-simulator radio 7074000 USB` t
 ## What it does not do
 
 It runs the program, and not the electricity: no voltages, no noise, no aerial. Wi-Fi, Bluetooth and sound are not on this bench.
-Displays and sensors can be wired to the ESP32-S3 only. What works here has still to be tried on the board.
+Displays and sensors can be wired to the ESP32-S3, and one display to the ESP8266 and the Uno. Only the ESP8266 and the Uno take a voltage on their analogue pins. What works here has still to be tried on the board.
 
-The ESP32 is [esp32sim](https://github.com/mikroverk/esp32sim), by Joakim Eriksson, Alice and Mattia Fiumara, MIT. Our changes to it are
+The ESP8266 is [esp8266-emulator](https://github.com/digitake/esp8266-emulator) by digitake, MIT, with displays by us; the Uno is [avr8js](https://github.com/wokwi/avr8js) by Uri Shaked, MIT. The ESP32 is [esp32sim](https://github.com/mikroverk/esp32sim), by Joakim Eriksson, Alice and Mattia Fiumara, MIT. Our changes to it are
 offered back to them. The FT8 messages come from [ft8_lib](https://github.com/kgoba/ft8_lib), MIT. How the rest is made is in
 [simulator/README.md](../simulator/README.md).

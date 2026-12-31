@@ -1,5 +1,6 @@
 // ESP8266 memory map and peripheral register models.
 #include "emu.h"
+#include "parts.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -30,8 +31,12 @@ typedef struct {
     uint32_t raw, ena, clkdiv, conf0, conf1;
     uint8_t rx[512]; int rx_head, rx_count;
     uint64_t last_rx, timeout_tick;
+    int tx_count; uint64_t tx_due;                          // bytes that wait to go out, and when the first of them has gone
 } uart_t;
 static uart_t uart[2];
+
+// Ten bits on the line, of clkdiv cycles of the 80 MHz bus each.
+static uint64_t uart_byte_ticks(const uart_t *U) { return 20ull * U->clkdiv; }
 
 static void uart_update(int u)
 {
@@ -49,7 +54,8 @@ static void uart_update(int u)
             U->timeout_tick = UINT64_MAX;
         }
     }
-    U->raw |= 1u << U_TXFIFO_EMPTY;     // TX drains instantly
+    while (U->tx_count && E.tick >= U->tx_due) { U->tx_count--; U->tx_due += uart_byte_ticks(U); }
+    if (U->tx_count <= (int)(U->conf1 >> 8 & 0x7F)) U->raw |= 1u << U_TXFIFO_EMPTY;
     uint32_t line = (uart[0].raw & uart[0].ena) | (uart[1].raw & uart[1].ena);
     if (line) E.irq_lines |= 1u << INUM_UART; else E.irq_lines &= ~(1u << INUM_UART);
     irq_update();
@@ -83,7 +89,7 @@ static uint32_t uart_read(int u, uint32_t off)
     case 0x08: return U->raw & U->ena;
     case 0x0C: return U->ena;
     case 0x14: return U->clkdiv;
-    case 0x1C: return (uint32_t)(U->rx_count & 0xFF) | (1u << 15) | (1u << 31) | (1u << 13) | (1u << 14);
+    case 0x1C: return (uint32_t)(U->rx_count & 0xFF) | (uint32_t)U->tx_count << 16 | (1u << 15) | (1u << 31) | (1u << 13) | (1u << 14);
     case 0x20: return U->conf0;
     case 0x24: return U->conf1;
     case 0x78: return 0x062000;
@@ -96,13 +102,18 @@ static void uart_write(int u, uint32_t off, uint32_t v)
 {
     uart_t *U = &uart[u];
     switch (off) {
-    case 0x00: uart_tx_byte(u, (uint8_t)v); return;
+    case 0x00:
+        if (U->tx_count >= 128) return;                         // no room: lost, as on the chip
+        if (!U->tx_count++) U->tx_due = E.tick + uart_byte_ticks(U);
+        uart_tx_byte(u, (uint8_t)v);
+        break;
     case 0x0C: U->ena = v; break;
     case 0x10: U->raw &= ~v; break;
     case 0x14: U->clkdiv = v & 0xFFFFF; break;
     case 0x20:
         U->conf0 = v;
         if (v & (1u << 17)) { U->rx_count = 0; U->rx_head = 0; U->raw &= ~((1u << U_RXFIFO_FULL) | (1u << U_RXFIFO_TOUT)); }
+        if (v & (1u << 18)) U->tx_count = 0;
         break;
     case 0x24: U->conf1 = v; break;
     default: return;
@@ -162,7 +173,9 @@ static int pin_level(int pin)
         return ext_level[16] >= 0 ? ext_level[16] : (gp16_func & (1u << 3)) ? 0 : 1;
     }
     int is_gpio = pin_func(pin) == gpio_func_of(pin);
-    if (is_gpio && (gpio_en >> pin & 1)) return (gpio_out >> pin) & 1;
+    // An open drain that is not pulling leaves the line to the others.
+    int lets_go = (gpio_pin[pin] & 4) && (gpio_out >> pin & 1);
+    if (is_gpio && (gpio_en >> pin & 1) && !lets_go) return (gpio_out >> pin) & 1;
     if (pin == 1 && !is_gpio) return 1;                         // U0TXD idles high
     if (ext_level[pin] >= 0) return ext_level[pin];
     if (pin == 15) return 0;                                    // boot strap pull-down on modules
@@ -199,6 +212,7 @@ static void gpio_eval(void)
         }
     }
     gpio_irq_line();
+    if (changed) parts_pins(changed, nl);
 }
 
 void soc_set_input(int pin, int level)
@@ -453,6 +467,25 @@ void soc_flash_command(uint32_t cmd)
     peri[SPI0] = 0;
 }
 
+// ---------------------------------------------------------------- HSPI, the SPI of the pins
+#define SPI1 (0x100 / 4)
+static void hspi_command(uint32_t cmd)
+{
+    peri[SPI1] = 0;                                         // over at once: the time it takes is added below
+    uint32_t user = peri[SPI1 + 7], lengths = peri[SPI1 + 8], clock = peri[SPI1 + 6];
+    if (!(cmd & (1u << 18)) || !(user & (1u << 27 | 1u << 28))) return;
+    uint32_t bits = (user & (1u << 27) ? (lengths >> 17 & 0x1FF) : (lengths >> 8 & 0x1FF)) + 1;
+    uint8_t bytes[64];
+    memcpy(bytes, &peri[SPI1 + 16], sizeof bytes);
+    int n = bits > 512 ? 64 : (int)(bits + 7) / 8;
+    if (!(user & (1u << 27))) memset(bytes, 0xFF, sizeof bytes);
+    parts_spi(bytes, n, level_now);
+    if (user & (1u << 28 | 1u)) memcpy(&peri[SPI1 + 16], bytes, sizeof bytes);
+    uint32_t divided = clock >> 31 ? 1 : ((clock >> 18 & 0x1FFF) + 1) * ((clock >> 12 & 0x3F) + 1);
+    E.tick += 2ull * bits * divided;                        // the clock is 80 MHz, a tick half of that
+    E.cycles += 2ull * bits * divided / E.tpc;
+}
+
 // ---------------------------------------------------------------- DPORT / eFuse / WDEV
 static uint32_t efuse[4];
 // SDK 2.2.2-dev wDev_EnableTransmit writes these eight queue-control registers.
@@ -541,7 +574,21 @@ static void dport_write(uint32_t off, uint32_t v)
     if (off == 0x14 && ((v & 1) ? 160u : 80u) != E.cpu_mhz) cpu_set_freq((v & 1) ? 160 : 80);
 }
 
+// ---------------------------------------------------------------- the analogue pin
+static uint32_t analogue;                                       // what analogRead() gives, 0 to 1023
+void soc_set_analogue(uint32_t reading) { analogue = reading > 1023 ? 1023 : reading; }
+
+// One of the eight samples that system_adc_read() averages. It turns each upside down, straightens its low byte (less 21, by 279/256), halves
+// the mean and multiplies it by 12/11: here is all of that backwards.
+static uint32_t adc_sample(void)
+{
+    uint32_t twice = 2 * ((analogue * 11 + 11) / 12), low = twice & 0xFF;
+    return ~((twice & 0x700) | (low ? 21 + (low * 256 + 278) / 279 : 0));
+}
+
 // ---------------------------------------------------------------- peripheral dispatch
+#define RTC_NOW() ((uint32_t)(now_us() * 150 / 1000))           // the slow counter, about 150 kHz
+#define DEEP_SLEEP_AWAKE 5                                      // the SDK leaves it at 0x730 for whoever wakes up
 static uint32_t peri_read(uint32_t off)
 {
     if (off >= 0x900 && off <= 0x918) return wdt_read(off - 0x900);
@@ -549,13 +596,15 @@ static uint32_t peri_read(uint32_t off)
     if (off >= 0xF00 && off < 0x1000) return uart_read(1, off - 0xF00);
     if (off >= 0x300 && off < 0x400) return gpio_read(off - 0x300);
     if (off >= 0x600 && off < 0x700) return timer_read(off - 0x600);
+    if (off >= 0xD80 && off < 0xDA0) return adc_sample();
     switch (off) {
+    case 0xD50: return peri[off / 4] & ~(7u << 24);           // the converter is never busy
     case 0x768: return gp16_out;
     case 0x774: return gp16_en;
     case 0x78C: return (level_now >> 16) & 1;
     case 0x790: return gp16_conf;
     case 0x7A0: return gp16_func;
-    case 0x71C: return (uint32_t)(now_us() * 150 / 1000);     // RTC slow counter (~150 kHz)
+    case 0x71C: return RTC_NOW();
     case 0x728: return peri[0x728 / 4] | 1;                   // RTC wake status: pm_wait4wakeup() polls bits 1:0
     }
     return peri[off / 4];
@@ -570,7 +619,11 @@ static void peri_write(uint32_t off, uint32_t v)
     if (off >= 0x600 && off < 0x700) { timer_write(off - 0x600, v); return; }
     peri[off / 4] = v;
     switch (off) {
+    case 0x100: hspi_command(v); break;
     case 0x200: soc_flash_command(v); break;                  // SPI0 CMD
+    case 0x708:
+        if ((v & 1u << 20) && peri[0x730 / 4] == DEEP_SLEEP_AWAKE) emu_sleep((uint64_t)(peri[0x704 / 4] - RTC_NOW()) * 160000 / 150);
+        break;
     case 0x768: gp16_out = v; gpio_eval(); break;
     case 0x774: gp16_en = v; pins_dirty = 1; gpio_eval(); break;
     case 0x790: gp16_conf = v; break;
@@ -621,8 +674,17 @@ static int mmio_st32(uint32_t a, uint32_t v)
 
 static int is_mmio(uint32_t a) { return a - PERI_BASE < PERI_SIZE || a - DPORT_BASE < DPORT_SIZE; }
 
+// What a chip refuses and a sketch gets wrong: an address that is not a multiple of the size, and less than a whole word from the flash or the
+// instruction RAM, as when a string in PROGMEM is read like any other.
+static void check(uint32_t a, unsigned size)
+{
+    if (a & (size - 1)) fault(EXC_UNALIGNED, a);
+    if (size < 4 && (a - IRAM_BASE < IRAM_SIZE || a - FLASHMAP_BASE < FLASHMAP_SIZE)) fault(EXC_LOADSTORE_ERR, a);
+}
+
 uint32_t mem_ld32(uint32_t a)
 {
+    check(a, 4);
     int ok; uint32_t v = mmio_ld32(a, &ok);
     if (E.mtrace_hi && a >= E.mtrace_lo && a <= E.mtrace_hi) mtrace_log(0, a, v);
     if (!ok) fault(EXC_LOAD_PROHIB, a);
@@ -631,6 +693,7 @@ uint32_t mem_ld32(uint32_t a)
 
 uint32_t mem_ld16(uint32_t a)
 {
+    check(a, 2);
     int ok; uint32_t v;
     if (is_mmio(a)) { v = mmio_ld32(a & ~3u, &ok); v >>= (a & 2) * 8; }
     else { uint8_t lo = (uint8_t)mmio_ld32(a, &ok); if (!ok) fault(EXC_LOAD_PROHIB, a); uint8_t hi = (uint8_t)mmio_ld32(a + 1, &ok); v = lo | (hi << 8); }
@@ -640,6 +703,7 @@ uint32_t mem_ld16(uint32_t a)
 
 uint32_t mem_ld8(uint32_t a)
 {
+    check(a, 1);
     int ok; uint32_t v;
     if (is_mmio(a)) { v = mmio_ld32(a & ~3u, &ok) >> ((a & 3) * 8); }
     else v = mmio_ld32(a, &ok);
@@ -649,12 +713,14 @@ uint32_t mem_ld8(uint32_t a)
 
 void mem_st32(uint32_t a, uint32_t v)
 {
+    check(a, 4);
     if (E.mtrace_hi && a >= E.mtrace_lo && a <= E.mtrace_hi) mtrace_log(1, a, v);
     if (!mmio_st32(a, v)) fault(EXC_STORE_PROHIB, a);
 }
 
 static void st_sub(uint32_t a, uint32_t v, int bytes)
 {
+    check(a, (unsigned)bytes);
     if (is_mmio(a)) {
         uint32_t al = a & ~3u, sh = (a & 3) * 8, mask = (bytes == 1 ? 0xFFu : 0xFFFFu) << sh;
         int ok; uint32_t old = mmio_ld32(al, &ok);
@@ -735,7 +801,10 @@ void soc_schedule(void)
     uint64_t n = E.slice_end;
     if (wdt.due < n) n = wdt.due;
     if (mac_timer1_due < n) n = mac_timer1_due;
-    for (int u = 0; u < 2; u++) if (uart[u].timeout_tick < n) n = uart[u].timeout_tick;
+    for (int u = 0; u < 2; u++) {
+        if (uart[u].timeout_tick < n) n = uart[u].timeout_tick;
+        if (uart[u].tx_count && uart[u].tx_due < n) n = uart[u].tx_due;
+    }
     if (E.ccomp_tick < n) n = E.ccomp_tick;
     if (frc1.running && frc1.expire < n) n = frc1.expire;
     if (frc2.alarm_tick < n) n = frc2.alarm_tick;
@@ -770,7 +839,7 @@ void soc_events(void)
             break;
         }
     }
-    for (int u = 0; u < 2; u++) if (now >= uart[u].timeout_tick) uart_update(u);
+    for (int u = 0; u < 2; u++) if (now >= uart[u].timeout_tick || (uart[u].tx_count && now >= uart[u].tx_due)) uart_update(u);
     if (now >= E.ccomp_tick) {
         C.intpend |= 1u << INUM_CCOMP;
         irq_update();

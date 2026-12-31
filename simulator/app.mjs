@@ -206,7 +206,7 @@ export function bench(root, { builds, files, words = english, engine = null, rig
     off();
     const glass = el('div');
     const field = (label, input, help) => el('label', {}, el('span', {}, label), input, ...(help ? [el('small', {}, help)] : []));
-    const file = el('input', { type: 'file', accept: '.bin', required: true }), psram = el('input', { type: 'checkbox' });
+    const file = el('input', { type: 'file', accept: '.bin,.hex', required: true }), psram = el('input', { type: 'checkbox' });
     const model = el('select', {}, el('option', { value: '' }, words.none), ...PANELS.map((p) => el('option', {}, p)));
     const wires = ['SCLK', 'MOSI', 'CS', 'DC'].map((n, i) => el('input', { type: 'number', min: 0, max: 48, value: [12, 11, 10, 9][i], ariaLabel: n }));
     const view = el('select', { ariaLabel: words.turned }, ...Object.keys(VIEWS).map((v) => el('option', { value: v }, `${words.turned} ${v}°`)));
@@ -243,7 +243,8 @@ export function bench(root, { builds, files, words = english, engine = null, rig
     light(now = key);
     if (key === 'yours') own(); else show(key);
   };
-  for (const [key, name] of [...Object.entries(builds).map(([k, b]) => [k, b.name]), ['yours', words.yours]]) {
+  // One without a picture runs from the command line, and is shown as a firmware of yours is.
+  for (const [key, name] of [...Object.entries(builds).filter(([, b]) => b.knob || b.screen).map(([k, b]) => [k, b.name]), ['yours', words.yours]]) {
     const t = el('button', { type: 'button', role: 'tab', data: { key } }, name);
     t.onclick = () => pick(key);
     tabs.append(t);

@@ -8,16 +8,17 @@ import { client } from './client.mjs';
 import { project } from './project.mjs';
 import { bench, serve } from './serve.mjs';
 
-const HELP = `etere-simulator: simulated ESP32 boards, a transceiver and a receiver, for Etere.AI and any other radio program.
+const HELP = `etere-simulator: simulated ESP32, ESP8266 and Arduino Uno boards, a transceiver and a receiver, for Etere.AI and any other radio program.
 
   etere-simulator                  open the bench in the browser
-  etere-simulator run WHAT         start a board on it. WHAT is knob, dial, embed, rotary, pager, advance or embed4732; a
+  etere-simulator run WHAT         start a board on it. WHAT is knob, dial, embed, rotary, pager, advance, embed4732, d1mini or uno; a
                                    merged .bin; the folder Arduino, ESP-IDF or PlatformIO build in; or a .json that describes a board of yours (docs/simulator.md)
       --part SPEC                  a part wired to a firmware of yours, as 12:11:10:9:ili9341 or 0:0x76:bme280. As many as you need
       --psram                      the module has PSRAM
       --to etere | HOST:PORT       what the board's USB cable ends in: Etere.AI, or a rigctld
   etere-simulator turn CLICKS      turn the knob; -3 is three clicks to the left
   etere-simulator press KEY [MS]   press a key by name, "knob", or a pin by number
+  etere-simulator volts PIN V      a voltage on an analogue pin: 17 is A0 of an ESP8266, 14 to 19 are A0 to A5 of an Uno
   etere-simulator touch X Y [X2 Y2]   tap the display, or drag a finger over it
   etere-simulator say TEXT         a line on the board's USB serial port (--uart: on UART0)
   etere-simulator serial           the last lines the board wrote
@@ -72,13 +73,14 @@ async function stay() {
 const there = client(o.port), up = () => there.state().then(() => true, (e) => { if (e.cause?.code === 'ECONNREFUSED') return false; throw e; });
 const orders = {
   async run() {
-    if (!rest[0]) throw new Error('run what? knob, dial, embed, rotary, pager, advance, embed4732, a .bin, a folder or a .json');
+    if (!rest[0]) throw new Error('run what? knob, dial, embed, rotary, pager, advance, embed4732, d1mini, uno, a .bin, a .hex, a folder or a .json');
     const what = project(rest[0], { parts: o.part, psram: o.psram, to: o.to });
     const { name, chip } = await (await up() ? there : await stay()).run(what);
     console.log(`${name} runs on a simulated ${chip.toUpperCase()}`);
   },
   turn: () => there.act({ turn: Number(rest[0]) }),
   press: () => there.act({ press: rest[0], ms: rest[1] && Number(rest[1]) }),
+  volts: () => there.act({ pin: Number(rest[0]), volts: Number(rest[1]) }),
   touch: () => there.act({ drag: rest.map(Number) }),
   say: () => there.act({ say: rest.join(' '), port: o.uart ? 'uart' : 'usb' }),
   serial: async () => { for (const { who, line } of (await there.state()).lines) console.log(who === 'board' ? line : `${who}: ${line}`); },
