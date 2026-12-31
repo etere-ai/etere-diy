@@ -60,7 +60,9 @@ export class Board extends EventEmitter {
   #say(who, line) {
     // What a build and its cable tell each other all the time is not news: the level alone, the name again.
     if (this.#cable) {
-      if (line === '?' || (who !== 'radio' && !(who === 'board' && /^[HTAE] /.test(line)))) return;
+      if (line === '?' || (who !== 'radio' && who !== 'board')) return;
+      // A sketch may write there what it likes, but its name it says at every question.
+      if (who === 'board' && line.startsWith('H ') && this.lines.some((l) => l.who === who && l.line === line)) return;
       const what = line.startsWith('S ') ? line.split(' ').toSpliced(3, 1).join(' ') : line;
       if (who === 'radio' && this.#seen.includes(`${what}\n`)) return;
       if (who === 'radio') this.#seen = (line.startsWith('S ') ? '' : this.#seen.split('\n').filter((x) => x.startsWith('S ')).join('\n') + '\n') + `${what}\n`;
