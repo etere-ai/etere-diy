@@ -6,6 +6,7 @@
 <title>Etere Hardware Simulator</title>
 <link rel="stylesheet" href="bench.css">
 <link rel="stylesheet" href="desk.css">
+<link rel="stylesheet" href="hardware/room.css">
 </head>
 <body>
 <header>
@@ -45,7 +46,7 @@ addEventListener('hashchange', section);
 section();
 
 const builds = await (await fetch('builds.json')).json(), rig = new Rig();
-const desk = bench($('bench'), { builds, files: (key) => ({ photo: `${key}.jpg`, board: `${key}-board.jpg` }), engine, rig });
+const desk = bench($('bench'), { builds, files: (key) => ({ photo: `${key}.jpg`, board: `${key}-board.jpg` }), engine, rig, round: () => import('./hardware/room.mjs'), models: Object.keys(await (await fetch('hardware/boards.json')).json()) });
 radios($('radio'), $('connect'), rig);
 news($('new'));
 studio($('studio'), $('twin'));

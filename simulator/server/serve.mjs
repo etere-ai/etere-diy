@@ -13,7 +13,7 @@ import { install, installed, start } from './install.mjs';
 
 const PAGE = fileURLToPath(new URL('..', import.meta.url)), ROOT = path.join(PAGE, '..');
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', mjs: 'text/javascript', js: 'text/javascript', json: 'application/json', wasm: 'application/wasm', jpg: 'image/jpeg', svg: 'image/svg+xml' };
-const VERSION = readFileSync(path.join(ROOT, 'firmware/VERSION'), 'utf8').trim();
+const VERSION = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, FIRMWARE = readFileSync(path.join(ROOT, 'firmware/VERSION'), 'utf8').trim();
 // How to start this very copy from a terminal or from an AI's settings: the app says it itself, npx keeps its copy where nobody should point.
 const CLI = path.join(PAGE, 'server/cli.mjs');
 const COMMAND = process.env.ETERE_SIMULATOR ? [process.env.ETERE_SIMULATOR] : CLI.includes('node_modules') ? ['npx', '-y', '--allow-remote=root', 'https://etereai.com/simulator.tgz'] : ['node', CLI];
@@ -166,7 +166,7 @@ export function serve(table, port = 8460) {
   async function firmware(key) {
     const theirs = BUILDS[key]?.firmware;
     if (theirs) { const b = readFileSync(path.join(PAGE, theirs)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }
-    const name = `etere-${key}-${VERSION}.bin`, made = path.join(ROOT, 'dist', name);
+    const name = `etere-${key}-${FIRMWARE}.bin`, made = path.join(ROOT, 'dist', name);
     if (existsSync(made)) { const b = readFileSync(made); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }
     const release = await fetch(`${RELEASE}/${name}`);
     if (!release.ok) throw new Error(`no ${name} here nor in the release`);

@@ -1,4 +1,9 @@
 [
+  { "v": "0.3.4", "on": "2026-12-31", "lines": [
+    "3D AND PINS: turn seven devices with the mouse, touch a part and see its pins, with the firmware running on the display",
+    "A NEW ICON: a green board with a wave on its chip, so you tell it from Etere Studio at once",
+    "SERIAL PORT: what your sketch writes is seen also when the board has its cable to the radio"
+  ] },
   { "v": "0.3.3", "on": "2026-12-31", "lines": [
     "THREE MORE DEVICES: LILYGO T-LoRa Pager, CrowPanel Advance 2.8 with its touch display, and LILYGO T-Embed SI4732 with the official ATS-Mini firmware",
     "AIRSPY: an HF+ Discovery and a Mini, each as a SPY Server on its port, with stations to hear",

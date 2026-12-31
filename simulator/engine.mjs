@@ -28,7 +28,8 @@ export function engine(came) {
     while (picture === mark) {
       const r = await fetch(`board/frame?after=${after}`, { signal: mark.signal }).catch(() => null);
       if (!r?.ok) { if (mark.signal.aborted) return; await new Promise((done) => setTimeout(done, 500)); continue; }
-      const [n, wide, high] = r.headers.get('X-Frame').split(' ').map(Number), dots = new Uint16Array(await r.arrayBuffer());
+      const [n, wide, high] = r.headers.get('X-Frame').split(' ').map(Number), dots = await r.arrayBuffer().then((b) => new Uint16Array(b), () => null);
+      if (!dots) continue;  // another device was chosen while the picture was coming
       after = n;
       if (picture === mark) on.frame?.(wide, high, dots);
     }

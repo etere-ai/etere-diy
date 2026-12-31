@@ -17,11 +17,13 @@ case $arch in
     x86_64) kind=x64 sum=c31d8e8e0312aa534472f9bbc08745cc00df11ec32038a29a52c34a486478741 ;;
     *) echo "usage: app/build.sh arm64|x86_64"; exit 1 ;;
 esac
-version=$(<firmware/VERSION) build=$(<app/BUILD)
+version=$(python3 -c 'import json; print(json.load(open("package.json"))["version"])') build=$(<app/BUILD)
+# The firmware keeps its own number: it does not change with every version of the simulator.
+firmware=$(<firmware/VERSION)
 [[ -f simulator/server/$entry ]] || { echo "simulator/server/$entry is not there"; exit 1 }
 boards=(knob dial embed rotary pager advance)
 for board in $boards; do
-    [[ -f dist/etere-$board-$version.bin ]] || { echo "dist/etere-$board-$version.bin is not there: run scripts/build.sh"; exit 1 }
+    [[ -f dist/etere-$board-$firmware.bin ]] || { echo "dist/etere-$board-$firmware.bin is not there: run scripts/build.sh"; exit 1 }
 done
 
 tar="app/build.noindex/node/node-v$node-darwin-$kind.tar.gz"
@@ -55,11 +57,13 @@ done
 mkdir -p "$tree/hardware/boards"
 cp hardware/boards/*.jpg "$tree/hardware/boards/"
 cp firmware/VERSION "$tree/firmware/"
-cp dist/etere-*-"$version".bin "$tree/dist/"
+cp package.json "$tree/"
+cp dist/etere-*-"$firmware".bin "$tree/dist/"
 cp LICENSE "$tree/"
 
 licenses="$resources/licenses"
 cp LICENSE "$licenses/Etere Hardware Simulator (MIT).txt"
+cp simulator/hardware/LICENSE-three "$licenses/three.js (MIT).txt"
 cp hardware/LICENSE "$licenses/Etere hardware pictures (CERN-OHL-P-2.0).txt"
 cp simulator/engine/LICENSE "$licenses/esp32sim (MIT).txt"
 cp simulator/engine/LICENSE-esp-rom-elfs "$licenses/ESP32 mask ROMs (Apache-2.0).txt"

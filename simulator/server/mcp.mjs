@@ -5,7 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { BUILDS } from './board.mjs';
 import { project } from './project.mjs';
 
-const VERSION = readFileSync(new URL('../../firmware/VERSION', import.meta.url), 'utf8').trim();
+const VERSION = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
 const INSTRUCTIONS = `A bench for ESP32 firmware and for radio programs. Nothing here is real and nothing transmits.
 Work on a firmware in a loop: build it, run_board, read_serial, look at the display, turn_knob, press_key or touch_display, look again.
 The person sees the same board on the page of the simulator while you work on it. There is one board at a time.

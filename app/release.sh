@@ -12,8 +12,8 @@ asc=${ASC_ENV:-$HOME/.secrets/appstoreconnect-api.env}
 out=app/build.noindex
 
 notarize() {
-    xcrun notarytool submit "$1" --wait --timeout 30m --key "$ASC_PRIVATE_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" > "$out/notary.log" || true
-    grep -q 'status: Accepted' "$out/notary.log" || { cat "$out/notary.log"; exit 1 }
+    xcrun notarytool submit "$1" --wait --timeout 30m --key "$ASC_PRIVATE_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" > "$out/notary-$name.log" || true
+    grep -q 'status: Accepted' "$out/notary-$name.log" || { cat "$out/notary-$name.log"; exit 1 }
     echo "notarized: ${1:t}"
 }
 
@@ -27,15 +27,15 @@ for arch name in arm64 arm64 x86_64 intel; do
     [[ -z ${ONLY:-} || $ONLY == $name ]] || continue
     app="$out/$arch/Etere Hardware Simulator.app" dmg="dist/Etere-Hardware-Simulator-$name.dmg"
     # The app gets a ticket of its own, so it opens without internet once copied out.
-    ditto -c -k --keepParent "$app" "$out/app.zip"
-    notarize "$out/app.zip"
+    ditto -c -k --keepParent "$app" "$out/app-$name.zip"
+    notarize "$out/app-$name.zip"
     xcrun stapler staple -q "$app"
-    rm -rf "$out/image" "$out/app.zip"
-    mkdir "$out/image"
-    ditto "$app" "$out/image/Etere Hardware Simulator.app"
-    ln -s /Applications "$out/image/Applications"
-    hdiutil create -ov -volname "Etere Hardware Simulator" -srcfolder "$out/image" -format ULMO -fs HFS+ "$dmg"
-    rm -rf "$out/image"
+    rm -rf "$out/image-$name" "$out/app-$name.zip"
+    mkdir "$out/image-$name"
+    ditto "$app" "$out/image-$name/Etere Hardware Simulator.app"
+    ln -s /Applications "$out/image-$name/Applications"
+    hdiutil create -ov -volname "Etere Hardware Simulator" -srcfolder "$out/image-$name" -format ULMO -fs HFS+ "$dmg"
+    rm -rf "$out/image-$name"
     codesign --force --timestamp -s "$identity" "$dmg"
     notarize "$dmg"
     xcrun stapler staple -q "$dmg"

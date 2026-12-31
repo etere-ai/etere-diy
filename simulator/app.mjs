@@ -23,9 +23,10 @@ const BOARDS = { esp32: 'ESP32-DevKitC', esp32s3: 'ESP32-S3-DevKitC-1', esp32c3:
 /** `builds`: builds.json. `files(key)`: where the pictures and the firmware of a build are, as { photo, board, image }; `board` is the one without its case.
  * `files(chip)`: the picture of the board with that chip, as { board }.
  * `engine`: engine.mjs, where server/serve.mjs has the board; on the web the board is in the page and radio.mjs at the end of its cable.
- * `rig`: the simulated radio, for the builds that are one. */
-export function bench(root, { builds, files, words = english, engine = null, rig, first = Object.keys(builds)[0] }) {
-  let board = null, link = null, stage = null, turn = 0, now = first, bare = false, drawn = null;
+ * `rig`: the simulated radio, for the builds that are one.
+ * `models`: the builds that can be seen in three dimensions, `round`: where hardware/room.mjs is, for who has it. */
+export function bench(root, { builds, files, words = english, engine = null, rig, models = [], round: rooms, first = Object.keys(builds)[0] }) {
+  let board = null, link = null, stage = null, turn = 0, now = first, bare = false, drawn = null, model = null;
   const tabs = el('div', { className: 'bench-tabs', role: 'tablist' });
   const place = el('div', { className: 'bench-place' }), state = el('p', { className: 'bench-state', role: 'status' });
   // What the cable of a board ends in, kept from one board to the next.
@@ -37,6 +38,7 @@ export function bench(root, { builds, files, words = english, engine = null, rig
   root.replaceChildren(tabs, el('div', { className: 'bench-two' }, left, tools.below));
 
   function off() {
+    flat();
     turn++;
     board?.stop(); link?.stop(); stage?.gone?.();
     board = link = stage = drawn = null;
@@ -83,17 +85,31 @@ export function bench(root, { builds, files, words = english, engine = null, rig
   /** The same device with its case and without: `redraw` puts the other one on the stage, whatever is running goes on. */
   function views(frame, spec, { photo, board: open }, redraw) {
     const has = open && spec.board, look = () => bare && has ? [{ ...spec, ...spec.board }, open] : [spec, photo];
-    if (!has) return { look, choice: [] };
-    const choice = el('div', { className: 'bench-views', role: 'group' }, ...['device', 'board'].map((v) => el('button', { type: 'button', data: { view: v }, ariaPressed: String((v === 'board') === bare) }, words.views?.[v] ?? v)));
-    choice.onclick = (e) => {
+    const kinds = ['device', ...(has ? ['board'] : []), ...(models.includes(now) && builds[now] === spec ? ['round'] : [])];
+    if (kinds.length < 2) return { look, choice: [] };
+    const choice = el('div', { className: 'bench-views', role: 'group' }, ...kinds.map((v) => el('button', { type: 'button', data: { view: v }, ariaPressed: String(v === (bare && has ? 'board' : 'device')) }, words.views?.[v] ?? v)));
+    choice.onclick = async (e) => {
       const to = e.target.dataset.view;
-      if (!to || (to === 'board') === bare) return;
+      if (!to || e.target.ariaPressed === 'true') return;
+      for (const b of choice.children) b.ariaPressed = String(b === e.target);
+      if (to === 'round') return round(frame, choice);
+      flat();
       bare = to === 'board';
-      for (const b of choice.children) b.ariaPressed = String((b.dataset.view === 'board') === bare);
       redraw(...look());
     };
     return { look, choice: [choice] };
   }
+  /** The device as a model to turn, with its pins; what is running goes on, on its display too. */
+  async function round(frame, choice) {
+    const { room } = await rooms();
+    if (!frame.isConnected || model || choice.querySelector('[aria-pressed=true]').dataset.view !== 'round') return;
+    const over = el('div', { className: 'bench-round' });
+    frame.append(over);
+    const device = room(over, now), shown = model = { close() { device.close(); over.remove(); } };
+    await device.ready;
+    if (model === shown) device.live(frame.querySelector('canvas:not(.bench-round *)'));
+  }
+  function flat() { model?.close(); model = null; }
   /** What is on the stage takes the place of what was, its display as it was. */
   function onStage(frame, spec, photo) {
     stage?.gone();
