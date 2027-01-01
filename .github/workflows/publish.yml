@@ -1,0 +1,16 @@
+name: publish
+# Puts a released version on npm, started by hand on its tag. No token anywhere: npm trusts this file by name.
+on: workflow_dispatch
+permissions: { contents: read, id-token: write }
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, registry-url: "https://registry.npmjs.org" }
+      - name: The tag is the version in package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - run: scripts/test.sh
+      - run: npm install -g npm@11
+      - run: npm publish
