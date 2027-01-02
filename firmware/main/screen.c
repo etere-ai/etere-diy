@@ -18,6 +18,7 @@
 #if CONFIG_ETERE_ROTARY
 #include "esp_lcd_gc9a01.h"
 #if CONFIG_ETERE_ROTARY_146
+#include "esp_heap_caps.h"
 #include "st77961.h"
 #endif
 #elif CONFIG_ETERE_PAGER
@@ -36,6 +37,8 @@
 
 #if CONFIG_ETERE_ROTARY_21
 static uint16_t *page; // too large for the chip's own memory: the display's driver says where
+#elif CONFIG_ETERE_ROTARY_146 && !CONFIG_ETERE_EMULATED
+static uint16_t *page; // 253 KB do not fit beside the rest of the program: in the board's PSRAM
 #else
 // In the chip's own memory: works on every ESP32-S3, with PSRAM or without.
 static uint16_t page[FACE_WIDTH * FACE_HEIGHT];
@@ -148,6 +151,10 @@ static void wake_st77961(esp_lcd_panel_io_handle_t io)
 static void open_panel(void)
 {
     sent = xSemaphoreCreateBinary();
+#if CONFIG_ETERE_ROTARY_146
+    page = heap_caps_calloc(FACE_WIDTH * FACE_HEIGHT, sizeof *page, MALLOC_CAP_SPIRAM);
+    ESP_ERROR_CHECK(page ? ESP_OK : ESP_ERR_NO_MEM);
+#endif
 #ifdef PIN_OTHERS
     static const uint8_t others[] = PIN_OTHERS;
     for (size_t i = 0; i < sizeof others; ++i) {
