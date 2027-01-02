@@ -122,7 +122,7 @@ export const PARTS = {
     hc74: { name: '74HC74', look: 'dip14', ...dip(['/CLR1', 'D1', 'CLK1', '/PR1', 'Q1', '/Q1', 'GND', '/Q2', 'Q2', '/PR2', 'CLK2', 'D2', '/CLR2', 'VCC']), model: 'flipflop', data: { volts: [2, 6] }, find: 'flip flop divider johnson quadrature sdr', does: 'Two flip-flops. They divide a clock by 4 into I and Q, for a software radio' },
   }),
   ...shelf('Switches and knobs', {
-    button: { name: 'Push button', look: 'button', pins: ['1', '1b', '2', '2b'], at: [[0, 0], [2, 0], [0, -2], [2, -2]], model: 'switch', joined: [['1', '1b'], ['2', '2b']], values: { on: [0, '', 0, 1] }, hold: true, find: 'tactile key', does: 'Closes while it is pressed' },
+    button: { name: 'Push button', look: 'button', pins: ['1', '1b', '2', '2b'], at: [[0, 0], [2, 0], [0, -3], [2, -3]], model: 'switch', joined: [['1', '1b'], ['2', '2b']], values: { on: [0, '', 0, 1] }, hold: true, find: 'tactile key', does: 'Closes while it is pressed' },
     switch: { name: 'Slide switch', look: 'slideswitch', ...line('A', 'COM', 'B'), model: 'spdt', values: { on: [0, '', 0, 1] }, find: 'spdt toggle', does: 'Joins the middle to one side or the other' },
     key: { name: 'Morse key', look: 'morsekey', off: true, ...two, model: 'switch', values: { on: [0, '', 0, 1] }, hold: true, find: 'cw telegraph', does: 'For telegraphy: it closes while it is down' },
     pot: { name: 'Potentiometer', look: 'pot', ...line('1', 'W', '3'), at: [[0, 0], [2, 0], [4, 0]], model: 'pot', values: { ...ohm(1e4), turn: [0.5, '', 0, 1] }, data: { watts: 0.2 }, find: 'volume gain tuning', does: 'Volume, gain, tuning: the middle pin runs from one end to the other' },
