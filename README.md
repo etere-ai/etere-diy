@@ -159,20 +159,20 @@ None of them transmits, and there is no order in the protocol that could.
 
    ```sh
    pip install esptool
-   esptool.py --chip esp32c3 write_flash 0 etere-knob-0.3.4.bin     # Knob
-   esptool.py --chip esp32s3 write_flash 0 etere-dial-0.3.4.bin     # Dial
-   esptool.py --chip esp32s3 write_flash 0 etere-embed-0.3.4.bin    # Dial on a T-Embed
-   esptool.py --chip esp32s3 write_flash 0 etere-pager-0.3.4.bin    # Dial on a T-LoRa Pager
-   esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.4.bin   # Dial on a CrowPanel Rotary 1.28; 1.46: etere-rotary146, 2.1: etere-rotary21
-   esptool.py --chip esp32s3 write_flash 0 etere-advance-0.3.4.bin  # Dial on a CrowPanel Advance 2.8
+   esptool.py --chip esp32c3 write_flash 0 etere-knob-0.3.6.bin     # Knob
+   esptool.py --chip esp32s3 write_flash 0 etere-dial-0.3.6.bin     # Dial
+   esptool.py --chip esp32s3 write_flash 0 etere-embed-0.3.6.bin    # Dial on a T-Embed
+   esptool.py --chip esp32s3 write_flash 0 etere-pager-0.3.6.bin    # Dial on a T-LoRa Pager
+   esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.6.bin   # Dial on a CrowPanel Rotary 1.28; 1.46: etere-rotary146, 2.1: etere-rotary21
+   esptool.py --chip esp32s3 write_flash 0 etere-advance-0.3.6.bin  # Dial on a CrowPanel Advance 2.8
    ```
 
    If the board is not found, hold BOOT, press RESET, let BOOT go, and try again.
 3. On Android, plug it in the phone and open Etere.AI: that is all. On the Mac, with [Node 18](https://nodejs.org) or later:
 
    ```sh
-   curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.3.4.tar.gz | tar xz
-   node etere-diy-0.3.4/mac/etere-diy.mjs
+   curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.3.6.tar.gz | tar xz
+   node etere-diy-0.3.6/mac/etere-diy.mjs
    ```
 
    Leave it running. For the Knob and the Dial, open Etere.AI (3.0 or later) and switch on Settings > Terminal. For the SDR, add

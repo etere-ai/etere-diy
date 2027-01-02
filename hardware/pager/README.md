@@ -27,7 +27,7 @@ The short way: [from the page](https://etereai.com/hardware/diy/#write), with Ch
 
 ```sh
 pip install esptool
-esptool.py --chip esp32s3 write_flash 0 etere-pager-0.3.4.bin
+esptool.py --chip esp32s3 write_flash 0 etere-pager-0.3.6.bin
 ```
 
 Not found? The three keys are at the bottom, beside the USB: hold BOOT, press RESET, let BOOT go, and try again.
@@ -44,8 +44,8 @@ Not found? The three keys are at the bottom, beside the USB: hold BOOT, press RE
 | **No radio, no board** | [The simulator](https://etereai.com/esp32-simulator/) runs this very firmware in the browser |
 
 ```sh
-curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.3.4.tar.gz | tar xz
-node etere-diy-0.3.4/mac/etere-diy.mjs
+curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.3.6.tar.gz | tar xz
+node etere-diy-0.3.6/mac/etere-diy.mjs
 ```
 
 ## Wiring and pins

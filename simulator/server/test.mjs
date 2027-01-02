@@ -301,6 +301,9 @@ if (existsSync(path.join(ROOT, `dist/etere-dial-${VERSION}.bin`))) {
     for (let i = 0; i < 100 && !(dots(175, 88, 40, 36) > 1.5 * dots(20, 88, 40, 36)); i++) await sleep(100);
     assert.ok(dots(175, 88, 40, 36) > 1.5 * dots(20, 88, 40, 36), `${key}, mirrored or dark`);
     assert.deepEqual([page.board.frame.wide, page.board.frame.high], [side, side]);
+    // Pixels that reach the glass late move it sideways: the mode is written in the middle.
+    const half = [dots(60, 58, 60, 24), dots(120, 58, 60, 24)];
+    assert.ok(Math.min(...half) > 0.6 * Math.max(...half), `${key}, not in the middle: ${half}`);
     const before = dots(86, 148, 68, 30);
     await bench.act({ press: 'knob', ms: 1200 });
     for (let i = 0; i < 100 && dots(86, 148, 68, 30) < 2 * before + 500; i++) await sleep(100);
