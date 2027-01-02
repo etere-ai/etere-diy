@@ -141,6 +141,10 @@ for (const name of [...Object.keys(pictured).flatMap((key) => (pictured[key].boa
   assert.equal(answer.status, 200, name);
   assert.equal(Buffer.from(await answer.arrayBuffer()).readUInt16BE(0), 0xffd8, name);
 }
+// The window in the language of the computer, the nearest there is.
+const { LANGUAGES, nearest } = await import('../hardware/tongue.mjs');
+for (const code of LANGUAGES) assert.equal((await fetch(`${here}/languages/${code}.json`)).status, 200, code);
+for (const [wanted, code] of [[['it-IT', 'en'], 'it'], [['pt-PT'], 'pt-PT'], [['pt-BR'], 'pt-BR'], [['zh-TW'], 'zh-Hant'], [['zh-Hans-CN'], 'zh-Hans'], [['no'], 'nb'], [['xx', 'de-AT'], 'de'], [['en-GB', 'it'], 'en'], [[], 'en']]) assert.equal(nearest(wanted), code, wanted.join());
 const raw = (method, where, headers = {}, body) => new Promise((done, failed) => http.request({ host: '127.0.0.1', port, method, path: where, headers }, done).on('error', failed).end(body));
 const ours = { Origin: here, 'X-Etere': '1' };
 

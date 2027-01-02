@@ -21,6 +21,7 @@ done
 echo "display: ok"
 node --check mac/etere-diy.mjs
 node mac/test.mjs
+node scripts/languages.mjs --check
 node simulator/server/test.mjs
 node --test scripts/test-zbitx.mjs
 node --test scripts/test-install.mjs

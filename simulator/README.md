@@ -28,6 +28,7 @@ must not reach a program on your computer.
 | `air.mjs` | The stations: each makes its own signal, as I and Q |
 | `zbitx.mjs` | A radio that speaks the network protocol of the HF Signals zBitx |
 | `server/` | `cli.mjs` the command, `serve.mjs` the page and the ports, `board.mjs` the shared board, `project.mjs` finds a firmware in a build folder, `mcp.mjs` the tools of an AI, `rig.mjs`, `rtl.mjs` and `airspy.mjs` the radios, `midi.mjs` the MIDI controller, `test.mjs` tries all of it |
+| `languages/`, `hardware/tongue.mjs` | The window in the other languages, by English sentence. `scripts/languages.mjs` writes what is missing |
 | `firmware/` | [What some boards on the bench come with](firmware/README.md): ATS-Mini, and the sketches of the D1 mini and the Uno |
 | `builds.json` | Each build: its wires, and where display, knob and keys are in its picture |
 

@@ -63,6 +63,8 @@ def command(model, device=None, program=None):
     args = [program or find(), "--chip", chip, "--boot", "rom", "--flash-mb", "4", "--console", "both", "--console-prefix", "--no-dump",
             "--bootloader", build / "bootloader/bootloader.bin", "--ptable", build / "partition_table/partition-table.bin",
             "--app", build / "etere-diy.bin"]
+    if model == "rotary146":
+        args += ["--psram-mb", "8"]  # its picture is in there
     if device:
         args += ["--board", "custom", "--device", device]
     elif chip == "s3":

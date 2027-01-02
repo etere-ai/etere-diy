@@ -1,7 +1,8 @@
 # Etere Hardware Simulator: the guide
 
 A bench on your computer. On it there is one board at a time, with its real firmware, and a set of radios for programs to connect to.
-The window, the terminal and an AI all work on the same board: what one does, the others see. It does not simulate the Etere.AI app.
+The window, the terminal and an AI all work on the same board: what one does, the others see. The window speaks 34 languages and takes
+the one of your computer; the terminal speaks English. It does not simulate the Etere.AI app.
 Nothing here transmits.
 
 - [Start](#start)

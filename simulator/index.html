@@ -12,11 +12,11 @@
 <header>
   <h1>ETERE <span>HARDWARE SIMULATOR</span></h1>
   <nav role="tablist" aria-label="Sections">
-    <a href="#devices" role="tab">Devices</a>
-    <a href="#radio" role="tab">Radio <output id="now-hz"></output></a>
-    <a href="#connect" role="tab">Connect <output id="now-in"></output></a>
-    <a href="#develop" role="tab">Develop</a>
-    <a href="#new" role="tab">What's new</a>
+    <a href="#devices" role="tab" data-t>Devices</a>
+    <a href="#radio" role="tab"><span data-t>Radio</span> <output id="now-hz"></output></a>
+    <a href="#connect" role="tab"><span data-t>Connect</span> <output id="now-in"></output></a>
+    <a href="#develop" role="tab" data-t>Develop</a>
+    <a href="#new" role="tab" data-t>What's new</a>
   </nav>
   <div id="twin"></div>
 </header>
@@ -27,13 +27,16 @@
   <div id="develop" hidden><section class="twin" id="studio" hidden></section><div class="develop"></div></div>
   <div id="new" class="news" hidden></div>
 </main>
-<footer>Runs real firmware, not the Etere.AI app. Nothing here transmits. <a href="https://github.com/etere-ai/etere-diy" target="_blank">Source on GitHub</a>, boards on <a href="https://github.com/mikroverk/esp32sim" target="_blank">esp32sim</a>.</footer>
+<footer><span data-t>Runs real firmware, not the Etere.AI app. Nothing here transmits.</span>
+  <a href="https://github.com/etere-ai/etere-diy" target="_blank" data-t>Source on GitHub</a>, <a href="https://github.com/mikroverk/esp32sim" target="_blank">esp32sim</a>.</footer>
 <script type="module">
 import { bench } from './app.mjs';
 import { develop } from './develop.mjs';
 import { engine } from './engine.mjs';
 import { news, studio } from './news.mjs';
 import { Rig, radios } from './radios.mjs';
+import { speak, spoken, t } from './hardware/tongue.mjs';
+import english from './words.mjs';
 
 const $ = (id) => document.getElementById(id), SECTIONS = ['devices', 'radio', 'connect', 'develop', 'new'];
 function section() {
@@ -45,9 +48,14 @@ function section() {
 addEventListener('hashchange', section);
 section();
 
+document.documentElement.lang = await speak('languages', navigator.languages);
+for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.textContent);
+const words = spoken(english);
+words.views.round = t('3D and pins'); // the model is only in this window
+
 const builds = await (await fetch('builds.json')).json(), rig = new Rig();
-const desk = bench($('bench'), { builds, files: (key) => ({ photo: `${key}.jpg`, board: `${key}-board.jpg` }), engine, rig, round: () => import('./hardware/room.mjs'), models: Object.keys(await (await fetch('hardware/boards.json')).json()) });
-radios($('radio'), $('connect'), rig);
+const desk = bench($('bench'), { builds, words, files: (key) => ({ photo: `${key}.jpg`, board: `${key}-board.jpg` }), engine, rig, round: () => import('./hardware/room.mjs'), models: Object.keys(await (await fetch('hardware/boards.json')).json()) });
+radios($('radio'), $('connect'), rig, words.radio);
 news($('new'));
 studio($('studio'), $('twin'));
 develop($('develop').lastElementChild, () => { desk.pick('yours'); location.hash = 'devices'; });

@@ -1,5 +1,6 @@
 // The radios of server/ in the page: where the simulated transceiver is, who is connected to it, and what there is to hear.
 import { Band } from './air.mjs';
+import { t } from './hardware/tongue.mjs';
 import english from './words.mjs';
 import { transform } from './zbitx.mjs';
 
@@ -116,7 +117,7 @@ export async function radios(root, connect, now, words = english.radio) {
 
   for (const s of await fetch('stations').then((r) => r.json())) {
     const go = key('', () => set({ hz: s.hz, mode: s.mode === 'WFM' ? 'FM' : s.mode }));
-    go.append(make('b', {}, shown(s.hz)), make('span', {}, s.mode), s.name);
+    go.append(make('b', {}, shown(s.hz)), make('span', {}, s.mode), t(s.name));
     air.append(make('li', {}, go));
   }
   now.on('news', () => {

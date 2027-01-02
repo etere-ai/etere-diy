@@ -87,7 +87,7 @@ export function bench(root, { builds, files, words = english, engine = null, rig
     const has = open && spec.board, look = () => bare && has ? [{ ...spec, ...spec.board }, open] : [spec, photo];
     const kinds = ['device', ...(has ? ['board'] : []), ...(models.includes(now) && builds[now] === spec ? ['round'] : [])];
     if (kinds.length < 2) return { look, choice: [] };
-    const choice = el('div', { className: 'bench-views', role: 'group' }, ...kinds.map((v) => el('button', { type: 'button', data: { view: v }, ariaPressed: String(v === (bare && has ? 'board' : 'device')) }, words.views?.[v] ?? '3D and pins')));  // the model is only in the window of the program, which speaks English
+    const choice = el('div', { className: 'bench-views', role: 'group' }, ...kinds.map((v) => el('button', { type: 'button', data: { view: v }, ariaPressed: String(v === (bare && has ? 'board' : 'device')) }, words.views?.[v] ?? v)));
     choice.onclick = async (e) => {
       const to = e.target.dataset.view;
       if (!to || e.target.ariaPressed === 'true') return;
