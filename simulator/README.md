@@ -45,7 +45,7 @@ bench(element, { builds, files: (key) => ({ photo: `${key}.jpg`, image: `${key}.
 2. An entry in `builds.json`: `devices` are the parts wired to the ESP32-S3, as esp32sim's
    [`--device`](https://github.com/mikroverk/esp32sim/blob/main/docs/boards.md) takes them, `encoder`, `push` and `keys` are pins, `turned` puts
    the display upright, `touch` makes it feel the finger, `wheel` is a knob seen from the side, `firmware` a file of others in place of ours, `leds` the pins with a light on them (`low`: it
-   shines when the pin is low). Without a picture yet, leave `screen` and `knob` out: the board runs from the command line and has no tab.
+   shines when the pin is low), `looks` the build whose pictures it is shown with. A pin from 100 on is one of the board's I2C expander. Without a picture yet, leave `screen` and `knob` out: the board runs from the command line and has no tab.
 3. Its firmware as one file for address 0.
 
 ## The engine
@@ -53,7 +53,8 @@ bench(element, { builds, files: (key) => ({ photo: `${key}.jpg`, image: `${key}.
 esp32sim is by Joakim Eriksson, Alice and Mattia Fiumara, under the [MIT licence](engine/LICENSE). `engine/esp32sim.wasm` is built from the
 branch [`bench`](https://github.com/andreapianidev/esp32sim/tree/bench) of our fork: their `main`, with the ST7789 displays
 ([#545](https://github.com/mikroverk/esp32sim/pull/545)) the ST7796 of the T-LoRa Pager, the Si4732 and the Si5351 by us, the round GC9A01 displays by
-[@wizd](https://github.com/mikroverk/esp32sim/pull/536) with the direction of its columns by us, and the wired boards of the command line made available to the page. When they are in
+[@wizd](https://github.com/mikroverk/esp32sim/pull/536) with the direction of its columns by us, the ST77961 and the ST7701 of the larger
+CrowPanel Rotary with buttons on an I2C expander, and the wired boards of the command line made available to the page. When they are in
 a release of esp32sim we take that one. To build it: `tools/wasm-build.sh` there.
 
 The boot ROMs are from Espressif's [esp-rom-elfs](https://github.com/espressif/esp-rom-elfs), [Apache 2.0](engine/LICENSE-esp-rom-elfs).

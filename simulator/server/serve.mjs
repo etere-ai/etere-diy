@@ -181,7 +181,7 @@ export function serve(table, port = 8460) {
   function file(name, answer) {
     // knob.jpg is the device, knob-board.jpg the same without its case, esp32s3-board.jpg the board one buys with that chip.
     const [, key, bare] = name.match(/^\/(\w+?)(-board)?\.jpg$/) ?? [];
-    const at = BUILDS[key] ? path.join(ROOT, `hardware/${key}/${bare ? 'board' : 'photo'}.jpg`) : bare ? path.join(ROOT, `hardware/boards/${key}.jpg`) : path.join(PAGE, path.normalize(name === '/' ? '/index.html' : name));
+    const at = BUILDS[key] ? path.join(ROOT, `hardware/${BUILDS[key].looks ?? key}/${bare ? 'board' : 'photo'}.jpg`) : bare ? path.join(ROOT, `hardware/boards/${key}.jpg`) : path.join(PAGE, path.normalize(name === '/' ? '/index.html' : name));
     if (!existsSync(at) || !statSync(at).isFile() || at.includes(`${path.sep}server${path.sep}`)) return answer.writeHead(404).end();
     answer.writeHead(200, { 'Content-Type': TYPES[path.extname(at).slice(1)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' });
     createReadStream(at).pipe(answer);

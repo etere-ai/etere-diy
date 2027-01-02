@@ -256,7 +256,8 @@ with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         wire.start()
         mac = names["etere-diy"] = start(["node", HERE / "mac/etere-diy.mjs", "--port", f"tcp:127.0.0.1:{port}", "--listen", "0", "--verbose"],
                                          env={**os.environ, "ETERE_SOCKET": str(REAL) if "--etere" in OPTIONS else tmp + "/etere.sock"})
-        print("ok ", wait(mac, rf"Etere {MODEL} \d"))
+        # The CrowPanel Rotary says the same name in every size.
+        print("ok ", wait(mac, rf"Etere {MODEL.rstrip('0123456789')} \d"))
         time.sleep(1.5)
 
         if MODEL == "sdr":

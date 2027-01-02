@@ -1,4 +1,8 @@
 [
+  { "v": "0.3.6", "on": "2027-01-02", "lines": [
+    "CROWPANEL ROTARY, ALL THREE SIZES: the 1.46 inch and the 2.1 inch join the 1.28, each with its own display and its own firmware",
+    "YOUR FIRMWARE: two more displays, ST77961 and the ST7701 of 480 x 480 on the RGB port, and buttons on an I2C expander"
+  ] },
   { "v": "0.3.5", "on": "2026-12-31", "lines": [
     "ESP8266 AND ARDUINO UNO: a D1 mini and an Uno R3, with an SSD1306 display and a knob on a breadboard. They run your .bin and your .hex, unchanged",
     "TOUCH A PIN: its wire lights up on the 3D model, from one end to the other, and the others step back",

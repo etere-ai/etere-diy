@@ -1,4 +1,4 @@
-# Etere Dial on an Elecrow CrowPanel 1.28 inch Rotary
+# Etere Dial on an Elecrow CrowPanel Rotary, 1.28, 1.46 or 2.1 inch
 
 The Dial as one round knob: the [CrowPanel Rotary](https://www.elecrow.com/crowpanel-1-28inch-hmi-esp32-rotary-display-240-240-ips-round-touch-knob-screen.html)
 is an ESP32-S3 with a round colour display and a metal ring that turns and pushes. Write the firmware, plug in the cable.
@@ -19,7 +19,15 @@ is an ESP32-S3 with a round colour display and a metal ring that turns and pushe
 
 ## Which one
 
-The 1.28 inch, 240 x 240 with an ESP32-S3. The 1.46 and 2.1 inch ones are other boards: this firmware is not for them.
+Any of the three, each with its own file. They do the same things, and the larger ones show them larger. The pictures here are of the 1.28.
+
+| | Display | File | Pins |
+|---|---|---|---|
+| [1.28 inch](https://www.elecrow.com/crowpanel-1-28inch-hmi-esp32-rotary-display-240-240-ips-round-touch-knob-screen.html) | 240 x 240 | `etere-rotary` | [table](../../docs/pins.md#elecrow-crowpanel-rotary-128-inch) |
+| 1.46 inch | 360 x 360 | `etere-rotary146` | [table](../../docs/pins.md#elecrow-crowpanel-rotary-146-inch) |
+| 2.1 inch | 480 x 480 | `etere-rotary21` | [table](../../docs/pins.md#elecrow-crowpanel-rotary-21-inch) |
+
+With the file of another size the display stays dark or shows nonsense: write the right one over it.
 
 ## Write the firmware
 
@@ -28,13 +36,16 @@ The short way: [from the page](https://etereai.com/hardware/diy/#write), with Ch
 
 ```sh
 pip install esptool
-esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.4.bin
+esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.4.bin   # 1.46 inch: etere-rotary146, 2.1 inch: etere-rotary21
 ```
 
 Not found? Hold BOOT, press RESET, let BOOT go, and try again.
 
 **To go back**, write the one in the `factory_firmware` folder of
-[Elecrow's repository](https://github.com/Elecrow-RD/CrowPanel-1.28inch-HMI-ESP32-Rotary-Display-240-240-IPS-Round-Touch-Knob-Screen).
+Elecrow's repository of your size:
+[1.28](https://github.com/Elecrow-RD/CrowPanel-1.28inch-HMI-ESP32-Rotary-Display-240-240-IPS-Round-Touch-Knob-Screen),
+[1.46](https://github.com/Elecrow-RD/CrowPanel-1.46inch-HMI-ESP32-Rotary-Display),
+[2.1](https://github.com/Elecrow-RD/CrowPanel-2.1inch-HMI-ESP32-Rotary-Display-480-480-IPS-Round-Touch-Knob-Screen).
 
 ## Connect it to Etere.AI
 
@@ -62,11 +73,13 @@ It is not tried by itself because such a port may belong to a transceiver, and o
 
 [![Wiring and pins](wiring.svg)](wiring.svg)
 
-Nothing to solder. The pins are from Elecrow's schematic; none of their code is in this firmware. Tables: [docs/pins.md](../../docs/pins.md#elecrow-crowpanel-rotary-128-inch). The drawing comes out of [boards.json](../boards.json) and a script compares it with the
+Nothing to solder. This is the 1.28; the others: [1.46](../rotary146/wiring.svg), [2.1](../rotary21/wiring.svg). The
+pins are from Elecrow's schematics and programs. None of their code is in this firmware, except the list of settings each of the two larger
+displays wants when it wakes. Tables: [docs/pins.md](../../docs/pins.md#elecrow-crowpanel-rotary-128-inch). The drawing comes out of [boards.json](../boards.json) and a script compares it with the
 firmware's own [board.h](../../firmware/main/board.h).
 
 ## Change it
 
-The firmware is C for ESP-IDF 5.5, MIT: [firmware/main](../../firmware/main). `scripts/build.sh rotary` makes the file above, and
+The firmware is C for ESP-IDF 5.5, MIT: [firmware/main](../../firmware/main). `scripts/build.sh rotary`, `rotary146` or `rotary21` makes the file above, and
 `node simulator/server/cli.mjs run rotary` tries it without the board. What travels on the cable is in [docs/protocol.md](../../docs/protocol.md): a
 program or a firmware of yours can speak it too.
