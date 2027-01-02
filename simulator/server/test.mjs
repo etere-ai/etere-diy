@@ -162,6 +162,12 @@ page.board.on('news', (x) => news.push(x));
 const wait = async (wanted, what) => { for (let i = 0; i < 1500; i++) { const x = news.find(wanted); if (x) { news.length = 0; return x; } await sleep(10); } assert.fail(`never came: ${what ?? wanted}, but ${JSON.stringify(news.filter((x) => !x.speed).slice(-20))}`); };
 const until = async (so, what) => { for (let i = 0; i < 300; i++) { if (await so()) return; await sleep(50); } assert.fail(what()); };
 const line = (start) => wait((x) => x.line?.startsWith(start), start);
+// Until the board has read its first frequency a knob has nothing to move, and its clicks are let go: a board that is drawing reads it a moment after it was sent.
+const tuned = async (start) => {
+  await line(start);
+  const { speed: { seconds } } = await wait((x) => x.speed, 'the clock of the chip');
+  await wait((x) => x.speed?.seconds > seconds + 0.3, 'a third of a second of the chip');
+};
 const firmware = (key) => project(path.join(ROOT, `dist/etere-${key}-${VERSION}.bin`)).image;
 
 // The chips of others, with a sketch of Arduino: the knob, which it hears by interrupts, the serial port, the LED and the display.
@@ -229,7 +235,7 @@ for (const [key, file, devices, button, pwm, hz, duty, restart] of [
 if (existsSync(path.join(ROOT, `dist/etere-dial-${VERSION}.bin`))) {
   // A board with its real firmware, its cable up to Etere.AI through the program a real board needs.
   await bench.run(project('dial', { to: 'etere' }));
-  await line('S 14074000 USB');
+  await tuned('S 14074000 USB');
   await bench.act({ turn: 1 });
   await line('S 14075000 USB');
   await bench.act({ press: 'power' }); await bench.act({ press: 'scan' });
@@ -240,7 +246,7 @@ if (existsSync(path.join(ROOT, `dist/etere-dial-${VERSION}.bin`))) {
   for (const [key, clicks] of [['rotary', 12], ['rotary146', -5], ['rotary21', 5], ['embed', -12], ['pager', 7]]) {
     rig.set({ hz: 7050000, mode: 'CW' });
     await bench.run(project(key));
-    await line('S 7050000 CW');
+    await tuned('S 7050000 CW');
     await bench.act({ turn: clicks });
     await line(`S ${7050000 + 1000 * clicks} CW`);
   }
@@ -248,7 +254,7 @@ if (existsSync(path.join(ROOT, `dist/etere-dial-${VERSION}.bin`))) {
   // A finger is a knob, chooses the step from the figures and presses the keys, on a picture that FLIP has turned too.
   rig.set({ hz: 7050000, mode: 'CW' });
   await bench.run(project('advance'));
-  await line('S 7050000 CW');
+  await tuned('S 7050000 CW');
   await bench.act({ drag: [60, 120, 84, 120] });
   await line('S 7051000 CW');
   for (let flips = 0; flips < 2; flips++) {
