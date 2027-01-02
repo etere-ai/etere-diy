@@ -14,8 +14,8 @@ for (const key of ['knob', 'dial', 'd1mini', 'uno']) {
     })),
   })) };
 }
-for (const [key, { title, source, left, right }] of Object.entries(ready)) {
-  out[key] = { title, source, bare: ['embed', 'advance', 'rotary'].includes(key), parts: [...left, ...right].sort((a, b) => !!b.used - !!a.used).map(({ part, bus, used, pins }) => ({ part, bus, used: !!used, pins: (pins ?? []).map(([name, to]) => [String(name), to === undefined || to === null ? '' : String(to)]) })) };
+for (const [key, { title, looks, source, left, right }] of Object.entries(ready)) {
+  out[key] = { title, looks, source, bare: ['embed', 'advance', 'rotary'].includes(looks ?? key), parts: [...left, ...right].sort((a, b) => !!b.used - !!a.used).map(({ part, bus, used, pins }) => ({ part, bus, used: !!used, pins: (pins ?? []).map(([name, to]) => [String(name), to === undefined || to === null ? '' : String(to)]) })) };
 }
 mkdirSync(here('../simulator/hardware/wiring/'), { recursive: true });
 for (const key of Object.keys(out)) copyFileSync(here(`${key}/wiring.svg`), here(`../simulator/hardware/wiring/${key}.svg`));

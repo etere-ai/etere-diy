@@ -190,7 +190,7 @@ Used by Etere Dial:
 
 ![Elecrow CrowPanel Rotary 1.28 inch, wiring](../hardware/rotary/wiring.svg)
 
-The 1.28 inch one only.
+The 1.28 inch one. Its two larger sisters follow.
 
 <!-- rotary -->
 Used by Etere Dial:
@@ -225,6 +225,104 @@ Used by Etere Dial:
 
 </details>
 <!-- /rotary -->
+
+## Elecrow CrowPanel Rotary 1.46 inch
+
+![Elecrow CrowPanel Rotary 1.46 inch, wiring](../hardware/rotary146/wiring.svg)
+
+The same pins as the 1.28 inch one, with another display on them.
+
+<!-- rotary146 -->
+Used by Etere Dial:
+
+| Pin | Goes to |
+|---|---|
+| GPIO1 | Power switches: Display, ON when high |
+| GPIO2 | Power switches: Sockets, ON when high |
+| GPIO3 | ST77961 round display, 360 x 360: DC |
+| GPIO9 | ST77961 round display, 360 x 360: CS |
+| GPIO10 | ST77961 round display, 360 x 360: SCK |
+| GPIO11 | ST77961 round display, 360 x 360: MOSI |
+| GPIO14 | ST77961 round display, 360 x 360: RESET |
+| GPIO19 | USB, on the 4 and the 12-pin socket: D- |
+| GPIO20 | USB, on the 4 and the 12-pin socket: D+ |
+| GPIO41 | Ring, and its push: PUSH |
+| GPIO42 | Ring, and its push: B |
+| GPIO43 | Serial, 115200, on its own socket: TX |
+| GPIO44 | Serial, 115200, on its own socket: RX |
+| GPIO45 | Ring, and its push: A |
+| GPIO46 | ST77961 round display, 360 x 360: LIGHT |
+
+<details><summary>The rest of the board</summary>
+
+| Pin | Goes to |
+|---|---|
+| GPIO5 | Touch panel: INT |
+| GPIO6 | Touch panel: SDA |
+| GPIO7 | Touch panel: SCL |
+| GPIO13 | Touch panel: RESET |
+| GPIO48 | Five WS2812 lights: DIN |
+
+</details>
+<!-- /rotary146 -->
+
+## Elecrow CrowPanel Rotary 2.1 inch
+
+![Elecrow CrowPanel Rotary 2.1 inch, wiring](../hardware/rotary21/wiring.svg)
+
+The display takes nearly every pin, so its reset and the push of the ring are on an I2C expander. Elecrow's own programs for this board
+disagree on which way the ring counts up: the firmware follows the one they ship on it, clockwise. If yours tunes backwards, tell us.
+
+<!-- rotary21 -->
+Used by Etere Dial:
+
+| Pin | Goes to |
+|---|---|
+| GPIO1 | ST7701 round display, 480 x 480: SDA |
+| GPIO2 | ST7701 round display, 480 x 480: SCK |
+| GPIO3 | Its picture: Blue 1 |
+| GPIO4 | Ring, and its push: A |
+| GPIO5 | Its picture: Red 0 |
+| GPIO6 | ST7701 round display, 480 x 480: LIGHT |
+| GPIO7 | Its picture: VSYNC |
+| GPIO8 | Its picture: Blue 2 |
+| GPIO9 | Its picture: Green 5 |
+| GPIO10 | Its picture: Green 4 |
+| GPIO11 | Its picture: Green 3 |
+| GPIO12 | Its picture: Green 2 |
+| GPIO13 | Its picture: Green 1 |
+| GPIO14 | Its picture: Green 0 |
+| GPIO15 | Its picture: HSYNC |
+| GPIO16 | ST7701 round display, 480 x 480: CS |
+| GPIO17 | Its picture: Blue 4 |
+| GPIO18 | Its picture: Blue 3 |
+| GPIO19 | USB, on the 12-pin socket: D- |
+| GPIO20 | USB, on the 12-pin socket: D+ |
+| GPIO21 | Its picture: Red 4 |
+| GPIO38 | PCF8574 expander, at 0x21: SDA |
+| GPIO39 | PCF8574 expander, at 0x21: SCL |
+| GPIO40 | Its picture: DE |
+| GPIO41 | Its picture: PCLK |
+| GPIO42 | Ring, and its push: B |
+| GPIO43 | Serial, 115200, on its own socket: TX |
+| GPIO44 | Serial, 115200, on its own socket: RX |
+| GPIO45 | Its picture: Red 1 |
+| GPIO46 | Its picture: Blue 0 |
+| GPIO47 | Its picture: Red 3 |
+| GPIO48 | Its picture: Red 2 |
+| P3 | ST7701 round display, 480 x 480: Power, ON when high |
+| P4 | ST7701 round display, 480 x 480: RESET |
+| P5 | Ring, and its push: PUSH |
+
+<details><summary>The rest of the board</summary>
+
+| Pin | Goes to |
+|---|---|
+| P0 | Touch panel, on the same two wires: RESET |
+| P2 | Touch panel, on the same two wires: INT |
+
+</details>
+<!-- /rotary21 -->
 
 ## Elecrow CrowPanel Advance 2.8 inch
 

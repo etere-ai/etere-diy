@@ -233,7 +233,7 @@ if (existsSync(path.join(ROOT, `dist/etere-dial-${VERSION}.bin`))) {
   assert.ok(asked.includes('/power?on=0') && asked.includes('/scan?do=start'), asked.join());
 
   // Another on the radio of the bench. Not a click is lost, on either kind of encoder, and none counts for two.
-  for (const [key, clicks] of [['rotary', 12], ['embed', -12], ['pager', 7]]) {
+  for (const [key, clicks] of [['rotary', 12], ['rotary146', -5], ['rotary21', 5], ['embed', -12], ['pager', 7]]) {
     rig.set({ hz: 7050000, mode: 'CW' });
     await bench.run(project(key));
     await line('S 7050000 CW');
@@ -282,6 +282,28 @@ if (existsSync(path.join(ROOT, `dist/etere-dial-${VERSION}.bin`))) {
   assert.ok(dark(175) > 1.5 * dark(20), `mirrored: ${dark(20)} dark dots on the left, ${dark(175)} on the right`);
   const png = await bench.screen(), { wide, high } = page.board.frame;
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20), wide, high], [240, 240, 240, 240]);
+
+  // Its two larger sisters: each with its own display, and the push of the larger on an expander. Held, the ring opens the row of keys.
+  for (const [key, side] of [['rotary146', 360], ['rotary21', 480]]) {
+    rig.set({ hz: 7038000, mode: 'CW' });
+    await bench.run(project(key));
+    await line('S 7038000 CW');
+    const dots = (left, top, w, h) => { // places on the 240 of the small one
+      const { wide, dots } = page.board.frame, s = side / 240;
+      let n = 0;
+      for (let y = top * s; y < (top + h) * s; y++) for (let x = left * s; x < (left + w) * s; x++) n += (dots?.[Math.floor(y) * wide + Math.floor(x)] >> 11) < 8;
+      return n;
+    };
+    for (let i = 0; i < 100 && !(dots(175, 88, 40, 36) > 1.5 * dots(20, 88, 40, 36)); i++) await sleep(100);
+    assert.ok(dots(175, 88, 40, 36) > 1.5 * dots(20, 88, 40, 36), `${key}, mirrored or dark`);
+    assert.deepEqual([page.board.frame.wide, page.board.frame.high], [side, side]);
+    const before = dots(86, 148, 68, 30);
+    await bench.act({ press: 'knob', ms: 1200 });
+    for (let i = 0; i < 100 && dots(86, 148, 68, 30) < 2 * before + 500; i++) await sleep(100);
+    assert.ok(dots(86, 148, 68, 30) >= 2 * before + 500, `${key}: the row of keys did not open, ${before} and ${dots(86, 148, 68, 30)} dark dots`);
+  }
+  await bench.run(project('rotary'));
+  await line('S 7038000 CW');
 
   // The logic analyser sees the contacts of a click, and says so in a file others read.
   await bench.act({ trace: 'start', pins: '45,42' });

@@ -75,7 +75,7 @@ export class Model {
     this.controls.minDistance = away * 0.12; this.controls.maxDistance = away * 2.2;
   }
   /** Shows a board, in its case or bare. */
-  show(board, bare = false) { return this.open(here(`models/${board}${bare ? '-board' : ''}.glb`), boards[board]?.title ?? board); }
+  show(board, bare = false) { return this.open(here(`models/${boards[board]?.looks ?? board}${bare ? '-board' : ''}.glb`), boards[board]?.title ?? board); }
   /** Shows any model, from its address. */
   async open(address, title) {
     const asked = ++this.#asked, still = matchMedia('(prefers-reduced-motion: reduce)').matches;

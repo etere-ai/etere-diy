@@ -1,1 +1,3 @@
 CONFIG_ETERE_EMULATED=y
+# QEMU keeps the picture in the memory of its own display.
+CONFIG_SPIRAM=n

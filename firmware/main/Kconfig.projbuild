@@ -16,11 +16,24 @@ menu "Etere DIY"
         help
             The Dial on a T-Embed: 320x170 ST7789, one knob and no other keys.
     config ETERE_ROTARY
-        bool "Elecrow CrowPanel 1.28 Rotary"
+        bool "Elecrow CrowPanel Rotary"
         depends on ETERE_DIAL && !ETERE_EMBED
         default n
         help
-            The Dial on a CrowPanel Rotary: round 240x240 GC9A01, the knob round it and no other keys.
+            The Dial on a CrowPanel Rotary: a round display, the knob round it and no other keys. The 1.28 inch one,
+            240x240 on a GC9A01, unless one of the next two is set.
+    config ETERE_ROTARY_146
+        bool "The 1.46 inch one"
+        depends on ETERE_ROTARY
+        default n
+        help
+            360x360 on an ST77961, on the same pins as the 1.28.
+    config ETERE_ROTARY_21
+        bool "The 2.1 inch one"
+        depends on ETERE_ROTARY && !ETERE_ROTARY_146
+        default n
+        help
+            480x480 on an ST7701 fed by the chip's RGB port, the picture in PSRAM, the push of the knob on an I2C expander.
     config ETERE_PAGER
         bool "LILYGO T-LoRa Pager"
         depends on ETERE_DIAL && !ETERE_EMBED && !ETERE_ROTARY

@@ -11,17 +11,17 @@ from xml.sax.saxutils import escape
 
 HERE = Path(__file__).resolve().parent
 ROW, PART, WIRE, CHIP, TOP, GAP = 24, 262, 90, 176, 104, 16
-COLOURS = {"SPI": "#1f6fb2", "I2C": "#8a4bb0", "UART": "#b3541e", "I2S": "#4d7f2a", None: "#c98a12"}
+COLOURS = {"SPI": "#1f6fb2", "I2C": "#8a4bb0", "UART": "#b3541e", "I2S": "#4d7f2a", "RGB": "#1f6fb2", None: "#c98a12"}
 
 
 def check(name, board):
     wrong, seen = [], {}
-    code = (HERE.parent / "firmware/main/board.h").read_text().split(f'#define MODEL "{name}"')
+    code = (HERE.parent / "firmware/main/board.h").read_text().split(f"{board['block']}\n" if "block" in board else f'#define MODEL "{name}"')
     said = {}
     for part in board["left"] + board["right"]:
         for pin, gpio, *define in part["pins"]:
             if gpio in seen:
-                wrong.append(f"GPIO{gpio}: {seen[gpio]} and {part['part']}")
+                wrong.append(f"{gpio}: {seen[gpio]} and {part['part']}")
             seen[gpio] = part["part"]
             for d in define:
                 said.setdefault(d, []).append(gpio)
@@ -83,7 +83,7 @@ def draw(board):
 
 def table(board):
     rows = [(gpio, f"{part['part']}: {pin}", bool(part.get("used"))) for part in board["left"] + board["right"] for pin, gpio, *_ in part["pins"]]
-    say = lambda some: "| Pin | Goes to |\n|---|---|\n" + "\n".join(f"| GPIO{g} | {what} |" for g, what, _ in sorted(some))
+    say = lambda some: "| Pin | Goes to |\n|---|---|\n" + "\n".join(f"| {g if isinstance(g, str) else f'GPIO{g}'} | {what} |" for g, what, _ in sorted(some, key=lambda r: (isinstance(r[0], str), r[0])))
     return (f"Used by {board['firmware']}:\n\n{say([r for r in rows if r[2]])}\n\n<details><summary>The rest of the board</summary>\n\n"
             f"{say([r for r in rows if not r[2]])}\n\n</details>")
 
@@ -97,6 +97,7 @@ for name, board in boards.items():
         failed = True
         print(f"{name}:", *problems, sep="\n  ")
         continue
+    (HERE / name).mkdir(exist_ok=True)
     (HERE / name / "wiring.svg").write_text(draw(board))
     page, found = re.subn(rf"(<!-- {name} -->\n).*?(\n<!-- /{name} -->)", lambda m: m[1] + table(board) + m[2], page, flags=re.S)
     if not found:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The whole chain without hardware: the firmware in QEMU, etere-diy on its serial line, a make-believe Etere.AI.
 
-    scripts/emulator.py knob|dial|embed|rotary|pager|advance|sdr [picture.png]
+    scripts/emulator.py knob|dial|embed|rotary|rotary146|rotary21|pager|advance|sdr [picture.png]
     scripts/emulator.py knob|dial --etere [picture.png]     with the Etere.AI that is open on this Mac, put back as it was
     scripts/emulator.py sdr --hold                          stays on, for a program that wants to listen; Ctrl+C ends it
 
@@ -30,7 +30,7 @@ OPTIONS = {a for a in sys.argv[2:] if a.startswith("--")}
 PICTURE = next((a for a in sys.argv[2:] if not a.startswith("--")), None)
 REAL = Path.home() / "Library/Containers/com.andreapiani.etere/Data/etere.sock"
 CHIP, CPU = ("esp32c3", "riscv32") if MODEL == "knob" else ("esp32s3", "xtensa")
-ONE_KNOB = MODEL in ("embed", "rotary", "pager")
+ONE_KNOB = MODEL in ("embed", "rotary", "rotary146", "rotary21", "pager")
 running = []
 
 

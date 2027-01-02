@@ -28,7 +28,7 @@ The short way: [from the page](https://etereai.com/hardware/diy/#write), with Ch
 
 ```sh
 pip install esptool
-esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.3.bin
+esptool.py --chip esp32s3 write_flash 0 etere-rotary-0.3.4.bin
 ```
 
 Not found? Hold BOOT, press RESET, let BOOT go, and try again.
@@ -45,15 +45,15 @@ Not found? Hold BOOT, press RESET, let BOOT go, and try again.
 | **No radio, no board** | [The simulator](https://etereai.com/esp32-simulator/) runs this very firmware in the browser |
 
 ```sh
-curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.3.3.tar.gz | tar xz
-node etere-diy-0.3.3/mac/etere-diy.mjs
+curl -L https://github.com/etere-ai/etere-diy/archive/refs/tags/v0.3.4.tar.gz | tar xz
+node etere-diy-0.3.4/mac/etere-diy.mjs
 ```
 
 The firmware answers both on the chip's own USB and on its serial line, because the board's sockets carry the two of them. On the USB the Mac
 program finds it by itself. Behind a USB to serial adapter the port has another name, and it has to be told:
 
 ```sh
-node etere-diy-0.3.3/mac/etere-diy.mjs --port /dev/cu.wchusbserial1101
+node etere-diy-0.3.4/mac/etere-diy.mjs --port /dev/cu.wchusbserial1101
 ```
 
 It is not tried by itself because such a port may belong to a transceiver, and opening it can key the transmitter.

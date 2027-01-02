@@ -7,6 +7,9 @@
 #include "freertos/queue.h"
 #include "freertos/task.h"
 #include <stdio.h>
+#if CONFIG_ETERE_ROTARY_21
+#include "rotary21.h"
+#endif
 
 static const uint8_t outer_keys[] = PIN_KEYS;
 enum { KEYS = 1 + sizeof outer_keys };
@@ -38,10 +41,21 @@ void controls_move(const char *line)
     vTaskDelay(pdMS_TO_TICKS(3));
 }
 #else
-static int pin_of(int k) { return k == PUSH_KEY ? PIN_ENC_PUSH : outer_keys[k - 1]; }
 static bool read_a(void) { return gpio_get_level(PIN_ENC_A); }
 static bool read_b(void) { return gpio_get_level(PIN_ENC_B); }
+#if CONFIG_ETERE_ROTARY_21
+static uint64_t key_pins(void) { return 0; }
+static bool read_key(int k) { return k == PUSH_KEY && rotary21_pushed(); }
+#else
+static int pin_of(int k) { return k == PUSH_KEY ? PIN_ENC_PUSH : outer_keys[k - 1]; }
+static uint64_t key_pins(void)
+{
+    uint64_t pins = 0;
+    for (int k = 0; k < KEYS; ++k) pins |= 1ULL << pin_of(k);
+    return pins;
+}
 static bool read_key(int k) { return !gpio_get_level(pin_of(k)); }
+#endif
 #endif
 
 static void tell(control_t c)
@@ -69,8 +83,7 @@ void controls_start(void)
 {
     queue = xQueueCreate(64, sizeof(control_t));
 #if !CONFIG_ETERE_EMULATED
-    uint64_t pins = 1ULL << PIN_ENC_A | 1ULL << PIN_ENC_B;
-    for (int k = 0; k < KEYS; ++k) pins |= 1ULL << pin_of(k);
+    const uint64_t pins = 1ULL << PIN_ENC_A | 1ULL << PIN_ENC_B | key_pins();
     const gpio_config_t in = { .pin_bit_mask = pins, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE };
     ESP_ERROR_CHECK(gpio_config(&in));
 #endif

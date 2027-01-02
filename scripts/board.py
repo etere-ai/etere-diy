@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The firmware of the real boards, as it is written on them, in esp32sim (https://github.com/mikroverk/esp32sim, MIT).
 
-    scripts/board.py knob|dial|embed|rotary|pager|advance|sdr [picture.png]     the picture: Dial only
+    scripts/board.py knob|dial|embed|rotary|rotary146|rotary21|pager|advance|sdr [picture.png]     the picture: Dial only
 
 scripts/emulator.py runs a build of its own, with the pins, the USB port and the display's driver left out. Here nothing is left
 out: the knob and the keys are levels on the pins, the Mac is on the chip's USB port, and the Dial's ILI9341 is wired where
@@ -29,7 +29,7 @@ HOSTS = {("Darwin", "arm64"): ("macos-arm64", "9fe73c6cdfb1bbb704e43cdad1db73c78
          ("Linux", "x86_64"): ("linux-x86_64", "455e2b03bda5f6c7faadc00140fd5000e793d077e708c17e5140743554dbcf14"),
          ("Linux", "aarch64"): ("linux-arm64", "e1d056229bc5e788f21e5bf48e251718ef64059db706181f741f668aada9d33b")}
 # The boards wired by their makers: encoder A, B and push, from docs/pins.md.
-MAKERS = {"embed": (2, 1, 0), "rotary": (45, 42, 41), "pager": (41, 40, 7)}
+MAKERS = {"embed": (2, 1, 0), "rotary": (45, 42, 41), "rotary146": (45, 42, 41), "pager": (41, 40, 7)}
 
 
 def find():
@@ -135,7 +135,10 @@ def expect(what, said, wanted):
 
 def main(model, picture=None):
     version = (HERE / "firmware/VERSION").read_text().strip()
-    hello = f"H 1 {model} {version}"
+    hello = f"H 1 {'rotary' if model.startswith('rotary') else model} {version}"
+    if model == "rotary21":
+        print("its display and the push of its ring are on an expander that esp32sim 0.5.0 cannot give it: simulator/server/test.mjs has them")
+        return
     if model == "sdr":
         said, _ = run(model)
         expect("starts, and says what is missing on a board with no parts", [s for s in said if s[0] in "HE"],
@@ -181,7 +184,7 @@ def main(model, picture=None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] not in ("knob", "dial", "embed", "rotary", "pager", "advance", "sdr"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("knob", "dial", "embed", "rotary", "rotary146", "rotary21", "pager", "advance", "sdr"):
         sys.exit(__doc__)
     main(*sys.argv[1:3])
     print(f"{sys.argv[1]}, the firmware of the real board: ok")

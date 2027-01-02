@@ -6,7 +6,7 @@ import { device } from './device.mjs';
 import { radio } from './radio.mjs';
 
 const VIEWS = { 0: [1, 0, 0, 1], 90: [0, 1, -1, 0], 180: [-1, 0, 0, -1], 270: [0, -1, 1, 0] };
-const PANELS = ['st7789', 'st7789-240x240', 'st7789-170x320', 'st7789-135x240', 'st7796', 'st7796-222x480', 'ili9341', 'gc9a01', 'st7735', 'ili9486', 'ili9488', 'ssd1351'];
+const PANELS = ['st7789', 'st7789-240x240', 'st7789-170x320', 'st7789-135x240', 'st7796', 'st7796-222x480', 'ili9341', 'gc9a01', 'st77961', 'st7735', 'ili9486', 'ili9488', 'ssd1351'];
 
 function el(tag, props = {}, ...inside) {
   const { data = {}, ...rest } = props;
@@ -120,7 +120,7 @@ export function bench(root, { builds, files, words = english, engine = null, rig
 
   function show(key) {
     off();
-    const build = builds[key], { image, ...pictures } = files(key);
+    const build = builds[key], { image } = files(key), { photo, board: open } = files(build.looks ?? key), pictures = { photo, board: open };
     const cover = el('button', { type: 'button', className: 'bench-start' }, words.start);
     const still = el('img', { width: 1200, height: 800, alt: build.name }), frame = el('div', { className: 'bench-stage' }, still, cover);
     const { look, choice } = views(frame, build, pictures, (spec, photo) => { if (stage) onStage(frame, spec, photo); else still.src = photo; });
@@ -149,7 +149,7 @@ export function bench(root, { builds, files, words = english, engine = null, rig
     board = null; // the one of before is gone already: nothing to stop
     off();
     light(spec.build ?? 'yours');
-    const mine = turn, pictures = spec.build ? files(spec.build) : { photo: spec.photo && 'board/photo' };
+    const mine = turn, pictures = spec.build ? files(builds[spec.build]?.looks ?? spec.build) : { photo: spec.photo && 'board/photo' };
     let on;
     if (pictures.photo && (spec.knob || spec.touch)) {
       const frame = el('div', { className: 'bench-stage' });

@@ -12,8 +12,23 @@ static const uint16_t ink = RGB(29, 18, 6), hot = RGB(172, 30, 18), lit = RGB(25
 enum { FULL = 15, SOFT = 11, GHOST = 2 };
 
 #if CONFIG_ETERE_ROTARY
-enum { FIGURES_TOP = 88, NAME_TOP = 142, NOTICE_TOP = 72, WIDE = SMALL_FIGURE_WIDTH, HIGH = SMALL_FIGURE_HEIGHT, POINT = 6, UNDER = 17 };
+// One face in three sizes, laid out on the 240 pixels of the 1.28 inch one.
+#define SCALED(n) ((n) * FACE_WIDTH / 240)
+#if CONFIG_ETERE_ROTARY_21
+enum { WIDE = BROAD_FIGURE_WIDTH, HIGH = BROAD_FIGURE_HEIGHT };
+#define FIGURE broad_figure
+#define WORDS wide_font
+#define HEADS huge_font
+#elif CONFIG_ETERE_ROTARY_146
+enum { WIDE = FIGURE_WIDTH, HIGH = FIGURE_HEIGHT };
+#define FIGURE figure
+#define WORDS large_font
+#define HEADS tall_font
+#else
+enum { WIDE = SMALL_FIGURE_WIDTH, HIGH = SMALL_FIGURE_HEIGHT };
 #define FIGURE small_figure
+#endif
+enum { FIGURES_TOP = SCALED(88), NAME_TOP = SCALED(142), NOTICE_TOP = SCALED(72), POINT = SCALED(6), UNDER = SCALED(17) };
 #elif CONFIG_ETERE_PAGER
 enum { FIGURES_TOP = 32, NAME_TOP = 130, METER_TOP = 180, METER_HIGH = 28, NOTICE_TOP = 58, WIDE = WIDE_FIGURE_WIDTH, HIGH = WIDE_FIGURE_HEIGHT, POINT = 14, UNDER = 42 };
 #define FIGURE wide_figure
@@ -33,14 +48,21 @@ enum { FIGURES_TOP = 52, NAME_TOP = 132, METER_TOP = 192, METER_HIGH = 28, NOTIC
 #define KEY_ROW (CONFIG_ETERE_EMBED || CONFIG_ETERE_PAGER || CONFIG_ETERE_ADVANCE)
 #if CONFIG_ETERE_PAGER
 enum { KEYS_LEFT = 9, KEYS_TOP = 158, KEY_WIDE = 72, KEY_HIGH = 46, KEY_PITCH = 78 };
-#define KEY_FONT large_font
+#define KEY_FONT HEADS
 #elif CONFIG_ETERE_ADVANCE
 enum { KEYS_LEFT = 6, KEYS_TOP = 190, KEY_WIDE = 48, KEY_HIGH = 42, KEY_PITCH = 52 };
 #elif CONFIG_ETERE_EMBED
 enum { KEYS_LEFT = 6, KEYS_TOP = 127, KEY_WIDE = 48, KEY_HIGH = 32, KEY_PITCH = 52 };
 #endif
+#ifndef SCALED
+#define SCALED(n) (n)
+#endif
+#ifndef WORDS
+#define WORDS small_font
+#define HEADS large_font
+#endif
 #ifndef KEY_FONT
-#define KEY_FONT small_font
+#define KEY_FONT WORDS
 #endif
 
 static uint16_t *page;
@@ -157,7 +179,7 @@ static void frequency(const radio_t *r)
         left_over /= 10;
         // The figure the knob moves.
         const int32_t step = radio_step_hz(r);
-        if (on && step >= worth && (i == 5 || step < worth * 10)) box(x + 1, TOP + HIGH + 4, UNDER, 4, ink, FULL);
+        if (on && step >= worth && (i == 5 || step < worth * 10)) box(x + 1, TOP + HIGH + SCALED(4), UNDER, SCALED(4), ink, FULL);
         if (i < 8) worth *= 10;
     }
 }
@@ -166,7 +188,7 @@ static void frequency(const radio_t *r)
 // The S meter runs round the edge, open at the bottom: S9 at 90 of radio_s_tenths, +60 at 150.
 static void ring(const radio_t *r)
 {
-    enum { BARS = 45, OUTER = 117, INNER = 107 };
+    enum { BARS = 45, OUTER = SCALED(117), INNER = SCALED(107) };
     const int now = radio_s_tenths(r);
     for (int y = 0; y < FACE_HEIGHT; ++y) {
         for (int x = 0; x < FACE_WIDTH; ++x) {
@@ -187,13 +209,13 @@ static void ring(const radio_t *r)
 static void menu(const radio_t *r)
 {
     const char *const names[] = { "MODE", "SCAN", "NEXT", "SAVE", r->power ? "OFF" : "ON", "FLIP" };
-    enum { MIDDLE = FACE_WIDTH / 2, TOP = 146 };
+    enum { MIDDLE = FACE_WIDTH / 2, TOP = SCALED(146) };
     const int i = r->menu - 1;
-    box(MIDDLE - 36, TOP, 72, 34, ink, FULL);
-    centred(&large_font, MIDDLE, TOP + 2, names[i], lit, FULL);
-    if (i > 0) centred(&small_font, MIDDLE - 62, TOP + 7, names[i - 1], ink, SOFT);
-    if (i + 1 < MENU_ENTRIES) centred(&small_font, MIDDLE + 62, TOP + 7, names[i + 1], ink, SOFT);
-    for (int k = 0; k < MENU_ENTRIES; ++k) box(MIDDLE - MENU_ENTRIES * 6 + 4 + k * 12, TOP + 46, 5, 5, ink, k == i ? FULL : GHOST);
+    box(MIDDLE - SCALED(36), TOP, SCALED(72), SCALED(34), ink, FULL);
+    centred(&HEADS, MIDDLE, TOP + SCALED(2), names[i], lit, FULL);
+    if (i > 0) centred(&WORDS, MIDDLE - SCALED(62), TOP + SCALED(7), names[i - 1], ink, SOFT);
+    if (i + 1 < MENU_ENTRIES) centred(&WORDS, MIDDLE + SCALED(62), TOP + SCALED(7), names[i + 1], ink, SOFT);
+    for (int k = 0; k < MENU_ENTRIES; ++k) box(MIDDLE + SCALED(4 - MENU_ENTRIES * 6 + k * 12), TOP + SCALED(46), SCALED(5), SCALED(5), ink, k == i ? FULL : GHOST);
 }
 #else
 static void meter(const radio_t *r)
@@ -203,10 +225,10 @@ static void meter(const radio_t *r)
         { 10, "1" }, { 30, "3" }, { 50, "5" }, { 70, "7" }, { 90, "9" }, { 110, "+20" }, { 130, "+40" }, { 150, "+60" } };
     // The scale of radio_s_tenths: S9 at 90, then ten decibels each ten up to +60.
     const int now = radio_s_tenths(r);
-    centred(&small_font, LEFT, TOP - 22, "S", ink, FULL);
+    centred(&WORDS, LEFT, TOP - 22, "S", ink, FULL);
     for (size_t i = 0; i < sizeof marks / sizeof marks[0]; ++i) {
         const int x = LEFT + marks[i].tenths * BARS * PITCH / 150 - PITCH / 2;
-        centred(&small_font, x < FACE_WIDTH - 24 ? x : FACE_WIDTH - 24, TOP - 22, marks[i].name, marks[i].tenths > 90 ? hot : ink, FULL);
+        centred(&WORDS, x < FACE_WIDTH - 24 ? x : FACE_WIDTH - 24, TOP - 22, marks[i].name, marks[i].tenths > 90 ? hot : ink, FULL);
     }
     for (int i = 0; i < BARS; ++i) {
         const int at = (i + 1) * 150 / BARS;
@@ -232,9 +254,9 @@ static void menu(const radio_t *r)
 
 static void notice(const char *head, const char *first, const char *second)
 {
-    centred(&large_font, FACE_WIDTH / 2, NOTICE_TOP, head, ink, FULL);
-    centred(&small_font, FACE_WIDTH / 2, NOTICE_TOP + 40, first, ink, SOFT);
-    centred(&small_font, FACE_WIDTH / 2, NOTICE_TOP + 62, second, ink, SOFT);
+    centred(&HEADS, FACE_WIDTH / 2, NOTICE_TOP, head, ink, FULL);
+    centred(&WORDS, FACE_WIDTH / 2, NOTICE_TOP + SCALED(40), first, ink, SOFT);
+    centred(&WORDS, FACE_WIDTH / 2, NOTICE_TOP + SCALED(62), second, ink, SOFT);
 }
 
 void face_draw(uint16_t *pixels, const radio_t *r)
@@ -255,32 +277,32 @@ void face_draw(uint16_t *pixels, const radio_t *r)
     const char *state = !r->power ? "OFF" : r->scanning ? "SCANNING" : r->online ? "ONLINE" : "CONNECTING";
 #if CONFIG_ETERE_ROTARY
     ring(r);
-    centred(&small_font, FACE_WIDTH / 2, 30, state, ink, r->online && r->power ? FULL : SOFT);
-    centred(&large_font, FACE_WIDTH / 2, 53, r->mode, ink, FULL);
+    centred(&WORDS, FACE_WIDTH / 2, SCALED(30), state, ink, r->online && r->power ? FULL : SOFT);
+    centred(&HEADS, FACE_WIDTH / 2, SCALED(53), r->mode, ink, FULL);
     if (!r->menu) {
-        if (radio_tunes(r)) centred(&small_font, FACE_WIDTH / 2, 168, step, ink, SOFT);
+        if (radio_tunes(r)) centred(&WORDS, FACE_WIDTH / 2, SCALED(168), step, ink, SOFT);
         const int s = radio_s_tenths(r);
         char level[8];
         snprintf(level, sizeof level, s > 90 ? "S9+%d" : "S%d", s > 90 ? s - 90 : s / 10);
-        if (s) centred(&large_font, FACE_WIDTH / 2, 192, level, s > 90 ? hot : ink, FULL);
+        if (s) centred(&HEADS, FACE_WIDTH / 2, SCALED(192), level, s > 90 ? hot : ink, FULL);
     }
-    enum { NAME_WIDTH = 176 };
+    enum { NAME_WIDTH = SCALED(176) };
 #else
     enum { EDGE = 14, HEAD = FIGURES_TOP > 40 ? 12 : 5, NAME_WIDTH = FACE_WIDTH - 2 * EDGE };
-    const int after = plate(&small_font, EDGE, HEAD, r->mode);
-    if (radio_tunes(r)) text(&small_font, after + 14, HEAD, step, ink, FULL);
-    text(&small_font, FACE_WIDTH - EDGE - width(&small_font, state), HEAD, state, ink, r->online && r->power ? FULL : SOFT);
+    const int after = plate(&WORDS, EDGE, HEAD, r->mode);
+    if (radio_tunes(r)) text(&WORDS, after + 14, HEAD, step, ink, FULL);
+    text(&WORDS, FACE_WIDTH - EDGE - width(&WORDS, state), HEAD, state, ink, r->online && r->power ? FULL : SOFT);
 #endif
 
     frequency(r);
 
     char name[sizeof r->receiver + 3];
     strcpy(name, r->receiver);
-    for (size_t n = strlen(name); n > 1 && width(&small_font, name) > NAME_WIDTH; --n) strcpy(name + n - 1, "...");
+    for (size_t n = strlen(name); n > 1 && width(&WORDS, name) > NAME_WIDTH; --n) strcpy(name + n - 1, "...");
 #if CONFIG_ETERE_ROTARY
     if (r->menu) return menu(r);
 #endif
-    centred(&small_font, FACE_WIDTH / 2, NAME_TOP, name, ink, FULL);
+    centred(&WORDS, FACE_WIDTH / 2, NAME_TOP, name, ink, FULL);
 #if CONFIG_ETERE_ROTARY
 #elif CONFIG_ETERE_ADVANCE
     meter(r);

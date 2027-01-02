@@ -1027,6 +1027,342 @@
    }
   ]
  },
+ "rotary146": {
+  "title": "Elecrow CrowPanel Rotary 1.46\"",
+  "looks": "rotary",
+  "source": "Elecrow's own programs for the board",
+  "bare": true,
+  "parts": [
+   {
+    "part": "ST77961 round display, 360 x 360",
+    "bus": "SPI",
+    "used": true,
+    "pins": [
+     [
+      "SCK",
+      "10"
+     ],
+     [
+      "MOSI",
+      "11"
+     ],
+     [
+      "CS",
+      "9"
+     ],
+     [
+      "DC",
+      "3"
+     ],
+     [
+      "RESET",
+      "14"
+     ],
+     [
+      "LIGHT",
+      "46"
+     ]
+    ]
+   },
+   {
+    "part": "Power switches",
+    "used": true,
+    "pins": [
+     [
+      "Display, ON when high",
+      "1"
+     ],
+     [
+      "Sockets, ON when high",
+      "2"
+     ]
+    ]
+   },
+   {
+    "part": "Ring, and its push",
+    "used": true,
+    "pins": [
+     [
+      "A",
+      "45"
+     ],
+     [
+      "B",
+      "42"
+     ],
+     [
+      "PUSH",
+      "41"
+     ]
+    ]
+   },
+   {
+    "part": "USB, on the 4 and the 12-pin socket",
+    "used": true,
+    "pins": [
+     [
+      "D-",
+      "19"
+     ],
+     [
+      "D+",
+      "20"
+     ]
+    ]
+   },
+   {
+    "part": "Serial, 115200, on its own socket",
+    "bus": "UART",
+    "used": true,
+    "pins": [
+     [
+      "TX",
+      "43"
+     ],
+     [
+      "RX",
+      "44"
+     ]
+    ]
+   },
+   {
+    "part": "Touch panel",
+    "bus": "I2C",
+    "used": false,
+    "pins": [
+     [
+      "INT",
+      "5"
+     ],
+     [
+      "SDA",
+      "6"
+     ],
+     [
+      "SCL",
+      "7"
+     ],
+     [
+      "RESET",
+      "13"
+     ]
+    ]
+   },
+   {
+    "part": "Five WS2812 lights",
+    "used": false,
+    "pins": [
+     [
+      "DIN",
+      "48"
+     ]
+    ]
+   }
+  ]
+ },
+ "rotary21": {
+  "title": "Elecrow CrowPanel Rotary 2.1\"",
+  "looks": "rotary",
+  "source": "Elecrow's schematic of the board. P0 to P5 are pins of its PCF8574, not of the ESP32-S3",
+  "bare": true,
+  "parts": [
+   {
+    "part": "ST7701 round display, 480 x 480",
+    "bus": "SPI",
+    "used": true,
+    "pins": [
+     [
+      "SCK",
+      "2"
+     ],
+     [
+      "SDA",
+      "1"
+     ],
+     [
+      "CS",
+      "16"
+     ],
+     [
+      "LIGHT",
+      "6"
+     ],
+     [
+      "Power, ON when high",
+      "P3"
+     ],
+     [
+      "RESET",
+      "P4"
+     ]
+    ]
+   },
+   {
+    "part": "Its picture",
+    "bus": "RGB",
+    "used": true,
+    "pins": [
+     [
+      "DE",
+      "40"
+     ],
+     [
+      "VSYNC",
+      "7"
+     ],
+     [
+      "HSYNC",
+      "15"
+     ],
+     [
+      "PCLK",
+      "41"
+     ],
+     [
+      "Blue 0",
+      "46"
+     ],
+     [
+      "Blue 1",
+      "3"
+     ],
+     [
+      "Blue 2",
+      "8"
+     ],
+     [
+      "Blue 3",
+      "18"
+     ],
+     [
+      "Blue 4",
+      "17"
+     ],
+     [
+      "Green 0",
+      "14"
+     ],
+     [
+      "Green 1",
+      "13"
+     ],
+     [
+      "Green 2",
+      "12"
+     ],
+     [
+      "Green 3",
+      "11"
+     ],
+     [
+      "Green 4",
+      "10"
+     ],
+     [
+      "Green 5",
+      "9"
+     ],
+     [
+      "Red 0",
+      "5"
+     ],
+     [
+      "Red 1",
+      "45"
+     ],
+     [
+      "Red 2",
+      "48"
+     ],
+     [
+      "Red 3",
+      "47"
+     ],
+     [
+      "Red 4",
+      "21"
+     ]
+    ]
+   },
+   {
+    "part": "Ring, and its push",
+    "used": true,
+    "pins": [
+     [
+      "A",
+      "4"
+     ],
+     [
+      "B",
+      "42"
+     ],
+     [
+      "PUSH",
+      "P5"
+     ]
+    ]
+   },
+   {
+    "part": "PCF8574 expander, at 0x21",
+    "bus": "I2C",
+    "used": true,
+    "pins": [
+     [
+      "SDA",
+      "38"
+     ],
+     [
+      "SCL",
+      "39"
+     ]
+    ]
+   },
+   {
+    "part": "USB, on the 12-pin socket",
+    "used": true,
+    "pins": [
+     [
+      "D-",
+      "19"
+     ],
+     [
+      "D+",
+      "20"
+     ]
+    ]
+   },
+   {
+    "part": "Serial, 115200, on its own socket",
+    "bus": "UART",
+    "used": true,
+    "pins": [
+     [
+      "TX",
+      "43"
+     ],
+     [
+      "RX",
+      "44"
+     ]
+    ]
+   },
+   {
+    "part": "Touch panel, on the same two wires",
+    "bus": "I2C",
+    "used": false,
+    "pins": [
+     [
+      "RESET",
+      "P0"
+     ],
+     [
+      "INT",
+      "P2"
+     ]
+    ]
+   }
+  ]
+ },
  "advance": {
   "title": "Elecrow CrowPanel Advance 2.8\"",
   "source": "Elecrow's schematics V1.0, V1.1, V1.2 and V1.3: the pins we use are the same on all four",

@@ -1,6 +1,6 @@
 {
   "name": "etere-simulator",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "Etere Hardware Simulator: ESP32, ESP8266 and Arduino Uno boards with their real firmware and simulated radios (rigctld, Kenwood CAT, rtl_tcp), in the browser, from the terminal and for AI tools over MCP",
   "license": "MIT",
   "author": "Andrea Piani",

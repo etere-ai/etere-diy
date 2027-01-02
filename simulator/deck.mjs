@@ -107,7 +107,7 @@ export function deck(words, { board, say }) {
     /** A board has started: `spec` names its pins. */
     fresh(spec, chip) {
       born = performance.now(); last = null; levels = {}; edges = []; end = 0; names = {};
-      const known = [...(spec.encoder ?? []).map((pin, i) => ({ name: `ENC ${'AB'[i]}`, pin })), ...(spec.push === undefined ? [] : [{ name: 'PUSH', pin: spec.push }]), ...(spec.keys ?? [])];
+      const known = [...(spec.encoder ?? []).map((pin, i) => ({ name: `ENC ${'AB'[i]}`, pin })), ...(spec.push === undefined ? [] : [{ name: 'PUSH', pin: spec.push }]), ...(spec.keys ?? [])].filter(({ pin }) => pin < 100); // the analyser is on the chip, not on its expander
       for (const { name, pin } of known) { names[pin] = name.toUpperCase(); levels[pin] = 1; }
       pins.value = known.map((k) => k.pin).join(', ') || '0, 1, 2';
       cells.chip.textContent = chip.toUpperCase().replace(/^ESP32(.)/, 'ESP32-$1');

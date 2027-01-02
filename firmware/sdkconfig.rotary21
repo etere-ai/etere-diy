@@ -1,0 +1,10 @@
+CONFIG_ETERE_ROTARY=y
+CONFIG_ETERE_ROTARY_21=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+# Two pictures of 450 KB, read by the display forty times a second.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
+# Writing the flash stops the PSRAM for a moment: the next frame starts from its first pixel anyway.
+CONFIG_LCD_RGB_RESTART_IN_VSYNC=y

@@ -51,7 +51,7 @@
     ]
   },
   "rotary": {
-    "title": "Elecrow CrowPanel Rotary 1.28\"", "firmware": "Etere Dial",
+    "title": "Elecrow CrowPanel Rotary 1.28\"", "block": "CONFIG_ETERE_ROTARY", "firmware": "Etere Dial",
     "source": "Elecrow's schematic of the board",
     "left": [
       {"part": "GC9A01 round display, 240 x 240", "bus": "SPI", "used": true, "pins": [["SCK", 10, "LCD_SCK"], ["MOSI", 11, "LCD_MOSI"], ["CS", 9, "LCD_CS"], ["DC", 3, "LCD_DC"], ["RESET", 14, "LCD_RESET"], ["LIGHT", 46, "LCD_LIGHT"]]},
@@ -63,6 +63,42 @@
       {"part": "USB, on the 4 and the 12-pin socket", "used": true, "pins": [["D-", 19], ["D+", 20]]},
       {"part": "Serial, 115200, on its own socket", "bus": "UART", "used": true, "pins": [["TX", 43, "TXD"], ["RX", 44, "RXD"]]},
       {"part": "Five WS2812 lights", "pins": [["DIN", 48]]}
+    ]
+  },
+  "rotary146": {
+    "title": "Elecrow CrowPanel Rotary 1.46\"",
+    "looks": "rotary",
+    "block": "CONFIG_ETERE_ROTARY",
+    "firmware": "Etere Dial",
+    "source": "Elecrow's own programs for the board",
+    "left": [
+      { "part": "ST77961 round display, 360 x 360", "bus": "SPI", "used": true, "pins": [["SCK", 10, "LCD_SCK"], ["MOSI", 11, "LCD_MOSI"], ["CS", 9, "LCD_CS"], ["DC", 3, "LCD_DC"], ["RESET", 14, "LCD_RESET"], ["LIGHT", 46, "LCD_LIGHT"]] },
+      { "part": "Power switches", "used": true, "pins": [["Display, ON when high", 1, "POWER"], ["Sockets, ON when high", 2, "POWER_2"]] },
+      { "part": "Touch panel", "bus": "I2C", "pins": [["INT", 5], ["SDA", 6], ["SCL", 7], ["RESET", 13]] }
+    ],
+    "right": [
+      { "part": "Ring, and its push", "used": true, "pins": [["A", 45, "ENC_A"], ["B", 42, "ENC_B"], ["PUSH", 41, "ENC_PUSH"]] },
+      { "part": "USB, on the 4 and the 12-pin socket", "used": true, "pins": [["D-", 19], ["D+", 20]] },
+      { "part": "Serial, 115200, on its own socket", "bus": "UART", "used": true, "pins": [["TX", 43, "TXD"], ["RX", 44, "RXD"]] },
+      { "part": "Five WS2812 lights", "pins": [["DIN", 48]] }
+    ]
+  },
+  "rotary21": {
+    "title": "Elecrow CrowPanel Rotary 2.1\"",
+    "looks": "rotary",
+    "block": "CONFIG_ETERE_ROTARY_21",
+    "firmware": "Etere Dial",
+    "source": "Elecrow's schematic of the board. P0 to P5 are pins of its PCF8574, not of the ESP32-S3",
+    "left": [
+      { "part": "ST7701 round display, 480 x 480", "bus": "SPI", "used": true, "pins": [["SCK", 2, "LCD_SCK"], ["SDA", 1, "LCD_MOSI"], ["CS", 16, "LCD_CS"], ["LIGHT", 6, "LCD_LIGHT"], ["Power, ON when high", "P3"], ["RESET", "P4"]] },
+      { "part": "Its picture", "bus": "RGB", "used": true, "pins": [["DE", 40, "LCD_DE"], ["VSYNC", 7, "LCD_VSYNC"], ["HSYNC", 15, "LCD_HSYNC"], ["PCLK", 41, "LCD_PCLK"], ["Blue 0", 46, "LCD_DATA"], ["Blue 1", 3, "LCD_DATA"], ["Blue 2", 8, "LCD_DATA"], ["Blue 3", 18, "LCD_DATA"], ["Blue 4", 17, "LCD_DATA"], ["Green 0", 14, "LCD_DATA"], ["Green 1", 13, "LCD_DATA"], ["Green 2", 12, "LCD_DATA"], ["Green 3", 11, "LCD_DATA"], ["Green 4", 10, "LCD_DATA"], ["Green 5", 9, "LCD_DATA"], ["Red 0", 5, "LCD_DATA"], ["Red 1", 45, "LCD_DATA"], ["Red 2", 48, "LCD_DATA"], ["Red 3", 47, "LCD_DATA"], ["Red 4", 21, "LCD_DATA"]] }
+    ],
+    "right": [
+      { "part": "Ring, and its push", "used": true, "pins": [["A", 4, "ENC_A"], ["B", 42, "ENC_B"], ["PUSH", "P5"]] },
+      { "part": "PCF8574 expander, at 0x21", "bus": "I2C", "used": true, "pins": [["SDA", 38, "SDA"], ["SCL", 39, "SCL"]] },
+      { "part": "Touch panel, on the same two wires", "bus": "I2C", "pins": [["RESET", "P0"], ["INT", "P2"]] },
+      { "part": "USB, on the 12-pin socket", "used": true, "pins": [["D-", 19], ["D+", 20]] },
+      { "part": "Serial, 115200, on its own socket", "bus": "UART", "used": true, "pins": [["TX", 43, "TXD"], ["RX", 44, "RXD"]] }
     ]
   },
   "advance": {

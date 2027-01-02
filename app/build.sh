@@ -21,7 +21,7 @@ version=$(python3 -c 'import json; print(json.load(open("package.json"))["versio
 # The firmware keeps its own number: it does not change with every version of the simulator.
 firmware=$(<firmware/VERSION)
 [[ -f simulator/server/$entry ]] || { echo "simulator/server/$entry is not there"; exit 1 }
-boards=(knob dial embed rotary pager advance)
+boards=(knob dial embed rotary rotary146 rotary21 pager advance)
 for board in $boards; do
     [[ -f dist/etere-$board-$firmware.bin ]] || { echo "dist/etere-$board-$firmware.bin is not there: run scripts/build.sh"; exit 1 }
 done

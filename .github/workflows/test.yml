@@ -16,7 +16,7 @@ jobs:
     container: espressif/idf:v5.5.7
     strategy:
       fail-fast: false
-      matrix: { model: [knob, dial, embed, rotary, pager, advance, sdr] }
+      matrix: { model: [knob, dial, embed, rotary, rotary146, rotary21, pager, advance, sdr] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

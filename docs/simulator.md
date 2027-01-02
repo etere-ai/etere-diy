@@ -171,7 +171,7 @@ one of its own. Tested with Hamlib 4.7.2. If a program does not get on with it, 
 | `embed` | LILYGO T-Embed | Etere |
 | `embed4732` | LILYGO T-Embed SI4732, with its receiver | The official [ATS-Mini 2.51](../simulator/firmware/README.md) |
 | `pager` | LILYGO T-LoRa Pager | Etere |
-| `rotary` | Elecrow CrowPanel Rotary 1.28 | Etere |
+| `rotary`, `rotary146`, `rotary21` | Elecrow CrowPanel Rotary 1.28, 1.46 and 2.1 | Etere |
 | `advance` | Elecrow CrowPanel Advance 2.8, with its touch panel | Etere |
 | `d1mini` | Wemos D1 mini (ESP8266) with an SSD1306 display and a knob on a breadboard | [Its sketch](../simulator/firmware/d1mini/d1mini.ino) |
 | `uno` | Arduino Uno with the same parts | [Its sketch](../simulator/firmware/uno/uno.ino) |

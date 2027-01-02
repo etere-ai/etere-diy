@@ -11,7 +11,8 @@ import { bench, serve } from './serve.mjs';
 const HELP = `etere-simulator: simulated ESP32, ESP8266 and Arduino Uno boards, a transceiver and a receiver, for Etere.AI and any other radio program.
 
   etere-simulator                  open the bench in the browser
-  etere-simulator run WHAT         start a board on it. WHAT is knob, dial, embed, rotary, pager, advance, embed4732, d1mini or uno; a
+  etere-simulator run WHAT         start a board on it. WHAT is knob, dial, embed, rotary, rotary146,
+                                   rotary21, pager, advance, embed4732, d1mini or uno; a
                                    merged .bin; the folder Arduino, ESP-IDF or PlatformIO build in; or a .json that describes a board of yours (docs/simulator.md)
       --part SPEC                  a part wired to a firmware of yours, as 12:11:10:9:ili9341 or 0:0x76:bme280. As many as you need
       --psram                      the module has PSRAM
@@ -73,7 +74,7 @@ async function stay() {
 const there = client(o.port), up = () => there.state().then(() => true, (e) => { if (e.cause?.code === 'ECONNREFUSED') return false; throw e; });
 const orders = {
   async run() {
-    if (!rest[0]) throw new Error('run what? knob, dial, embed, rotary, pager, advance, embed4732, d1mini, uno, a .bin, a .hex, a folder or a .json');
+    if (!rest[0]) throw new Error('run what? knob, dial, embed, rotary, rotary146, rotary21, pager, advance, embed4732, d1mini, uno, a .bin, a .hex, a folder or a .json');
     const what = project(rest[0], { parts: o.part, psram: o.psram, to: o.to });
     const { name, chip } = await (await up() ? there : await stay()).run(what);
     console.log(`${name} runs on a simulated ${chip.toUpperCase()}`);

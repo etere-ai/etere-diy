@@ -16,8 +16,35 @@
 #define PIN_LCD_DC 13
 #define PIN_LCD_RESET 9
 #define PIN_LCD_LIGHT 15
+#elif CONFIG_ETERE_ROTARY_21
+// Elecrow CrowPanel 2.1" Rotary: the display takes nearly every pin, so its power, its reset and the push of the ring are on a
+// PCF8574. Pins from their schematic V1.0.
+#define MODEL "rotary" // one name for the three sizes: the apps know it
+#define PIN_ENC_A 4 // B of their schematic: this way up is the clockwise of their factory program
+#define PIN_ENC_B 42
+#define PIN_KEYS { }
+#define PIN_SDA 38
+#define PIN_SCL 39
+#define EXPANDER 0x21
+#define EXP_TOUCH_RESET 0
+#define EXP_TOUCH_INT 2
+#define EXP_POWER 3
+#define EXP_LCD_RESET 4
+#define EXP_ENC_PUSH 5
+#define PIN_LCD_SCK 2 // its settings; the picture goes by the lines below
+#define PIN_LCD_MOSI 1
+#define PIN_LCD_CS 16
+#define PIN_LCD_DE 40
+#define PIN_LCD_VSYNC 7
+#define PIN_LCD_HSYNC 15
+#define PIN_LCD_PCLK 41
+// Blue, green, red. Their factory program changes red and blue over in every pixel: here the wires are, and the pixels stay.
+#define PIN_LCD_DATA { 46, 3, 8, 18, 17, 14, 13, 12, 11, 10, 9, 5, 45, 48, 47, 21 }
+#define PIN_LCD_LIGHT 6
+#define PIN_TXD 43
+#define PIN_RXD 44
 #elif CONFIG_ETERE_ROTARY
-// Elecrow CrowPanel 1.28" Rotary: the knob is the ring round the display.
+// Elecrow CrowPanel 1.28" Rotary: the knob is the ring round the display. The 1.46" has the same pins.
 #define MODEL "rotary"
 #define PIN_POWER 1   // feeds the display
 #define PIN_POWER_2 2 // the maker keeps this one on too
